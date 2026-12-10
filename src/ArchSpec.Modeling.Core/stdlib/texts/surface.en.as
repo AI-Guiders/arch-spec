@@ -12,7 +12,7 @@ language = "en-US"
 | portal.col.signature                          | Signature                                                                                                |
 | portal.col.description                        | Description                                                                                              |
 | admin.page.title                              | Settings                                                                                                 |
-| admin.page.subtitle                           | Runtime settings stored in WitDB. Startup defaults are read from module host (host.ds).                  |
+| admin.page.subtitle                           | Runtime settings stored in WitDB. Startup defaults are read from module host (host.as).                  |
 | admin.section.access.title                    | Access                                                                                                   |
 | admin.section.access.desc                     | Host API key                                                                                             |
 | admin.section.catalog.title                   | Catalog                                                                                                  |
@@ -24,7 +24,7 @@ language = "en-US"
 | admin.section.monitoring.title                | Monitoring & Logs                                                                                        |
 | admin.section.monitoring.desc                 | Self-monitoring telemetry, query latency, memory usage, and host logs                                    |
 | admin.section.links.title                     | Links                                                                                                    |
-| admin.section.links.desc                      | External links declared in module host (host.ds)                                                         |
+| admin.section.links.desc                      | External links declared in module host (host.as)                                                         |
 | admin.section.export.title                    | Export                                                                                                   |
 | admin.section.export.desc                     | Redacted settings snapshot from WitDB                                                                    |
 | admin.access.api_key                          | API key                                                                                                  |
@@ -33,7 +33,7 @@ language = "en-US"
 | admin.catalog.enabled                         | Enabled                                                                                                  |
 | admin.catalog.url                             | Repository URL                                                                                           |
 | admin.catalog.branch                          | Branch                                                                                                   |
-| admin.catalog.path                            | Catalog path (catalog.ds in repository)                                                                  |
+| admin.catalog.path                            | Catalog path (catalog.as in repository)                                                                  |
 | admin.catalog.pull_interval                   | Pull interval (minutes)                                                                                  |
 | admin.catalog.username                        | Git username                                                                                             |
 | admin.catalog.password                        | Git password                                                                                             |
@@ -59,7 +59,7 @@ language = "en-US"
 | admin.presentation.large_filter_expand        | Expand downward (full chip list)                                                                         |
 | admin.presentation.large_filter_hint          | Applies to multi-select field filters with many options.                                                 |
 | admin.presentation.save                       | Save presentation                                                                                        |
-| admin.links.readonly_hint                     | Read-only: external links are declared in module host (host.ds) via link blocks, not in WitDB.           |
+| admin.links.readonly_hint                     | Read-only: external links are declared in module host (host.as) via link blocks, not in WitDB.           |
 | admin.links.empty                             | No external links defined in module host.                                                                |
 | admin.export.hint                             | Redacted settings snapshot from WitDB for backup and diagnostics.                                        |
 | admin.export.show                             | Show export                                                                                              |
@@ -76,11 +76,11 @@ language = "en-US"
 | dashboard.updating                            | updating…                                                                                                |
 | dashboard.pages_aria                          | Report pages                                                                                             |
 | dashboard.tabs_aria                           | Dashboard tabs                                                                                           |
-| dashboard.upload_ds                           | Upload .ds                                                                                               |
+| dashboard.upload_ds                           | Upload .as                                                                                               |
 | spec.dev_only                                 | Spec inspector is available in Development only.                                                         |
 | spec.resolve_failed                           | Failed to resolve specification                                                                          |
 | spec.refresh                                  | Refresh                                                                                                  |
-| spec.inspector_note                           | Effective properties after merging modules and report. Saving .ds reloads the dashboard automatically.   |
+| spec.inspector_note                           | Effective properties after merging modules and report. Saving .as reloads the dashboard automatically.   |
 | spec.expand_params                            | Expand parameters                                                                                        |
 | spec.collapse_params                          | Collapse parameters                                                                                      |
 | spec.col.param                                | Parameter                                                                                                |

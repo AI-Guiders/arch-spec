@@ -426,7 +426,7 @@ module ArchSpecGrammarGraph =
                       kw "kind" "Filter symbols by module/symbol kind"
                       kw "namespace" "Filter symbols by namespace prefix"
                       kw "group_by" "Group symbols by: role | locality | severity | kind | namespace | none"
-                      kw "report" "Embed live .ds report entry"
+                      kw "report" "Embed live .as report entry"
                       kw "section" "Nested documentation section block" ]
                 | _ ->
                     match DiagramKindRegistry.tryResolve name with
@@ -444,7 +444,7 @@ module ArchSpecGrammarGraph =
                       kw "kind" "Filter symbols by module/symbol kind"
                       kw "namespace" "Filter symbols by namespace prefix"
                       kw "group_by" "Group symbols by: role | locality | severity | kind | namespace | none"
-                      kw "report" "Embed live .ds report entry"
+                      kw "report" "Embed live .as report entry"
                       kw "section" "Nested documentation section block" ]
                 | _ -> []
             | _ -> []

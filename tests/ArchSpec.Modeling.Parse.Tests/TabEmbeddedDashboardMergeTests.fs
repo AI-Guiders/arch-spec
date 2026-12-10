@@ -31,7 +31,7 @@ end flow
     let ``dashboard merge parses tab multi-slot card when filters are report-level`` () =
         let dir = Path.Combine(Path.GetTempPath(), "tab-embed-merge-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "embed.ds"), flowText)
+        File.WriteAllText(Path.Combine(dir, "embed.as"), flowText)
 
         let tabText =
             """
@@ -99,7 +99,7 @@ report "Soak"
 end report
 """
 
-        File.WriteAllText(Path.Combine(dir, "versions.ds"), tabText)
+        File.WriteAllText(Path.Combine(dir, "versions.as"), tabText)
 
         try
             let document =
@@ -120,7 +120,7 @@ end report
     let ``dashboard merge fails when embed tab keeps filters only in standalone`` () =
         let dir = Path.Combine(Path.GetTempPath(), "tab-embed-standalone-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "embed.ds"), flowText)
+        File.WriteAllText(Path.Combine(dir, "embed.as"), flowText)
 
         let tabText =
             """
@@ -177,7 +177,7 @@ report "Soak"
 end report
 """
 
-        File.WriteAllText(Path.Combine(dir, "versions.ds"), tabText)
+        File.WriteAllText(Path.Combine(dir, "versions.as"), tabText)
 
         try
             let ex =

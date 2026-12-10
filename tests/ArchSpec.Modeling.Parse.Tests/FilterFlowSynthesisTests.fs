@@ -14,7 +14,7 @@ module FilterFlowSynthesisTests =
     let ``filter flow plan synthesizes nodes and routes card edges through them`` () =
         let dir = Path.Combine(Path.GetTempPath(), "filterflow-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             """
@@ -106,7 +106,7 @@ end section filterflow_flow
     let ``unknown depends target fails the document compile loudly`` () =
         let dir = Path.Combine(Path.GetTempPath(), "filterflow-ghost-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             """

@@ -37,7 +37,7 @@ module ModuleImportResolver =
         )
 
     /// <summary>
-    /// Implicit imports (`.dsproj` <c>global import</c> lines, like C# ImplicitUsings):
+    /// Implicit imports (`.asproj` <c>global import</c> lines, like C# ImplicitUsings):
     /// every module in the project sees these namespaces without a per-module import.
     /// Already-imported namespaces are skipped.
     /// </summary>

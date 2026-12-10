@@ -80,7 +80,7 @@ module TransformDeclarationParser =
     let private stdlibLock = obj ()
 
     /// <summary>Lazy stdlib self-registration: on the first call, every embedded
-    /// <c>stdlib/transforms/**.ds</c> unit of this assembly is parsed and registered.</summary>
+    /// <c>stdlib/transforms/**.as</c> unit of this assembly is parsed and registered.</summary>
     let ensureStdlibRegistered () =
         lock stdlibLock (fun () ->
             if not stdlibLoaded.Value then

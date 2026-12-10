@@ -159,7 +159,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="stdlib\transforms\\**\*.ds">
+    <EmbeddedResource Include="stdlib\transforms\\**\*.as">
       <LogicalName>stdlib/transforms/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>

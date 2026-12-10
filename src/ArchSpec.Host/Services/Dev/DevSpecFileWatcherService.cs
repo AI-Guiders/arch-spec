@@ -51,7 +51,7 @@ public sealed class DevSpecFileWatcherService(
         }
 
         var ext = Path.GetExtension(fullPath);
-        if (!ext.Equals(".ds", StringComparison.OrdinalIgnoreCase) &&
+        if (!ext.Equals(".as", StringComparison.OrdinalIgnoreCase) &&
             !ext.Equals(".archspec", StringComparison.OrdinalIgnoreCase) &&
             !ext.Equals(".toml", StringComparison.OrdinalIgnoreCase) &&
             !ext.Equals(".dashdiagram", StringComparison.OrdinalIgnoreCase) &&

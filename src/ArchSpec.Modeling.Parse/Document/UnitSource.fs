@@ -38,7 +38,7 @@ module UnitSource =
 
     /// Embedded units (stdlib, ADR-0017): product content ships inside the assembly and
     /// is registered here by the owner (Execution.Core reads its manifest — well-known
-    /// logical names <c>stdlib/&lt;folder&gt;/&lt;name&gt;.ds</c> are the unit paths). Registered
+    /// logical names <c>stdlib/&lt;folder&gt;/&lt;name&gt;.as</c> are the unit paths). Registered
     /// units flow through the same pipeline as files on disk; the registry stores RAW
     /// text — headers are blanked per-read (same as files).
     let private embeddedUnits = System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

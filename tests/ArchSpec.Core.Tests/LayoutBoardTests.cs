@@ -241,7 +241,7 @@ end section
         Directory.CreateDirectory(Path.Combine(dir, "layouts"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "layouts", "grid.ds"), """
+            File.WriteAllText(Path.Combine(dir, "layouts", "grid.as"), """
                 module layout g
                 namespace Layouts.Grid
                 scope section
@@ -305,7 +305,7 @@ end section
         Directory.CreateDirectory(Path.Combine(dir, "layouts"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "layouts", "grid.ds"), """
+            File.WriteAllText(Path.Combine(dir, "layouts", "grid.as"), """
                 module layout g
                 namespace Layouts.Grid
                 scope section
@@ -583,7 +583,7 @@ end section
         Directory.CreateDirectory(Path.Combine(dir, "layouts"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "layouts", "tb.ds"), """
+            File.WriteAllText(Path.Combine(dir, "layouts", "tb.as"), """
                 module layout tb
                 namespace Layouts.Toolbar
                 scope toolbar
@@ -591,7 +591,7 @@ end section
                 [ D A ]
                 [ U ]
                 """);
-            File.WriteAllText(Path.Combine(dir, "root.ds"), """
+            File.WriteAllText(Path.Combine(dir, "root.as"), """
                 module dashboard t
                   import types from Fixtures.QueryRowTypes
                   import layouts from Layouts.Toolbar
@@ -642,7 +642,7 @@ end section
                 end dashboard
                 """);
 
-            var doc = ArchSpecTestRowTypes.ParseDashboard(File.ReadAllText(Path.Combine(dir, "root.ds")), dir);
+            var doc = ArchSpecTestRowTypes.ParseDashboard(File.ReadAllText(Path.Combine(dir, "root.as")), dir);
 
             Assert.NotNull(doc.ToolbarBoard);
             Assert.Equal(["d1", "f1", "f2"], doc.DashboardFilters);
@@ -713,7 +713,7 @@ end section
         Directory.CreateDirectory(Path.Combine(dir, "layouts"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "layouts", "tb.ds"), """
+            File.WriteAllText(Path.Combine(dir, "layouts", "tb.as"), """
                 module layout tb
                 namespace Layouts.Toolbar
                 scope toolbar
@@ -752,7 +752,7 @@ end section
         Directory.CreateDirectory(Path.Combine(dir, "layouts"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "layouts", "grid.ds"), """
+            File.WriteAllText(Path.Combine(dir, "layouts", "grid.as"), """
                 module layout g
                 namespace Layouts.Tab
                 scope section
@@ -806,7 +806,7 @@ end section
         Directory.CreateDirectory(Path.Combine(dir, "layouts"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "layouts", "grouped.ds"), """
+            File.WriteAllText(Path.Combine(dir, "layouts", "grouped.as"), """
                 module layout grouped
                 namespace Layouts.Grouped
                 scope section

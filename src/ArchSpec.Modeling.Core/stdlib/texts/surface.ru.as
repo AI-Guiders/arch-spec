@@ -12,7 +12,7 @@ language = "ru-RU"
 | portal.col.signature                          | Сигнатура                                                                                                |
 | portal.col.description                        | Описание                                                                                                 |
 | admin.page.title                              | Настройки                                                                                                |
-| admin.page.subtitle                           | Настройки времени выполнения в WitDB. Начальные значения читаются из module host (host.ds).              |
+| admin.page.subtitle                           | Настройки времени выполнения в WitDB. Начальные значения читаются из module host (host.as).              |
 | admin.section.access.title                    | Доступ                                                                                                   |
 | admin.section.access.desc                     | Ключ доступа к API хоста                                                                                 |
 | admin.section.catalog.title                   | Каталог                                                                                                  |
@@ -24,7 +24,7 @@ language = "ru-RU"
 | admin.section.monitoring.title                | Мониторинг и логи                                                                                        |
 | admin.section.monitoring.desc                 | Телеметрия самодиагностики, задержки запросов, память и логи хоста                                       |
 | admin.section.links.title                     | Ссылки                                                                                                   |
-| admin.section.links.desc                      | Внешние ссылки, объявленные в module host (host.ds)                                                      |
+| admin.section.links.desc                      | Внешние ссылки, объявленные в module host (host.as)                                                      |
 | admin.section.export.title                    | Экспорт                                                                                                  |
 | admin.section.export.desc                     | Обезличенный снимок настроек из WitDB                                                                    |
 | admin.access.api_key                          | API-ключ                                                                                                 |
@@ -33,7 +33,7 @@ language = "ru-RU"
 | admin.catalog.enabled                         | Включено                                                                                                 |
 | admin.catalog.url                             | URL репозитория                                                                                          |
 | admin.catalog.branch                          | Ветка                                                                                                    |
-| admin.catalog.path                            | Путь к каталогу (catalog.ds в репозитории)                                                               |
+| admin.catalog.path                            | Путь к каталогу (catalog.as в репозитории)                                                               |
 | admin.catalog.pull_interval                   | Интервал опроса (минуты)                                                                                 |
 | admin.catalog.username                        | Имя пользователя Git                                                                                     |
 | admin.catalog.password                        | Пароль / токен Git                                                                                       |
@@ -59,7 +59,7 @@ language = "ru-RU"
 | admin.presentation.large_filter_expand        | Раскрывать вниз полностью                                                                                |
 | admin.presentation.large_filter_hint          | Применяется к фильтрам множественного выбора с большим числом значений.                                  |
 | admin.presentation.save                       | Сохранить представление                                                                                  |
-| admin.links.readonly_hint                     | Только чтение: внешние ссылки объявляются в module host (host.ds) блоками link, а не в WitDB.            |
+| admin.links.readonly_hint                     | Только чтение: внешние ссылки объявляются в module host (host.as) блоками link, а не в WitDB.            |
 | admin.links.empty                             | В module host не объявлено внешних ссылок.                                                               |
 | admin.export.hint                             | Обезличенный снимок настроек из WitDB для резервного копирования и диагностики.                          |
 | admin.export.show                             | Показать экспорт                                                                                         |
@@ -76,11 +76,11 @@ language = "ru-RU"
 | dashboard.updating                            | обновление…                                                                                              |
 | dashboard.pages_aria                          | Страницы отчёта                                                                                          |
 | dashboard.tabs_aria                           | Вкладки дашборда                                                                                         |
-| dashboard.upload_ds                           | Загрузить .ds                                                                                            |
+| dashboard.upload_ds                           | Загрузить .as                                                                                            |
 | spec.dev_only                                 | Инспектор спецификации доступен только в режиме разработки.                                              |
 | spec.resolve_failed                           | Не удалось разрешить спецификацию                                                                        |
 | spec.refresh                                  | Обновить                                                                                                 |
-| spec.inspector_note                           | Результирующие свойства после слияния модулей и отчёта. Сохранение .ds обновляет дашборд автоматически.  |
+| spec.inspector_note                           | Результирующие свойства после слияния модулей и отчёта. Сохранение .as обновляет дашборд автоматически.  |
 | spec.expand_params                            | Развернуть параметры                                                                                     |
 | spec.collapse_params                          | Свернуть параметры                                                                                       |
 | spec.col.param                                | Параметр                                                                                                 |

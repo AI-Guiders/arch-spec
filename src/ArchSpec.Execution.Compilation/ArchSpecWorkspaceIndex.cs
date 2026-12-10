@@ -12,7 +12,7 @@ public sealed record ArchSpecUnitDeclaration(string Kind, string Id, string Path
 
 /// <summary>
 /// Workspace unit index for LSP completion, go-to-definition and find-usages:
-/// built over <see cref="UnitIndexModule.build"/> (<c>.dsproj</c> membership + embedded <c>stdlib/</c>)
+/// built over <see cref="UnitIndexModule.build"/> (<c>.asproj</c> membership + embedded <c>stdlib/</c>)
 /// and typed <see cref="UnitGrammar.tryUnwrapAny"/> AST envelopes.
 /// </summary>
 public sealed class ArchSpecWorkspaceIndex
@@ -106,7 +106,7 @@ public sealed class ArchSpecWorkspaceIndex
     }
 
     /// <summary>
-    /// Builds the workspace index via <see cref="UnitIndexModule.corpusFiles"/> (<c>.dsproj</c> aware)
+    /// Builds the workspace index via <see cref="UnitIndexModule.corpusFiles"/> (<c>.asproj</c> aware)
     /// and unwraps each unit's typed <see cref="UnitGrammar.UnitEnvelope"/> from its AST.
     /// </summary>
     public static ArchSpecWorkspaceIndex Scan(string rootDirectory)

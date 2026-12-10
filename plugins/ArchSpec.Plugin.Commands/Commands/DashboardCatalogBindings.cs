@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Components.Web;
 namespace ArchSpec.Surface.Blazor.Commands;
 
 /// <summary>
-/// Keyboard bindings from <c>stdlib/hotkeys/hotkeys.ds</c> and <c>dash.catalog</c> bindings table,
+/// Keyboard bindings from <c>stdlib/hotkeys/hotkeys.as</c> and <c>dash.catalog</c> bindings table,
 /// normalized via <c>AIGuiders.Platform.Notations.Keyboard.*</c> (<see cref="NormalizedKeySequence"/>).
 /// </summary>
 internal static class DashboardCatalogBindings

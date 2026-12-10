@@ -1,7 +1,7 @@
 ---
 type: ADR
 id: ARCHSPEC-ADR-0101
-title: "Single compilation-unit file type (`.ds`) and `module <kind> <id>` envelope"
+title: "Single compilation-unit file type (`.as`) and `module <kind> <id>` envelope"
 status: "Accepted"
 date: 2026-10-11
 tags: [archspec, adr]
@@ -14,7 +14,7 @@ relates:
   - ARCHSPEC-ADR-0098
 ---
 
-# ARCHSPEC-ADR-0101: Single compilation-unit file type (`.ds`) and `module <kind> <id>` envelope
+# ARCHSPEC-ADR-0101: Single compilation-unit file type (`.as`) and `module <kind> <id>` envelope
 
 ## Context
 
@@ -26,11 +26,11 @@ The compilation-unit model (ADR-0089) says "one file, one `@` root". In practice
 
 ## Decision
 
-### 1. One canonical unit file type: `.ds`
+### 1. One canonical unit file type: `.as`
 
-Every compilation unit — report, tab, diagram preset, layout, presentation, tooltip, palette, row types, flow, catalog, host — is a `.ds` file. The unit **kind comes from the module root**, not from the file name.
+Every compilation unit — report, tab, diagram preset, layout, presentation, tooltip, palette, row types, flow, catalog, host — is a `.as` file. The unit **kind comes from the module root**, not from the file name.
 
-Legacy extensions remain **readable** during migration (compat), but tooling, samples, and new authoring use `.ds`. Unit classification is **content-first**: the `@`-root / `module` root of the file decides the kind; the extension is only a legacy fallback (`UnitFileClassifier`).
+Legacy extensions remain **readable** during migration (compat), but tooling, samples, and new authoring use `.as`. Unit classification is **content-first**: the `@`-root / `module` root of the file decides the kind; the extension is only a legacy fallback (`UnitFileClassifier`).
 
 ### 2. Envelope syntax: `module <kind> <id> … end <kind>`
 
@@ -49,17 +49,17 @@ end diagram
 
 `dashboard`, `tab`, `diagram`, `layout`, `presentation`, `tooltip`, `palette`, `types`, `flow`, `catalog`, `host`, `include` (deprecated bundle).
 
-### 3. Project file: `.dsproj`
+### 3. Project file: `.asproj`
 
 The project file is the **source of truth** for a package: `root_namespace`, `source_roots`, legacy switches, and the `files` / `exclude` membership (modules are found by their `namespace` header) ("where the modules are"). Imports and path resolution read the project — no text heuristics, no implicit roots.
 
-- Canonical name: **`*.dsproj`** (one per package directory; the parser's resolution index reads `*.dsproj` only — the legacy `archspec.toml` marker with `[[index]]` tables belongs to the deferred platform authoring layer, not to the compiler).
+- Canonical name: **`*.asproj`** (one per package directory; the parser's resolution index reads `*.asproj` only — the legacy `archspec.toml` marker with `[[index]]` tables belongs to the deferred platform authoring layer, not to the compiler).
 - Membership globs live here (per ADR-0089 Phase 2); `exclude` follows in the membership extension.
 - Missing-import diagnostics resolve against project membership and carry deterministic positions (the import directive carries its source offset).
 
 ## Consequences
 
-- One extension to discover, glob, watch, and associate with editors: `*.ds`.
+- One extension to discover, glob, watch, and associate with editors: `*.as`.
 - `archspec.toml` has no index tables; modules are found by their `namespace` header under the source roots. `kind` filters the import, not a filename convention.
 - Board references are unit references: a board is an imported layout unit (`import layouts from <NS>`, unit with `scope tab|toolbar|host`) or an inline `layout … end layout` inside a card. The removed `include layout "…"` / `include toolbar "…"` path forms have no replacement in the language.
 - Mechanical migration: root rewrite (`@x` → `module x`) + file rename; no grammar change inside bodies.

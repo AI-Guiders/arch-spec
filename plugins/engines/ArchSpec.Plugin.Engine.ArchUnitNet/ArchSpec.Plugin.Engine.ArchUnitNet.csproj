@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>15</LangVersion>
+    <RootNamespace>ArchSpec.Architecture.Engines.ArchUnitNet</RootNamespace>
+    <AssemblyName>ArchSpec.Plugin.Engine.ArchUnitNet</AssemblyName>
+    <PackageId>ArchSpec.Plugin.Engine.ArchUnitNet</PackageId>
+    <Description>ArchUnitNET compiled-assembly verification engine for ArchSpec.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="TngTech.ArchUnitNET" Version="0.13.5" />
+  </ItemGroup>
+</Project>

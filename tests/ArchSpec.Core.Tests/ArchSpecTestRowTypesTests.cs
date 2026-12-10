@@ -12,7 +12,7 @@ public class ArchSpecTestRowTypesTests
         var dir = Path.Combine(Path.GetTempPath(), "archspec-src-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         ArchSpecTestRowTypes.SeedFixtureTypesDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "broken.ds"), """
+        File.WriteAllText(Path.Combine(dir, "broken.as"), """
             module flow broken
             namespace BrokenRows
 

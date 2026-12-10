@@ -16,10 +16,10 @@ public sealed class CatalogParserTests
             default soak
             
             entry soak as "Dev Soak"
-              archspec "demo-soak.ds"
+              archspec "demo-soak.as"
             
             entry analytics as "Analytics"
-              archspec "demo-analytics.ds"
+              archspec "demo-analytics.as"
             """;
 
         var catalog = CatalogReader.Parse(text);
@@ -28,7 +28,7 @@ public sealed class CatalogParserTests
         Assert.Equal("soak", catalog.DefaultEntryId);
         Assert.Equal(2, catalog.Entries.Count);
         Assert.Equal("Dev Soak", catalog.Entries[0].Title);
-        Assert.Equal("demo-soak.ds", catalog.Entries[0].DashspecPath);
+        Assert.Equal("demo-soak.as", catalog.Entries[0].DashspecPath);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class CatalogParserTests
     {
         const string text = """
             module catalog demo
-            entry overview as "Overview" archspec "demo-soak.ds"
+            entry overview as "Overview" archspec "demo-soak.as"
             """;
 
         var catalog = CatalogReader.Parse(text);
@@ -51,7 +51,7 @@ public sealed class CatalogParserTests
         const string text = """
             module catalog demo
             entry versions as "Версии ПО"
-              archspec "demo-soak.ds"
+              archspec "demo-soak.as"
               section versions
             """;
 
@@ -68,13 +68,13 @@ public sealed class CatalogParserTests
             default = soak
 
             | id   | title    | archspec     | section  |
-            | soak | Dev Soak | demo-soak.ds | overview |
+            | soak | Dev Soak | demo-soak.as | overview |
 
             group extra
               title = "Extra"
 
               | id        | title     | archspec          |
-              | analytics | Analytics | demo-analytics.ds |
+              | analytics | Analytics | demo-analytics.as |
             end group
             """;
 

@@ -52,7 +52,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
         var corpus = CreateCorpus(CleanTabBody);
         try
         {
-            var tabPath = Path.Combine(corpus, "borrowed.ds");
+            var tabPath = Path.Combine(corpus, "borrowed.as");
             var diagnostics = ArchSpecDiagnosticService.ValidateFile(tabPath, corpus);
 
             // The root declares `shared`; the tab only borrows it. Standalone would fail
@@ -88,7 +88,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
             """);
         try
         {
-            var tabPath = Path.Combine(corpus, "borrowed.ds");
+            var tabPath = Path.Combine(corpus, "borrowed.as");
             var diagnostics = ArchSpecDiagnosticService.ValidateFile(tabPath, corpus);
 
             // Same name as the root's filter, different column — the merge raises; the
@@ -109,7 +109,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
         var corpus = CreateCorpus(BrokenTabBody);
         try
         {
-            var rootPath = Path.Combine(corpus, "root.ds");
+            var rootPath = Path.Combine(corpus, "root.as");
             var diagnostics = ArchSpecDiagnosticService.ValidateFile(rootPath, corpus);
 
             // The tab module ends without `end report` — the runtime merge fails, so the
@@ -129,9 +129,9 @@ public sealed class ArchSpecAssembledDiagnosticsTests
         try
         {
             // Remove the root: nobody imports Test.Tabs anymore.
-            File.Delete(Path.Combine(corpus, "root.ds"));
+            File.Delete(Path.Combine(corpus, "root.as"));
 
-            var tabPath = Path.Combine(corpus, "borrowed.ds");
+            var tabPath = Path.Combine(corpus, "borrowed.as");
             var diagnostics = ArchSpecDiagnosticService.ValidateFile(tabPath, corpus);
 
             // Standalone composition: the borrowed `shared` is not a local filter, so the
@@ -161,7 +161,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
             Assert.Same(first, second);
 
             // The assembled root compiles lazily and stays cached.
-            var rootPath = Path.Combine(corpus, "root.ds");
+            var rootPath = Path.Combine(corpus, "root.as");
             Assert.True(first.TryGetAssembledRoot(rootPath, out var documentA, out var errorA, out _));
             Assert.Null(errorA);
             Assert.True(first.TryGetAssembledRoot(rootPath, out var documentB, out var errorB, out _));
@@ -169,7 +169,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
             Assert.Same(documentA, documentB);
 
             // A member edit bumps an mtime — the next call materializes a fresh corpus.
-            var tabPath = Path.Combine(corpus, "borrowed.ds");
+            var tabPath = Path.Combine(corpus, "borrowed.as");
             File.SetLastWriteTimeUtc(tabPath, DateTime.UtcNow.AddSeconds(5));
             var third = ArchSpecCompilerServicesHost.GetCorpus(corpus);
             Assert.NotSame(first, third);
@@ -189,14 +189,14 @@ public sealed class ArchSpecAssembledDiagnosticsTests
     public void Embedded_self_monitoring_report_compiles_and_builds_slot_plane()
     {
         var compiler = new ReportCompiler();
-        var text = compiler.ReadEmbeddedUnit("stdlib/monitoring/self_monitoring.ds");
+        var text = compiler.ReadEmbeddedUnit("stdlib/monitoring/self_monitoring.as");
         Assert.False(string.IsNullOrWhiteSpace(text));
 
         var tempDir = Path.Combine(Path.GetTempPath(), "dspec-selfmon-" + Path.GetRandomFileName());
         Directory.CreateDirectory(tempDir);
         try
         {
-            var specFullPath = Path.Combine(tempDir, "self_monitoring.ds");
+            var specFullPath = Path.Combine(tempDir, "self_monitoring.as");
             var ok = PrecompiledReportBundle.TryGetOrCompile(
                 text,
                 specFullPath,
@@ -280,7 +280,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
         Directory.CreateDirectory(dir);
 
         File.WriteAllText(Path.Combine(dir, "test.toml"), "# stub manifest\n");
-        File.WriteAllText(Path.Combine(dir, "types.ds"), """
+        File.WriteAllText(Path.Combine(dir, "types.as"), """
             module types test_types
             namespace Test.Types
 
@@ -289,7 +289,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
               optional int count
             end type
             """);
-        File.WriteAllText(Path.Combine(dir, "flow.ds"), """
+        File.WriteAllText(Path.Combine(dir, "flow.as"), """
             module flow test_flow
             namespace Test.Flows
 
@@ -318,7 +318,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
 
             end flow
             """);
-        File.WriteAllText(Path.Combine(dir, "diagram.ds"), """
+        File.WriteAllText(Path.Combine(dir, "diagram.as"), """
             module diagram test_table
             namespace Test.Diagrams
 
@@ -329,7 +329,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
               end columns
             end table
             """);
-        File.WriteAllText(Path.Combine(dir, "borrowed.ds"), $"""
+        File.WriteAllText(Path.Combine(dir, "borrowed.as"), $"""
             module section borrowed
             namespace Test.Tabs
 
@@ -344,7 +344,7 @@ public sealed class ArchSpecAssembledDiagnosticsTests
             {tabBody}
             end section
             """);
-        File.WriteAllText(Path.Combine(dir, "root.ds"), """
+        File.WriteAllText(Path.Combine(dir, "root.as"), """
             module dashboard test_root
             namespace Test.Root
 

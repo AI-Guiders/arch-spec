@@ -14,7 +14,7 @@ module ReportScopePlacementTests =
     let ``placement flow wires filters to report and card`` () =
         let dir = Path.Combine(Path.GetTempPath(), "placement-flow-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             """

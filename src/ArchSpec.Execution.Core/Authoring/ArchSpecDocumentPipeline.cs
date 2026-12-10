@@ -7,7 +7,7 @@ public static class ArchSpecDocumentPipeline
     static readonly HashSet<string> ArchSpecDocumentExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         // Units and shells (ADR-0101/0102). `.sql` and `.toml` are repo assets that still get newline hygiene.
-        ".ds", ".sql", ".toml",
+        ".as", ".sql", ".toml",
     };
 
     public static EditorConfig.EditorConfigOptions ResolveOptions(string absoluteFilePath, string? searchRoot = null) =>
@@ -60,7 +60,7 @@ public static class ArchSpecDocumentPipeline
     static bool IsArchSpecSurface(string absoluteFilePath)
     {
         var ext = Path.GetExtension(absoluteFilePath);
-        return ext.Equals(".ds", StringComparison.OrdinalIgnoreCase) ||
+        return ext.Equals(".as", StringComparison.OrdinalIgnoreCase) ||
                ext.StartsWith(".dash", StringComparison.OrdinalIgnoreCase) ||
                ext.Equals(".catalog.gdl", StringComparison.OrdinalIgnoreCase);
     }

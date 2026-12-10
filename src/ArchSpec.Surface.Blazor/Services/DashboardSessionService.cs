@@ -108,12 +108,12 @@ public sealed class DashboardSessionService(
         var safeName = Path.GetFileName(fileName);
         if (string.IsNullOrWhiteSpace(safeName))
         {
-            safeName = "upload.ds";
+            safeName = "upload.as";
         }
 
-        if (!safeName.EndsWith(".ds", StringComparison.OrdinalIgnoreCase))
+        if (!safeName.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
         {
-            safeName += ".ds";
+            safeName += ".as";
         }
 
         var savedPath = Path.Combine(uploadsDir, safeName);

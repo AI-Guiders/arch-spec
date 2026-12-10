@@ -1,6 +1,6 @@
 # ArchSpec (DSPEC)
 
-Декларативные operational dashboards: **текстовые спеки `.ds` в git** → **ArchSpec Platform** (engine) → **surfaces** (Web Host, Studio, …).
+Декларативные operational dashboards: **текстовые спеки `.as` в git** → **ArchSpec Platform** (engine) → **surfaces** (Web Host, Studio, …).
 
 Проект AI Guiders — product-neutral DSL и BI platform; **без привязки к конкретной БД** в Core. **ArchSpec.Host** — web **viewer**, не весь продукт ([ADR-0047](design/ARCHSPEC-ADR-0047-platform-surfaces-viewer-split.md)).
 
@@ -25,7 +25,7 @@ cd dash-spec
 dotnet run --project src/ArchSpec.Host
 ```
 
-→ **http://localhost:5295** (bootstrap: `src/ArchSpec.Host/dash-spec.toml` → host-модуль `samples/demo/demo.ds` → каталог `demo-catalog.ds`, entry `demo_soak`)
+→ **http://localhost:5295** (bootstrap: `src/ArchSpec.Host/dash-spec.toml` → host-модуль `samples/demo/demo.as` → каталог `demo-catalog.as`, entry `demo_soak`)
 
 Нужна SQL Server с demo-схемой — см. [`samples/demo/demo.toml`](samples/demo/demo.toml) и `demo.local.toml.example`. Локальный seed:
 
@@ -35,9 +35,9 @@ sqlcmd -S localhost -d ArchSpecDemo -E -i samples/demo/sql/bootstrap-demo-soak.s
 
 ### Bootstrap
 
-1. Host `dash-spec.toml` — `[host] dashhost` → **host-модуль `.ds`** (`module host`: chrome, `catalog`, `surfaces` — [ADR-0054](design/ARCHSPEC-ADR-0054-dashhost-module.md))
-2. Catalog-модуль `.ds` — whitelist отчётов (`entry … archspec "*.ds"`); `default` entry → первый экран ([ADR-0023](design/ARCHSPEC-ADR-0023-dashcatalog.md))
-3. Dashboard/section `.ds` — типизированные модули ([ADR-0101](design/ARCHSPEC-ADR-0101-single-unit-file-type.md)) с блоками `runtime { manifest = "…" }`, `configuration { }`, `report { }`
+1. Host `dash-spec.toml` — `[host] dashhost` → **host-модуль `.as`** (`module host`: chrome, `catalog`, `surfaces` — [ADR-0054](design/ARCHSPEC-ADR-0054-dashhost-module.md))
+2. Catalog-модуль `.as` — whitelist отчётов (`entry … archspec "*.as"`); `default` entry → первый экран ([ADR-0023](design/ARCHSPEC-ADR-0023-dashcatalog.md))
+3. Dashboard/section `.as` — типизированные модули ([ADR-0101](design/ARCHSPEC-ADR-0101-single-unit-file-type.md)) с блоками `runtime { manifest = "…" }`, `configuration { }`, `report { }`
 4. TOML из `runtime.manifest` — providers (deployment manifest, не DSL); viz/on-click плагины — `[plugins]` в host TOML (bundles)
 
 `samples/demo/demo.toml`:
@@ -84,7 +84,7 @@ Reference sample: [`samples/demo/`](samples/demo/) — вымышленная с
 | Blazor Server host, hot reload spec-файлов | PostgreSQL / другие коннекторы (только plugin model) |
 | SqlServer connector plugin | `place` на фильтрах (toolbar — только board/ref) |
 | Line, area, bar, stacked bar, donut, table, heatmap, box, histogram, scatter, treemap, windrose, gauge, KPI, sparkline + gantt (viz-плагины) | Полный language reference на EN (RU: docs/AUTHORING_GUIDE + HOWTO + DIAGRAM_KINDS_ROADMAP) |
-| Типизированные модули `.ds` ([ADR-0101](design/ARCHSPEC-ADR-0101-single-unit-file-type.md)), namespaces/imports, flows, layout boards | CI badge, packaged NuGet |
+| Типизированные модули `.as` ([ADR-0101](design/ARCHSPEC-ADR-0101-single-unit-file-type.md)), namespaces/imports, flows, layout boards | CI badge, packaged NuGet |
 
 ## Структура
 
@@ -94,7 +94,7 @@ Reference sample: [`samples/demo/`](samples/demo/) — вымышленная с
 | `ArchSpec.Core` | parser, фильтры, layout/toolbar boards, `QueryCompiler`, chart payloads |
 | `ArchSpec.Connector.SqlServer` | единственный bundled connector (plugin dll) |
 | `ArchSpec.Host` | loader + Blazor UI (CSS grid для cards и toolbar) |
-| `samples/demo/` | reference `.ds`-модули: host, catalog, dashboard, sections, flows, diagrams, palettes, types, tooltips |
+| `samples/demo/` | reference `.as`-модули: host, catalog, dashboard, sections, flows, diagrams, palettes, types, tooltips |
 | `design/` | ADR (архитектурные решения DSL и host) |
 | `docs/` | Authoring Guide, How-to, FILTERS, authoring |
 | `editor/` | VS Code extension ([`editor/vscode-archspec`](editor/vscode-archspec/)); authoring: [`docs/authoring`](docs/authoring/README.md) |
@@ -108,7 +108,7 @@ Grammar в редакторе **может отставать** от парсе�
 
 **Не в коннекторе.** См. **[docs/FILTERS_RU.md](docs/FILTERS_RU.md)**:
 
-- объявление → `filter …` в `.ds`
+- объявление → `filter …` в `.as`
 - привязка к карточке → `bind usage_date, app_name` (SQL компилируется из bind)
 - значения на экране → `FilterState` в host
 - SQL → `QueryCompiler` в Core
@@ -119,12 +119,12 @@ Grammar в редакторе **может отставать** от парсе�
 
 ### Модульная модель (ADR-0101)
 
-Один тип файла — **`.ds`**; вид модуля задаёт корень `module <вид> <id>`. Блоки закрываются `end`. Между модулями — `namespace` и `import … from …`; проект — `.dsproj`.
+Один тип файла — **`.as`**; вид модуля задаёт корень `module <вид> <id>`. Блоки закрываются `end`. Между модулями — `namespace` и `import … from …`; проект — `.asproj`.
 
 | Вид | Корень | Содержимое |
 |-----|--------|------------|
-| host | `module host <id>` | chrome: `catalog "*.ds"`, `host { language, color_scheme, render, … }`, `surfaces` ([ADR-0054](design/ARCHSPEC-ADR-0054-dashhost-module.md)) |
-| catalog | `module catalog <id>` | whitelist отчётов: `default`, `entry … archspec "*.ds"` ([ADR-0023](design/ARCHSPEC-ADR-0023-dashcatalog.md)) |
+| host | `module host <id>` | chrome: `catalog "*.as"`, `host { language, color_scheme, render, … }`, `surfaces` ([ADR-0054](design/ARCHSPEC-ADR-0054-dashhost-module.md)) |
+| catalog | `module catalog <id>` | whitelist отчётов: `default`, `entry … archspec "*.as"` ([ADR-0023](design/ARCHSPEC-ADR-0023-dashcatalog.md)) |
 | dashboard | `module dashboard <id>` | `runtime` / `configuration` / `connect` / `report` |
 | section | `module section <id>` | вкладка: cards, локальные фильтры ([ADR-0073](design/ARCHSPEC-ADR-0073-author-navigation-surface.md)) |
 | flow | `module flow <id>` | dataflow-граф: `source`, `transformer`, рёбра |
@@ -133,11 +133,11 @@ Grammar в редакторе **может отставать** от парсе�
 | palette | `module palette <id>` | `const`-цвета, `default` / `Other` |
 | layout | `module layout <id>` | bracket board `[ … ]`, `scope tab` / `scope host` ([ADR-0020](design/ARCHSPEC-ADR-0020-card-ref-and-layout-board.md), [ADR-0021](design/ARCHSPEC-ADR-0021-dashlayout-include.md)) |
 | tooltip | `module tooltip <id>` | тултипы |
-| project | `module project <id>` (`.dsproj`) | `namespace`, `global import` |
+| project | `module project <id>` (`.asproj`) | `namespace`, `global import` |
 
 ### Dashboard (корень отчёта)
 
-`samples/demo/demo-soak.ds` (сокращено):
+`samples/demo/demo-soak.as` (сокращено):
 
 ```text
 module dashboard demo_soak
@@ -209,7 +209,7 @@ end report
 
 ### Section (вкладка в отдельном файле)
 
-`samples/demo/demo-analytics.ds` (сокращено); подключается в dashboard через `import sections from Demo.Analytics`:
+`samples/demo/demo-analytics.as` (сокращено); подключается в dashboard через `import sections from Demo.Analytics`:
 
 ```text
 module section analytics
@@ -239,7 +239,7 @@ end report
 
 ### Flow (слой данных)
 
-`samples/demo/flows/demo-report.ds` (сокращено; блоки `ports` опущены):
+`samples/demo/flows/demo-report.as` (сокращено; блоки `ports` опущены):
 
 ```text
 module flow demo_report
@@ -261,7 +261,7 @@ daily_peak_raw [raw] -> [raw] daily_peak_tz
 
 ### Diagram
 
-`samples/demo/diagrams/activity-5min-line.ds`:
+`samples/demo/diagrams/activity-5min-line.as`:
 
 ```text
 module diagram demo_activity_5min_line
@@ -285,13 +285,13 @@ end line
 
 ### Host и catalog
 
-`samples/demo/demo.ds` + `demo-catalog.ds` (сокращено):
+`samples/demo/demo.as` + `demo-catalog.as` (сокращено):
 
 ```text
 module host demo
 import layouts from Demo.Layouts
 
-catalog "demo-catalog.ds"
+catalog "demo-catalog.as"
 
 host
   language = "ru-RU"
@@ -310,14 +310,14 @@ module catalog demo
 default demo_soak
 
 entry demo_soak as "ArchSpec — Demo soak"
-  archspec "demo-soak.ds"
+  archspec "demo-soak.as"
 ```
 
-Bootstrap: `[host] dashhost = "../../samples/demo/demo.ds"` в `src/ArchSpec.Host/dash-spec.toml`; локальное переопределение — `dash-spec.local.toml` (gitignored). Зритель переключает отчёт в dropdown; автор добавляет `entry` в git.
+Bootstrap: `[host] dashhost = "../../samples/demo/demo.as"` в `src/ArchSpec.Host/dash-spec.toml`; локальное переопределение — `dash-spec.local.toml` (gitignored). Зритель переключает отчёт в dropdown; автор добавляет `entry` в git.
 
 ### Layout (bracket boards)
 
-`samples/demo/layouts/host-topbar.ds` — `scope host`:
+`samples/demo/layouts/host-topbar.as` — `scope host`:
 
 ```text
 module layout demo_host_topbar
@@ -346,7 +346,7 @@ scope host
 - [ADR-0023](design/ARCHSPEC-ADR-0023-dashcatalog.md) — `.dashcatalog`
 - [ADR-0024](design/ARCHSPEC-ADR-0024-document-authoring-layers.md) — document blocks (`runtime`, `configuration`, `wiring`, `body`)
 - [ADR-0073](design/ARCHSPEC-ADR-0073-author-navigation-surface.md) — sections / author navigation
-- [ADR-0101](design/ARCHSPEC-ADR-0101-single-unit-file-type.md) — единый тип файла `.ds` (module-модель)
+- [ADR-0101](design/ARCHSPEC-ADR-0101-single-unit-file-type.md) — единый тип файла `.as` (module-модель)
 
 Полный список — каталог [`design/`](design/).
 

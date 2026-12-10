@@ -81,7 +81,7 @@ public sealed class ResolutionLintTests
     {
         var path = Path.Combine(
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..")),
-            "samples", "demo", "demo-soak.ds");
+            "samples", "demo", "demo-soak.as");
         if (!File.Exists(path))
         {
             return; // sample tree absent in trimmed packaging

@@ -17,7 +17,7 @@ public class TabModuleTests
         {
             ArchSpecTestRowTypes.SeedFixtureTypesDirectory(dir);
             File.WriteAllText(
-                Path.Combine(dir, "extra.ds"),
+                Path.Combine(dir, "extra.as"),
                 """
                 module section extra
                 namespace Extra
@@ -195,7 +195,7 @@ public class TabModuleTests
         {
             ArchSpecTestRowTypes.SeedFixtureTypesDirectory(dir);
             File.WriteAllText(
-                Path.Combine(dir, "extra.ds"),
+                Path.Combine(dir, "extra.as"),
                 """
                 module section extra
                 namespace Extra

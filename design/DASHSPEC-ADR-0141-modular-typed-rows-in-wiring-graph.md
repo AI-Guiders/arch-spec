@@ -21,7 +21,7 @@ relates:
 В первичной реализации компиляции строковых типов в CLR (`ARCHSPEC-ADR-0124`, `TypedRowsCompiler` + `CompiledRowTypes`) все типы корпуса сваливались в одну монолитную сборку `ArchSpec.TypedRows.dll`:
 
 1. **Потеря границ модулей `module types <unit_id>` и `namespace`:**
-   Несмотря на то, что в `.ds` типы объявляются в отдельных модулях `module types <unit_id>` со своим `namespace <Namespace>` (или выводятся в `module flow <flow_id>`), `TypedRowsCompiler` компилировал все `RowTypeDef` в одну сборку `ArchSpec.TypedRows.dll`.
+   Несмотря на то, что в `.as` типы объявляются в отдельных модулях `module types <unit_id>` со своим `namespace <Namespace>` (или выводятся в `module flow <flow_id>`), `TypedRowsCompiler` компилировал все `RowTypeDef` в одну сборку `ArchSpec.TypedRows.dll`.
 2. **Отсутствие соответствия типов и сборок в графе (`WiringGraph`):**
    `WiringGraph` содержал узлы карточек, фильтров, слотов и потоков, но сами типы строк (`RowTypeDef`), их принадлежность к модулю (`UnitId`, `Namespace`, `AssemblyName`) и рёбра привязки типов к узлам потока и карточкам (`TypeBind`) не были представлены в `WiringGraph`.
 3. **Однослотовый `CompiledRowTypes`:**
@@ -57,4 +57,4 @@ relates:
 ## Consequences
 
 - **Модульность CLR-типов:** каждый `module types <id>` компилируется в свою сборку `ArchSpec.TypedRows.<id>.dll`.
-- **Граф как единственный источник истины (SSOT):** соответствие между типом строки, его `.ds`-модулем, `namespace`, CLR-сборкой и потребляющими его узлами потока/карточками хранится непосредственно в `WiringGraph`.
+- **Граф как единственный источник истины (SSOT):** соответствие между типом строки, его `.as`-модулем, `namespace`, CLR-сборкой и потребляющими его узлами потока/карточками хранится непосредственно в `WiringGraph`.

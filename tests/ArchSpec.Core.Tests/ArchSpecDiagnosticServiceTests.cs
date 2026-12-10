@@ -27,7 +27,7 @@ public sealed class ArchSpecDiagnosticServiceTests
 
         var diagnostics = ArchSpecDiagnosticService.ValidateText(
             text,
-            "sample.ds",
+            "sample.as",
             Environment.CurrentDirectory);
 
         Assert.Empty(diagnostics);
@@ -44,7 +44,7 @@ public sealed class ArchSpecDiagnosticServiceTests
 
         var diagnostics = ArchSpecDiagnosticService.ValidateText(
             text,
-            "sample.ds",
+            "sample.as",
             Environment.CurrentDirectory);
 
         Assert.Single(diagnostics);
@@ -54,7 +54,7 @@ public sealed class ArchSpecDiagnosticServiceTests
     [Fact]
     public void ValidateText_SoakShell_NoFalsePositiveFromChildTabs()
     {
-        var path = Path.Combine(SamplesDemo, "demo-soak.ds");
+        var path = Path.Combine(SamplesDemo, "demo-soak.as");
 
         var diagnostics = ArchSpecDiagnosticService.ValidateFile(path);
 
@@ -73,7 +73,7 @@ public sealed class ArchSpecDiagnosticServiceTests
     [Fact]
     public void ValidateFile_DetailTableUnit_NoFalsePositiveOnValidFile()
     {
-        var path = Path.Combine(SamplesDemo, "diagrams", "events-detail-table.ds");
+        var path = Path.Combine(SamplesDemo, "diagrams", "events-detail-table.as");
 
         var diagnostics = ArchSpecDiagnosticService.ValidateFile(path);
 
@@ -96,7 +96,7 @@ public sealed class ArchSpecDiagnosticServiceTests
         {
             var diagnostics = ArchSpecDiagnosticService.ValidateText(
                 text,
-                "sample.ds",
+                "sample.as",
                 specDirectory,
                 ArchSpecParseOptions.Editor);
 
@@ -132,7 +132,7 @@ public sealed class ArchSpecDiagnosticServiceTests
         {
             var diagnostics = ArchSpecDiagnosticService.ValidateText(
                 text,
-                "sample.ds",
+                "sample.as",
                 specDirectory,
                 ArchSpecParseOptions.Editor);
 

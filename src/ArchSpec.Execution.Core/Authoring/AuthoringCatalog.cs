@@ -6,7 +6,7 @@ public static class AuthoringCatalog
     /// <summary>
     /// # Обзор ArchSpec
     ///
-    /// ArchSpec — DSL для дашбордов. Единица компиляции — один файл `.ds` с заголовком
+    /// ArchSpec — DSL для дашбордов. Единица компиляции — один файл `.as` с заголовком
     /// `module &lt;kind&gt; &lt;id&gt;` и опциональной строкой `namespace &lt;Namespace&gt;`.
     ///
     /// Источник правды — парсер `ArchSpec.Core` (Host и LSP используют один и тот же код).

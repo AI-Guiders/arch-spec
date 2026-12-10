@@ -13,7 +13,7 @@ internal static class ExecutionTestRowTypes
     internal static string EnsureFixtureRowCatalog(string archspecText)
     {
         if (!archspecText.Contains("FixtureRow", StringComparison.Ordinal)
-            && !archspecText.Contains("fixture.ds", StringComparison.Ordinal)
+            && !archspecText.Contains("fixture.as", StringComparison.Ordinal)
             && !archspecText.Contains("fixture_flow", StringComparison.Ordinal))
         {
             return archspecText;
@@ -21,7 +21,7 @@ internal static class ExecutionTestRowTypes
 
         var needsTypes = !archspecText.Contains("QueryRowTypes", StringComparison.OrdinalIgnoreCase)
             && !archspecText.Contains("type FixtureRow", StringComparison.OrdinalIgnoreCase);
-        var needsFlow = (archspecText.Contains("fixture.ds", StringComparison.Ordinal)
+        var needsFlow = (archspecText.Contains("fixture.as", StringComparison.Ordinal)
                 || archspecText.Contains("fixture_flow", StringComparison.Ordinal))
             && !archspecText.Contains("Fixtures.Flow", StringComparison.Ordinal);
         var hasTypesImport = archspecText.Contains("import types from Fixtures.QueryRowTypes", StringComparison.OrdinalIgnoreCase);
@@ -98,13 +98,13 @@ internal static class ExecutionTestRowTypes
             return;
         }
 
-        var typesPath = Path.Combine(directory, "query-row-types.ds");
+        var typesPath = Path.Combine(directory, "query-row-types.as");
         if (File.Exists(typesPath))
         {
             return;
         }
 
-        var source = Path.Combine(FixtureDir, "query-row-types.ds");
+        var source = Path.Combine(FixtureDir, "query-row-types.as");
         Directory.CreateDirectory(directory);
         File.Copy(source, typesPath, overwrite: true);
         var toml = Path.Combine(FixtureDir, "archspec.toml");

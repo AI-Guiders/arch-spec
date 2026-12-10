@@ -95,7 +95,7 @@ public sealed class HostModuleParserTests
         var layoutsDir = Path.Combine(dir, "layouts");
         Directory.CreateDirectory(layoutsDir);
         File.WriteAllText(
-            Path.Combine(layoutsDir, "host-topbar.ds"),
+            Path.Combine(layoutsDir, "host-topbar.as"),
             """
             module layout tb
             namespace Demo.HostTopbar
@@ -129,7 +129,7 @@ public sealed class HostModuleParserTests
         const string text = """
             module host demo
 
-            catalog = "catalogs/demo.ds"
+            catalog = "catalogs/demo.as"
             language = "ru-RU"
             display_timezone = "Europe/Moscow"
             product_title = "Demo"
@@ -144,7 +144,7 @@ public sealed class HostModuleParserTests
         var host = ArchSpecParser.ParseHost(text, @"D:\planet\archspec");
 
         Assert.Equal("demo", host.Id);
-        Assert.Equal("catalogs/demo.ds", host.CatalogPath);
+        Assert.Equal("catalogs/demo.as", host.CatalogPath);
         Assert.Equal("ru-RU", host.Configuration["language"]);
         Assert.Equal("Demo", host.Presentation["product_title"]);
         Assert.Equal("radzen", host.Presentation["render"]);

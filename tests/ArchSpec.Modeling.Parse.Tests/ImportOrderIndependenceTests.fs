@@ -41,8 +41,8 @@ module ImportOrderIndependenceTests =
               "end heatmap" ]
             |> String.concat "\n"
 
-        File.WriteAllText(Path.Combine(dir, "pres.ds"), presText)
-        File.WriteAllText(Path.Combine(dir, "diag.ds"), diagText)
+        File.WriteAllText(Path.Combine(dir, "pres.as"), presText)
+        File.WriteAllText(Path.Combine(dir, "diag.as"), diagText)
 
         // diagrams imported FIRST, presentation after — the order that used to
         // silently drop the preset

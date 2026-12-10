@@ -19,7 +19,9 @@
          local launch profile via ARCHSPEC_LOCAL_PLATFORM=true.
          Plain dotnet run without the profile keeps the nuget-package path. -->
     <UseLocalGuidersPlatform Condition="'$(UseLocalGuidersPlatform)' == '' and '$(ARCHSPEC_LOCAL_PLATFORM)' == 'true'">true</UseLocalGuidersPlatform>
-    <GuidersPlatformRoot Condition="'$(GuidersPlatformRoot)' == '' and '$(ARCHSPEC_LOCAL_PLATFORM)' == 'true'">$(MSBuildThisFileDirectory)..\guiders-platform</GuidersPlatformRoot>
+    <GuidersPlatformRoot Condition="'$(GuidersPlatformRoot)' == ''">$(MSBuildThisFileDirectory)..\guiders-platform</GuidersPlatformRoot>
+    <GuidersFSharpRoot Condition="'$(GuidersFSharpRoot)' == ''">$(MSBuildThisFileDirectory)..\guiders-fsharp</GuidersFSharpRoot>
+    <GuidersCoreRoot Condition="'$(GuidersCoreRoot)' == ''">$(MSBuildThisFileDirectory)..\guiders-core</GuidersCoreRoot>
 
     <!-- F# 11 (.NET 11): enable parallel graph-based type checking, optimization, and IL codegen -->
     <OtherFlags Condition="'$(MSBuildProjectExtension)' == '.fsproj'">$(OtherFlags) --test:GraphBasedChecking --test:ParallelOptimization --test:ParallelIlxGen</OtherFlags>

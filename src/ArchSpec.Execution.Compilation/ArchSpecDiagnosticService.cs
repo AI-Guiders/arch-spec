@@ -201,7 +201,7 @@ public static class ArchSpecDiagnosticService
     }
 
     /// <summary>
-    /// A `.ds` file is routed by the kind in its module header through the extensible
+    /// A `.as` file is routed by the kind in its module header through the extensible
     /// <see cref="UnitValidators"/> contributor table or the unified <see cref="ArchSpec.Modeling.Parse.UnitProjector"/>.
     /// </summary>
     private static IReadOnlyList<ArchSpecDiagnostic> ValidateByFileKind(
@@ -210,12 +210,12 @@ public static class ArchSpecDiagnosticService
         string specDirectory,
         ArchSpecParseOptions parseOptions)
     {
-        if (!Path.GetExtension(filePath).Equals(".ds", StringComparison.OrdinalIgnoreCase))
+        if (!Path.GetExtension(filePath).Equals(".as", StringComparison.OrdinalIgnoreCase))
         {
             return
             [
                 new ArchSpecDiagnostic(0, 0, 0, 1,
-                    $"'{Path.GetFileName(filePath)}' is not a .ds unit — legacy document formats are retired."),
+                    $"'{Path.GetFileName(filePath)}' is not a .as unit — legacy document formats are retired."),
             ];
         }
 
@@ -250,7 +250,7 @@ public static class ArchSpecDiagnosticService
         return
         [
             new ArchSpecDiagnostic(0, 0, 0, 1, string.IsNullOrWhiteSpace(unitKind)
-                ? "No module header — a .ds unit starts with 'module <kind> <id>'."
+                ? "No module header — a .as unit starts with 'module <kind> <id>'."
                 : $"Unknown module kind '{unitKind}'."),
         ];
     }

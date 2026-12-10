@@ -19,10 +19,7 @@ type ArchSpecLanguageBackend() =
     static let isArchSpecPath (path: string) =
         not (String.IsNullOrWhiteSpace path)
         && (path.EndsWith(".as", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith(".arch", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith(".asproj", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith(".ds", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith(".dsproj", StringComparison.OrdinalIgnoreCase))
+            || path.EndsWith(".asproj", StringComparison.OrdinalIgnoreCase))
 
     static let readSource (req: LanguageRequest) =
         if not (String.IsNullOrWhiteSpace req.SourceText) then
@@ -148,7 +145,7 @@ type ArchSpecLanguageBackend() =
 
                 if diags.Count > 0 then
                     Task.FromResult { Root = tokenOutline path text }
-                elif String.Equals(Path.GetExtension path, ".ds", StringComparison.OrdinalIgnoreCase) then
+                elif String.Equals(Path.GetExtension path, ".as", StringComparison.OrdinalIgnoreCase) then
                     try
                         let doc =
                             ArchSpec.Modeling.Parse.Document.DashboardComposer.parse

@@ -261,7 +261,7 @@ public class SpecModulesTests
         Directory.CreateDirectory(dir);
         try
         {
-            File.WriteAllText(Path.Combine(dir, "brand.ds"), """
+            File.WriteAllText(Path.Combine(dir, "brand.as"), """
                 module palette brand
                 namespace Brand
 
@@ -431,7 +431,7 @@ public class SpecModulesTests
     {
         var dir = Path.Combine(Path.GetTempPath(), "archspec-palette-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "brand.ds"), """
+        File.WriteAllText(Path.Combine(dir, "brand.as"), """
             module palette brand
                 namespace Brand
 
@@ -440,7 +440,7 @@ public class SpecModulesTests
                 end palette
             """);
         File.WriteAllText(Path.Combine(dir, "lib.toml"), "[diagram.d1]\nkind = \"line\"\n");
-        var specPath = Path.Combine(dir, "t.ds");
+        var specPath = Path.Combine(dir, "t.as");
         var specText = """
             module dashboard t
                 namespace T
@@ -471,7 +471,7 @@ public class SpecModulesTests
             AppContext.BaseDirectory,
             "..", "..", "..", "..", "..",
             "samples", "demo"));
-        var soakPath = Path.Combine(dir, "demo-soak.ds");
+        var soakPath = Path.Combine(dir, "demo-soak.as");
 
         var parseOptions = CreateExtendedPluginParseOptions();
 
@@ -483,8 +483,8 @@ public class SpecModulesTests
         var library = SpecLibraryComposer.Load(soakPath, soak.DiagramLibraryPath?.Value, dir, soak);
         Assert.Equal("#94a3b8", library!.TryGetPalette("demo_apps")!["default"]);
 
-        // demo-analytics.ds is a tab unit (ADR-0101): its cards bind filters owned by the dashboard,
-        // so it is parsed through demo-soak.ds (import tabs from Demo.Analytics), not standalone.
+        // demo-analytics.as is a tab unit (ADR-0101): its cards bind filters owned by the dashboard,
+        // so it is parsed through demo-soak.as (import tabs from Demo.Analytics), not standalone.
     }
 
     private static ArchSpecParseOptions CreateExtendedPluginParseOptions() =>
@@ -515,7 +515,7 @@ public class SpecModulesTests
 
     private static string WriteTempPalette(string text)
     {
-        var path = Path.Combine(Path.GetTempPath(), "dashpalette-" + Guid.NewGuid().ToString("N") + ".ds");
+        var path = Path.Combine(Path.GetTempPath(), "dashpalette-" + Guid.NewGuid().ToString("N") + ".as");
         File.WriteAllText(path, text);
         return path;
     }
@@ -527,7 +527,7 @@ public class SpecModulesTests
         Directory.CreateDirectory(Path.Combine(dir, "diagrams"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "diagrams", "activity.ds"), """
+            File.WriteAllText(Path.Combine(dir, "diagrams", "activity.as"), """
                 module diagram activity
                 namespace Diagrams
 
@@ -582,7 +582,7 @@ public class SpecModulesTests
         Directory.CreateDirectory(Path.Combine(dir, "diagrams"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "presentations", "bar-tall.ds"), """
+            File.WriteAllText(Path.Combine(dir, "presentations", "bar-tall.as"), """
                 module presentation bar_tall
                 namespace Presentations
 
@@ -591,7 +591,7 @@ public class SpecModulesTests
                 y_max = 100
                 """);
 
-            File.WriteAllText(Path.Combine(dir, "diagrams", "util.ds"), """
+            File.WriteAllText(Path.Combine(dir, "diagrams", "util.as"), """
                 module diagram util
                 namespace Diagrams
 

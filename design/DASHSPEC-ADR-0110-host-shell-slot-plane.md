@@ -84,7 +84,7 @@ end nest
 | Зашитые `<header class="topbar">` + `<TopbarNav>` в `MainLayout` | Грид оболочки из доски + реестр рендеров |
 | `DashboardTabBar` / `DashboardPagePicker` в теле `Home.razor` (gate `Count > 1`) | Полосы рисует рендер слота `nav` — единственное место навигации |
 | Gate `Entries.Count > 1` в `DashboardCatalogPicker` | Дерево `nav_tree` рисует то, что объявлено; прятать — решение автора доски |
-| `samples/demo` host-части (`demo.ds`, `layouts/host-topbar.ds`) | Доска из §3 (`layouts/host-shell.ds`) |
+| `samples/demo` host-части (`demo.as`, `layouts/host-topbar.as`) | Доска из §3 (`layouts/host-shell.as`) |
 
 Host-модуль без shell-доски со слотом `content` — **ошибка компиляции** с читаемым сообщением и ссылкой на образец; тихих fallback'ов нет («явность вместо магии», [ADR-0074]).
 

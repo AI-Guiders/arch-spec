@@ -114,8 +114,8 @@ end table
     let private parseInTempDir (flowText: string) (specText: string) =
         let dir = Path.Combine(Path.GetTempPath(), "default-wiring-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "flow.ds"), flowText)
-        File.WriteAllText(Path.Combine(dir, "diag.ds"), diagramUnit)
+        File.WriteAllText(Path.Combine(dir, "flow.as"), flowText)
+        File.WriteAllText(Path.Combine(dir, "diag.as"), diagramUnit)
         try
             try
                 DocumentProjector.parseDocumentDefault specText (Some dir) |> ignore
@@ -131,8 +131,8 @@ end table
     let private parseDocumentInTempDir (flowText: string) (specText: string) =
         let dir = Path.Combine(Path.GetTempPath(), "default-wiring-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "flow.ds"), flowText)
-        File.WriteAllText(Path.Combine(dir, "diag.ds"), diagramUnit)
+        File.WriteAllText(Path.Combine(dir, "flow.as"), flowText)
+        File.WriteAllText(Path.Combine(dir, "diag.as"), diagramUnit)
         try
             DocumentProjector.parseDocumentDefault specText (Some dir)
         finally

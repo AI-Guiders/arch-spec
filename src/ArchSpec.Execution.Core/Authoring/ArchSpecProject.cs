@@ -33,7 +33,7 @@ public static class ArchSpecProject
         }
 
         var resolved = Path.GetFullPath(Path.Combine(baseDirectory, reference));
-        yield return File.Exists(resolved) || !File.Exists(resolved + ".ds") ? resolved : resolved + ".ds";
+        yield return File.Exists(resolved) || !File.Exists(resolved + ".as") ? resolved : resolved + ".as";
     }
 
     static IEnumerable<string> ResolveGlob(string reference, string specDirectory)

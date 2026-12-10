@@ -43,6 +43,11 @@
   <Project Path="src\ArchSpec.LanguageServer\ArchSpec.LanguageServer.csproj" />
 
   <Project Path="src\ArchSpec.Cli\ArchSpec.Cli.csproj" />
+  <Project Path="src\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
+  <Project Path="src\ArchSpec.Architecture.Render\ArchSpec.Architecture.Render.csproj" />
+  <Project Path="src\ArchSpec.Architecture.Composition\ArchSpec.Architecture.Composition.csproj" />
+  <Project Path="plugins\engines\ArchSpec.Plugin.Engine.ArchUnitNet\ArchSpec.Plugin.Engine.ArchUnitNet.csproj" />
+  <Project Path="plugins\engines\ArchSpec.Plugin.Engine.Roslyn\ArchSpec.Plugin.Engine.Roslyn.csproj" />
 
   <Project Path="plugins\ArchSpec.Plugin.Commands\ArchSpec.Plugin.Commands.csproj" />
   <Project Path="plugins\ArchSpec.Plugin.Export\ArchSpec.Plugin.Export.csproj" />

@@ -45,7 +45,7 @@ public class DashboardParseTests
             AppContext.BaseDirectory,
             "..", "..", "..", "..", "..",
             "samples", "demo",
-            "demo-soak.ds"));
+            "demo-soak.as"));
 
         var doc = ArchSpecTestRowTypes.ParseDashboard(File.ReadAllText(path), Path.GetDirectoryName(path)!);
 

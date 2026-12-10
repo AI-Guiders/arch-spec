@@ -20,7 +20,7 @@ module DiagramChromePresetResolutionTests =
         Directory.CreateDirectory dir |> ignore
 
         File.WriteAllText(
-            Path.Combine(dir, "pres.ds"),
+            Path.Combine(dir, "pres.as"),
             [
                 "module presentation tall_preset"
                 "namespace Test.Pres"
@@ -33,7 +33,7 @@ module DiagramChromePresetResolutionTests =
         )
 
         File.WriteAllText(
-            Path.Combine(dir, "diag.ds"),
+            Path.Combine(dir, "diag.as"),
             [
                 "module diagram tall_diag"
                 "namespace Test.Diags"
@@ -138,7 +138,7 @@ module DiagramChromePresetResolutionTests =
         Directory.CreateDirectory dir |> ignore
 
         File.WriteAllText(
-            Path.Combine(dir, "diag.ds"),
+            Path.Combine(dir, "diag.as"),
             [
                 "module diagram orphan_diag"
                 "namespace Test.Diags"

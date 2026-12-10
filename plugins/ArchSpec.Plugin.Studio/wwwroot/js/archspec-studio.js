@@ -51,7 +51,7 @@
 
         monaco.languages.register({
             id: 'archspec',
-            extensions: ['.ds', '.archspec'],
+            extensions: ['.as', '.archspec'],
             aliases: ['ArchSpec', 'archspec']
         });
 

@@ -32,8 +32,9 @@
   <ItemGroup>
     <!-- Stdlib units ship inside the assembly (ADR-0017): the resolver reads them from
          the manifest (virtual stdlib:// paths) — no copy-to-output, no filesystem walks. -->
-    <EmbeddedResource Include="stdlib\**\*.ds">
+    <EmbeddedResource Include="stdlib\**\*.as">
       <LogicalName>stdlib/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+      <WithCulture>false</WithCulture>
     </EmbeddedResource>
     <EmbeddedResource Include="stdlib\**\ArchSpec.TypedRows.*.dll">
       <LogicalName>stdlib/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>

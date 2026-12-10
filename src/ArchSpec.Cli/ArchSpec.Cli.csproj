@@ -7,13 +7,18 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>15</LangVersion>
     <RootNamespace>ArchSpec.Cli</RootNamespace>
-    <AssemblyName>dsc</AssemblyName>
+    <AssemblyName>asc</AssemblyName>
     <Version>0.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ArchSpec.Composition\ArchSpec.Composition.csproj" />
     <ProjectReference Include="..\ArchSpec.Execution.Compilation\ArchSpec.Execution.Compilation.csproj" />
+    <ProjectReference Include="..\ArchSpec.Architecture.Composition\ArchSpec.Architecture.Composition.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\specs\architecture.lang" Link="specs\architecture.lang" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

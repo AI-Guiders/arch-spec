@@ -12,8 +12,8 @@ using RuntimeDocument = ArchSpec.Modeling.Parse.Runtime.RuntimeDocument;
 namespace ArchSpec.Composition.Plugins.Builtins;
 
 /// <summary>
-/// Built-in <c>.ds</c> language &amp; compiler front-end plugin (<c>language_ds</c>):
-/// registers <see cref="IReportCompiler"/> into the pipeline so that <c>.ds</c> reading,
+/// Built-in <c>.as</c> language &amp; compiler front-end plugin (<c>language_ds</c>):
+/// registers <see cref="IReportCompiler"/> into the pipeline so that <c>.as</c> reading,
 /// unit projection, and report compilation participate in the same plugin kernel as
 /// connectors, diagram kinds, and viz renderers.
 /// </summary>
@@ -25,7 +25,7 @@ public sealed class ArchSpecLanguageBuiltinPlugin : IArchSpecPlugin, IReportComp
 
     public string Id => PluginIdValue;
 
-    public string DisplayName => "ArchSpec (.ds) language & compiler front-end";
+    public string DisplayName => "ArchSpec (.as) language & compiler front-end";
 
     public PluginTier Tier => PluginTier.Core;
 

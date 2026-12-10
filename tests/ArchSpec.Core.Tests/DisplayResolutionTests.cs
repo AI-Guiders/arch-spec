@@ -184,7 +184,7 @@ public sealed class DisplayResolutionTests
             new TabDefinition("detail", Microsoft.FSharp.Core.FSharpOption<string>.Some("Детализация"), [], Microsoft.FSharp.Core.FSharpOption<string>.None, Microsoft.FSharp.Core.FSharpOption<LayoutBoardDefinition>.None),
         ];
         var soakDoc = SampleCatalogDoc.WithTabs(soakTabs);
-        var soakEntry = new CatalogEntryDefinition("soak", "Demo", "demo-soak.ds", null, null, null);
+        var soakEntry = new CatalogEntryDefinition("soak", "Demo", "demo-soak.as", null, null, null);
         var context = ResolutionContext.ForCatalog(soakDoc, soakEntry, soakTabs[0]);
         Assert.Equal("Обзор", DisplayResolution.ResolveTabLabel(context));
     }

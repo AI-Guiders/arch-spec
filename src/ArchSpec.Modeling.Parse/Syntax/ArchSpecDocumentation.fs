@@ -681,7 +681,7 @@ module ArchSpecDocumentationExtractor =
 
         results.ToArray()
 
-    /// Extract structured <see cref="ArchSpecSymbolDoc"/> tree from raw `.ds` text.
+    /// Extract structured <see cref="ArchSpecSymbolDoc"/> tree from raw `.as` text.
     let extractFromText
         (sourcePath: string option)
         (tryResolveText: string -> string option)
@@ -766,7 +766,7 @@ module DocumentationGroupBy =
 /// One chapter/page or sub-section in a <c>module documentation &lt;id&gt;</c> book (ARCHSPEC-ADR-0138).
 /// Combines authored <c>///</c> Markdown narrative, sub-sections, Doxygen symbol-domain queries
 /// (<c>symbols = ...</c>, <c>role = ...</c>, <c>locality = ...</c>, <c>severity = ...</c>, <c>kind = ...</c>, <c>group_by = ...</c>),
-/// and live embedded <c>.ds</c> reports (<c>report = "..."</c>).
+/// and live embedded <c>.as</c> reports (<c>report = "..."</c>).
 /// </summary>
 [<CLIMutable>]
 type DocumentationPageDefinition =

@@ -9,7 +9,7 @@ public sealed class ImportMergePolicyTests
     public void OrderGlobPaths_sorts_ordinal_ignore_case()
     {
         var ordered = ImportMergePolicy.OrderGlobPaths(
-            ["b.ds", "A.ds", "a.ds"]);
-        Assert.Equal(["A.ds", "a.ds", "b.ds"], ordered);
+            ["b.as", "A.as", "a.as"]);
+        Assert.Equal(["A.as", "a.as", "b.as"], ordered);
     }
 }

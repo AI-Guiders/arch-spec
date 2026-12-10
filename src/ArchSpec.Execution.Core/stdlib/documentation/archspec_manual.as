@@ -42,7 +42,7 @@ page overview as "Обзор и архитектура"
   /// - **`symbols`** — выбор области графа (`stdlib`, `workspace`, `all`).
   /// - **`kind` / `namespace` / `role` / `locality` / `severity`** — фильтрация символов по типизированным атрибутам узла графа (`LanguageObjectRef`).
   /// - **`group_by`** — автоматическая разбивка символов по классам (`role`, `locality`, `severity`, `kind`, `namespace`).
-  /// - **`report`** — встраивание живого интерактивного `.ds`-отчёта прямо внутрь страницы документации.
+  /// - **`report`** — встраивание живого интерактивного `.as`-отчёта прямо внутрь страницы документации.
   /// - **Вложенные нотации разметки (`ARCHSPEC-ADR-0143`):** таблицы Markdown, математические формулы LaTeX (`$...$`, `$$...$$`, ` ```math `)
   ///   и подсвечиваемые кодовые блоки (` ```ds `, ` ```sql `) прямо внутри тел `page` и `section`.
   section documentation_dsl as "Подъязык книг документации"
@@ -97,8 +97,8 @@ page language_units as "Модули языка"
   end section
 end page
 
-/// Декларативный реестр внутриблочных подграмматик (`stdlib/subgrammars/subgrammars.ds`)
-/// и индуктивной алгебры операторов `Operator.Composite` (`stdlib/subgrammars/operators.ds`).
+/// Декларативный реестр внутриблочных подграмматик (`stdlib/subgrammars/subgrammars.as`)
+/// и индуктивной алгебры операторов `Operator.Composite` (`stdlib/subgrammars/operators.as`).
 page subgrammars_and_operators as "Подграмматики и операторы"
   kind = "operator, subgrammar"
   group_by = "kind"
@@ -154,7 +154,7 @@ page standard_types as "Стандартные типы"
   namespace = "ArchSpec.Std"
 end page
 
-/// Декларативная таблица клавиатурных и мышиных привязок (`module hotkeys <id>`, `stdlib/hotkeys/hotkeys.ds`),
+/// Декларативная таблица клавиатурных и мышиных привязок (`module hotkeys <id>`, `stdlib/hotkeys/hotkeys.as`),
 /// поддерживающая запись жестов в нотациях `key-gesture` (`Ctrl+K`, `Ctrl+LMB`), `vim` (`<C-k>`, `<C-LMB>`),
 /// `neovim-kbd` (`<CR>`, `<Esc>`, `<Tab>`) и `emacs-kbd` (`C-k`, `M-x`).
 page standard_hotkeys as "Хоткеи и нотации"
@@ -189,7 +189,7 @@ page self_monitoring_docs as "Самодиагностика"
   end section
 end page
 
-/// Полный перечень правил статического анализатора и проверок компилятора (`stdlib/rules/rules.ds`)
+/// Полный перечень правил статического анализатора и проверок компилятора (`stdlib/rules/rules.as`)
 /// с разбивкой по уровню критичности (`error`, `warning`, `info`) и локализованными текстами диагностик.
 page compiler_rules as "Правила компилятора"
   kind = "rule"

@@ -57,11 +57,11 @@ ADR-0125 («Expressive power») зафиксировал: словарь db-тр
 сгруппированные по локальности:
 
 ```
-stdlib/transforms/database/summarize.ds   → Std.Transformations.Database
-stdlib/transforms/database/order_by.ds    → Std.Transformations.Database (locality = any)
-stdlib/transforms/runtime/to_zone.ds      → Std.Transformations.Runtime
-stdlib/transforms/runtime/group.ds        → Std.Transformations.Runtime
-stdlib/transforms/runtime/reduce.ds       → Std.Transformations.Runtime
+stdlib/transforms/database/summarize.as   → Std.Transformations.Database
+stdlib/transforms/database/order_by.as    → Std.Transformations.Database (locality = any)
+stdlib/transforms/runtime/to_zone.as      → Std.Transformations.Runtime
+stdlib/transforms/runtime/group.as        → Std.Transformations.Runtime
+stdlib/transforms/runtime/reduce.as       → Std.Transformations.Runtime
 ```
 
 - Словарь парсера = зарегистрированные декларации Std.Transformations.*; builtin-сидов

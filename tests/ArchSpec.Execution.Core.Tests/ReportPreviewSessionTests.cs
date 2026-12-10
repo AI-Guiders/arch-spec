@@ -9,7 +9,7 @@ public sealed class ReportPreviewSessionTests
         AppContext.BaseDirectory,
         "..", "..", "..", "..", "..",
         "samples", "demo",
-        "demo-soak.ds"));
+        "demo-soak.as"));
 
     [Fact]
     public async Task LoadSpecAsync_parses_demo_soak_spec()
@@ -61,7 +61,7 @@ public sealed class ReportPreviewSessionTests
         Directory.CreateDirectory(workspace);
         try
         {
-            var flowPath = Path.Combine(workspace, "fixture.ds");
+            var flowPath = Path.Combine(workspace, "fixture.as");
             await File.WriteAllTextAsync(flowPath, """
                 module flow fixture
                 namespace PreviewFlow

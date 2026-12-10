@@ -4,7 +4,7 @@ open System
 open System.IO
 open System.Reflection
 
-/// <summary>Module <c>import &lt;kind&gt; from …</c> partition (ADR-0098). Loaded from <c>stdlib/units/units.ds</c>.</summary>
+/// <summary>Module <c>import &lt;kind&gt; from …</c> partition (ADR-0098). Loaded from <c>stdlib/units/units.as</c>.</summary>
 [<RequireQualifiedAccess>]
 type ImportKind =
     | Registries
@@ -39,7 +39,7 @@ type UnitManifestEntry =
       ImportKind: ImportKind option
       Role: UnitManifestRole }
 
-/// <summary>Single registry for unit and import keywords loaded from embedded <c>stdlib/units/units.ds</c>.</summary>
+/// <summary>Single registry for unit and import keywords loaded from embedded <c>stdlib/units/units.as</c>.</summary>
 module ImportKindRegistry =
 
     type ImportKindDefinition =
@@ -80,7 +80,7 @@ module ImportKindRegistry =
 
     let unitManifest : UnitManifestEntry[] =
         let assembly = Assembly.GetExecutingAssembly()
-        use stream = assembly.GetManifestResourceStream("stdlib/units/units.ds")
+        use stream = assembly.GetManifestResourceStream("stdlib/units/units.as")
         if isNull stream then
             [||]
         else

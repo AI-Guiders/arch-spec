@@ -82,7 +82,7 @@ public class DistinctFieldOptionsDependsTests
             AppContext.BaseDirectory,
             "..", "..", "..", "..", "..",
             "samples", "demo",
-            "demo-soak.ds"));
+            "demo-soak.as"));
         var specDir = Path.GetDirectoryName(soakPath)!;
         var doc = ArchSpecTestRowTypes.ParseDashboard(File.ReadAllText(soakPath), specDir);
         var filterIndex = DashboardBootstrap.IndexFilters(doc);

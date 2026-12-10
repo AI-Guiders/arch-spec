@@ -39,8 +39,8 @@
       "why": "Runtime log with real query traces."
     },
     {
-      "pattern": "*.local.ds",
-      "why": "Local .ds overrides."
+      "pattern": "*.local.as",
+      "why": "Local .as overrides."
     },
     {
       "pattern": "samples/ai-landscape/**",

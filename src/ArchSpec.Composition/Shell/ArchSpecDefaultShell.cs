@@ -5,14 +5,14 @@ using Microsoft.FSharp.Core;
 namespace ArchSpec.Composition.Shell;
 
 /// <summary>
-/// Embedded default shell board (ADR-0111 §2): the <c>host.ds</c> grid drawing is the single
+/// Embedded default shell board (ADR-0111 §2): the <c>host.as</c> grid drawing is the single
 /// no-silent-code default for documents that draw no grid of their own. Kernel-owned so every
 /// composition root (web Host, dsc CLI) registers the same default — vocabulary parity
 /// (ADR-0117 decision 3) includes the layout default.
 /// </summary>
 public static class ArchSpecDefaultShell
 {
-    private const string EmbeddedResourceName = "stdlib/layouts/default_shell.ds";
+    private const string EmbeddedResourceName = "stdlib/layouts/default_shell.as";
 
     private static LayoutBoardDefinition? _board;
 
@@ -36,7 +36,7 @@ public static class ArchSpecDefaultShell
         if (board.GridColumns <= 0)
         {
             throw new InvalidOperationException(
-                "Embedded default host.ds must carry a grid drawing: a 'grid [] [] …' block is required.");
+                "Embedded default host.as must carry a grid drawing: a 'grid [] [] …' block is required.");
         }
 
         return new LayoutDefinition { Columns = board.GridColumns };

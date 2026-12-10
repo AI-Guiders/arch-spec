@@ -1,0 +1,60 @@
+module language architecture
+namespace Guiders.Architecture.Language
+
+extensions
+    unit = [".as"]
+    project = [".asproj"]
+    entry = [system, architecture]
+end extensions
+
+keywords
+    control = [allow, deny, default, no_cycles]
+end keywords
+
+units
+    | unit         | import_as     | role        |
+    | registry     | registries    | declaration |
+    | texts        | texts         | declaration |
+    | palette      | palettes      | declaration |
+    | architecture | architectures | consumer    |
+    | system       | -             | root        |
+end units
+
+blocks
+    with
+        form = named
+    end with
+
+    | keyword |
+    | layer   |
+
+    with
+        form = anonymous
+    end with
+
+    | keyword    |
+    | layers     |
+    | allow      |
+    | deny       |
+    | invariants |
+    | colors     |
+    | palette    |
+    | with       |
+end blocks
+
+operators
+    | id         | syntax | composition     | kind      | scopes               |
+    | dot        | .      | Atom(Dot)       | atom      | *                    |
+    | eq         | =      | Atom(Eq)        | atom      | *                    |
+    | flow_arrow | ->     | Minus + Greater | composite | architecture, system, allow, deny |
+    | brackets   | [ … ]  | Circumfix([, ]) | circumfix | *                    |
+end operators
+
+subgrammars
+    | id               | kind      | operators         | scopes                    | ast_node            |
+    | flow_grammar     | graph     | ->, .             | architecture, system, allow, deny | FlowLinkDeclaration |
+    | property_grammar | value     | =, ., [ … ]       | *                         | PropertyAssignment  |
+    | table_grammar    | construct | \|                | *                         | TableRowDeclaration |
+end subgrammars
+
+end language

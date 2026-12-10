@@ -61,7 +61,7 @@ public class CommandAliasesParserTests
         Directory.CreateDirectory(tempDir);
         try
         {
-            File.WriteAllText(Path.Combine(tempDir, "shared-commands.ds"), """
+            File.WriteAllText(Path.Combine(tempDir, "shared-commands.as"), """
                 module commands shared_cmds
                 namespace Custom.Commands
 

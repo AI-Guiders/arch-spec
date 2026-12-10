@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>15</LangVersion>
+    <RootNamespace>ArchSpec.Architecture.Render</RootNamespace>
+    <AssemblyName>ArchSpec.Architecture.Render</AssemblyName>
+    <PackageId>ArchSpec.Architecture.Render</PackageId>
+    <Description>ELK and architecture-beta scene render pipeline for ArchSpec.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
+  </ItemGroup>
+</Project>

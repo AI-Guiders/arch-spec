@@ -41,7 +41,7 @@ end flow
     let ``card flow links module ports and filters to slots`` () =
         let dir = Path.Combine(Path.GetTempPath(), "card-interior-flow-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), flowTextForReuse)
 
         let specText =
             """

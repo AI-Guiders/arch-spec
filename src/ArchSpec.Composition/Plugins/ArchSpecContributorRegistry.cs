@@ -106,7 +106,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
         foreach (var resourceName in pluginAssembly.GetManifestResourceNames())
         {
             if (!resourceName.StartsWith(stdlibPrefix, StringComparison.OrdinalIgnoreCase) ||
-                !resourceName.EndsWith(".ds", StringComparison.OrdinalIgnoreCase))
+                !resourceName.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }

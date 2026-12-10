@@ -19,16 +19,16 @@ relates:
 
 ## Context
 
-1. **Начальная стоимость парсинга и сборки графа `.ds` в рантайме.**
-   При открытии или переключении отчёта `ReportSpecBootstrap.LoadFromTextAsync` читает с диска корневой `.ds` и все транзитивно импортируемые модули (`layouts`, `diagrams`, `flows`, `presentations`, `palettes`, `texts`), строит синтаксические деревья `ParseTree`, компилирует `DashboardDocument`, компонует `DiagramLibrary`, прогоняет `SpecResolver.Resolve` и собирает `AssembledSlotPlane` (`SlotPlaneBuilder.Build`).
+1. **Начальная стоимость парсинга и сборки графа `.as` в рантайме.**
+   При открытии или переключении отчёта `ReportSpecBootstrap.LoadFromTextAsync` читает с диска корневой `.as` и все транзитивно импортируемые модули (`layouts`, `diagrams`, `flows`, `presentations`, `palettes`, `texts`), строит синтаксические деревья `ParseTree`, компилирует `DashboardDocument`, компонует `DiagramLibrary`, прогоняет `SpecResolver.Resolve` и собирает `AssembledSlotPlane` (`SlotPlaneBuilder.Build`).
 
 2. **Половина предкомпиляции уже существует (`ArchSpec.TypedRows.dll`).**
-   По `ARCHSPEC-ADR-0124` команда `dsc build types <corpus-dir>` уже компилирует объявления `module types` в сборку `catalogs/ArchSpec.TypedRows.dll` на этапе сборки/публикации. Кроме того, по `ARCHSPEC-ADR-0135` весь фронтенд парсинга `.ds` изолирован за контрактом `IReportCompiler` в плагине `language_ds`.
+   По `ARCHSPEC-ADR-0124` команда `dsc build types <corpus-dir>` уже компилирует объявления `module types` в сборку `catalogs/ArchSpec.TypedRows.dll` на этапе сборки/публикации. Кроме того, по `ARCHSPEC-ADR-0135` весь фронтенд парсинга `.as` изолирован за контрактом `IReportCompiler` в плагине `language_ds`.
 
 3. **Разные требования Authoring-контура (Dev / Studio) и Production-контура (Viewer / Forge Release).**
-   - В контуре зрителя (`/`) опубликованный каталог неизменен между коммитами: повторно парсить десятки `.ds`-файлов на каждом холодном старте или переключении отчёта избыточно.
+   - В контуре зрителя (`/`) опубликованный каталог неизменен между коммитами: повторно парсить десятки `.as`-файлов на каждом холодном старте или переключении отчёта избыточно.
    - В корпоративных поставках (и при выкладке через Forge) востребован режим, в котором на production-сервер поставляется уже проверенный, предкомпилированный пакет каталога (`ArchSpec.TypedRows.dll` + предкомпилированный граф отчётов) с мгновенным стартом (`~0 мс` на загрузку спецификации).
-   - При этом в режиме разработки и при публикации из `/studio` (`StudioGitService`) система должна прозрачно пересобирать пакет или переключаться на живую компиляцию через `language_ds`, если файлы `.ds` на диске изменились.
+   - При этом в режиме разработки и при публикации из `/studio` (`StudioGitService`) система должна прозрачно пересобирать пакет или переключаться на живую компиляцию через `language_ds`, если файлы `.as` на диске изменились.
 
 ## Decision
 
@@ -45,7 +45,7 @@ dsc build bundle <corpus-dir>
 Пакет содержит:
 1. **`BundleManifest`**:
    - версия формата пакета и версия компилятора `dsc`;
-   - корневой SHA-256 хеш корпуса (`CorpusContentHash`) и карта `RelativePath -> SHA-256` всех `.ds` и `.sql` файлов, вошедших в сборку;
+   - корневой SHA-256 хеш корпуса (`CorpusContentHash`) и карта `RelativePath -> SHA-256` всех `.as` и `.sql` файлов, вошедших в сборку;
    - скомпилированный `CatalogDocument` и `HostModuleConfiguration`.
 2. **`CompiledReportEntries`** (для каждого `entry` каталога):
    - готовый `DashboardDocument`;
@@ -81,11 +81,11 @@ dsc build bundle <corpus-dir>
 ### 3. Интеграция со Studio (`ARCHSPEC-ADR-0133`) и инсталлятором
 
 1. **В `StudioAuthorSession` (черновики):** пока автор редактирует черновик в `/studio`, `StudioPreviewCompiler` использует живой `IReportCompiler` (`language_ds`) поверх `DraftOverlay` в памяти.
-2. **При публикации в `StudioGitService` (`Publish & Commit`):** после атомарной записи `.ds` на диск и проверки компиляции `StudioGitService` пересобирает `ArchSpec.ReportBundle` (и при изменении `module types` — `ArchSpec.TypedRows.dll`), после чего вызывает `DevSpecReloadNotifier.Notify()`.
+2. **При публикации в `StudioGitService` (`Publish & Commit`):** после атомарной записи `.as` на диск и проверки компиляции `StudioGitService` пересобирает `ArchSpec.ReportBundle` (и при изменении `module types` — `ArchSpec.TypedRows.dll`), после чего вызывает `DevSpecReloadNotifier.Notify()`.
 3. **В скрипте сборки дистрибутива (`build-archspec-setup.ps1`) и пайплайне Forge:** шаг `0) dsc build` генерирует и `ArchSpec.TypedRows.dll`, и `ArchSpec.ReportBundle.bin`, которые упаковываются прямо в инсталлятор.
 
 ## Consequences
 
-- **Мгновенное открытие и переключение отчётов в рантайме:** исключается чтение десятков мелких `.ds`-файлов, лексинг, парсинг и повторный `SlotPlaneBuilder.Build` при каждом открытии сессии.
+- **Мгновенное открытие и переключение отчётов в рантайме:** исключается чтение десятков мелких `.as`-файлов, лексинг, парсинг и повторный `SlotPlaneBuilder.Build` при каждом открытии сессии.
 - **Проверка целостности всего каталога на этапе сборки:** `dsc build bundle` валидирует все `entry` каталога, все `import`, `flow` и соответствие слотов (`ADR-0109` / `ADR-0111`) ещё до выкладки.
-- **Полная обратная совместимость с живым редактированием `.ds`:** благодаря сверке SHA-256 манифеста любая ручная правка `.ds` файла в dev-режиме мгновенно переключает хост на живой компилятор `language_ds`.
+- **Полная обратная совместимость с живым редактированием `.as`:** благодаря сверке SHA-256 манифеста любая ручная правка `.as` файла в dev-режиме мгновенно переключает хост на живой компилятор `language_ds`.

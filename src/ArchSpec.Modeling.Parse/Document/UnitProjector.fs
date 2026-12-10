@@ -279,7 +279,7 @@ type RegistryDocument =
       Rows: System.Collections.Generic.IReadOnlyList<Map<string, string>> }
 
 /// <summary>First-class <c>module registry &lt;id&gt;</c> unit projector (ADR-0131):
-/// projects declarative tabular registries (e.g. <c>stdlib/units/units.ds</c>, <c>stdlib/rules/rules.ds</c>,
+/// projects declarative tabular registries (e.g. <c>stdlib/units/units.as</c>, <c>stdlib/rules/rules.as</c>,
 /// or user-authored registries) directly from the AST.</summary>
 module internal RegistryProjector =
 
@@ -809,7 +809,7 @@ type SurfaceTextCatalog(primary: Map<LanguageObjectRef, string>, fallback: Map<L
              asm.GetManifestResourceNames()
              |> Array.filter (fun n ->
                  n.StartsWith("stdlib/texts/surface.", StringComparison.OrdinalIgnoreCase)
-                 && n.EndsWith(".ds", StringComparison.OrdinalIgnoreCase))
+                 && n.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
              |> Array.choose (fun n ->
                  use s = asm.GetManifestResourceStream(n)
                  if isNull s then
@@ -1621,6 +1621,10 @@ module internal PaletteProjector =
                 let key = unquote rawKey
                 if String.IsNullOrWhiteSpace key then
                     raise (ArchSpecInvalidValueException("Quoted property key cannot be empty."))
+                let operand = parseSingleColorOperand prop.ValueTokens $"palette entry '{key}'"
+                values.[key] <- PaletteColorResolver.resolveOperand operand constants $"palette entry '{key}'"
+            | toks when toks.Length >= 3 && toks |> Array.forall (fun t -> t.LexKind = TokenKind.Ident || t.LexKind = TokenKind.Dot) ->
+                let key = prop.Key.Trim()
                 let operand = parseSingleColorOperand prop.ValueTokens $"palette entry '{key}'"
                 values.[key] <- PaletteColorResolver.resolveOperand operand constants $"palette entry '{key}'"
             | _ ->

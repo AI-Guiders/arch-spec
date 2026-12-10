@@ -19,8 +19,8 @@ relates:
 ## Context
 
 После перевода компилятора на типизированное дерево `ParseTree` (`ArchSpecAstNode`, ADR-0130), микроядро юнитов (`UnitGrammar` / `UnitProjector`, ADR-0131) и трёхуровневую иерархию конструктов (`Construct`, ADR-0132) словари отдельных сущностей уже живут в декларативных реестрах:
-- виды юнитов и импортов — `stdlib/units/units.ds` (`ImportKindRegistry`);
-- трансформы и их параметры — `stdlib/transforms/**.ds` (`TransformDeclarations`);
+- виды юнитов и импортов — `stdlib/units/units.as` (`ImportKindRegistry`);
+- трансформы и их параметры — `stdlib/transforms/**.as` (`TransformDeclarations`);
 - виды диаграмм и их схемы — `DiagramKindRegistry`;
 - схемы свойств блоков — `PropertySchemas`.
 

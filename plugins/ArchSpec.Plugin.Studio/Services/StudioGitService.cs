@@ -56,8 +56,8 @@ public sealed class StudioGitService
                 path = path[repoPrefix.Length..].TrimStart('/');
             }
 
-            if (path.EndsWith(".ds", StringComparison.OrdinalIgnoreCase) ||
-                path.EndsWith(".dsproj", StringComparison.OrdinalIgnoreCase))
+            if (path.EndsWith(".as", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".asproj", StringComparison.OrdinalIgnoreCase))
             {
                 changed.Add(new StudioGitFileStatus(path, string.IsNullOrEmpty(code) ? "M" : code));
             }

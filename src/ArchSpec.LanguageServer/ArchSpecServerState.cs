@@ -58,7 +58,7 @@ internal sealed class ArchSpecServerState
 
     private void RegisterFromOpenDocument(string path, string text)
     {
-        if (!Path.GetExtension(path).Equals(".ds", StringComparison.OrdinalIgnoreCase))
+        if (!Path.GetExtension(path).Equals(".as", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }

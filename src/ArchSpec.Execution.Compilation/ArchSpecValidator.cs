@@ -25,10 +25,10 @@ public static class ArchSpecValidator
             throw new FileNotFoundException("ArchSpec file not found.", path);
         }
 
-        if (!Path.GetExtension(path).Equals(".ds", StringComparison.OrdinalIgnoreCase))
+        if (!Path.GetExtension(path).Equals(".as", StringComparison.OrdinalIgnoreCase))
         {
             throw new ArchSpecParseException(
-                $"Not a .ds unit: '{path}'. Single-unit files are the only format (ADR-0101); legacy document formats are retired.");
+                $"Not a .as unit: '{path}'. Single-unit files are the only format (ADR-0101); legacy document formats are retired.");
         }
 
         var directory = specDirectory ?? Path.GetDirectoryName(path)!;

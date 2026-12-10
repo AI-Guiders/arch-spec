@@ -65,8 +65,8 @@ type SubgrammarManifestEntry =
       Scopes: string[]
       AstNodeName: string }
 
-/// <summary>Declarative registry of language operators (<c>stdlib/subgrammars/operators.ds</c>)
-/// and block-interior subgrammars (<c>stdlib/subgrammars/subgrammars.ds</c>) (ARCHSPEC-ADR-0139).</summary>
+/// <summary>Declarative registry of language operators (<c>stdlib/subgrammars/operators.as</c>)
+/// and block-interior subgrammars (<c>stdlib/subgrammars/subgrammars.as</c>) (ARCHSPEC-ADR-0139).</summary>
 module SubgrammarRegistry =
 
     let private readPipeRows (resourceName: string) : string[][] =
@@ -100,7 +100,7 @@ module SubgrammarRegistry =
             raw.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
 
     let operators : OperatorManifestEntry[] =
-        readPipeRows "stdlib/subgrammars/operators.ds"
+        readPipeRows "stdlib/subgrammars/operators.as"
         |> Array.choose (fun cells ->
             if cells.Length >= 5 then
                 Some
@@ -113,7 +113,7 @@ module SubgrammarRegistry =
                 None)
 
     let subgrammars : SubgrammarManifestEntry[] =
-        readPipeRows "stdlib/subgrammars/subgrammars.ds"
+        readPipeRows "stdlib/subgrammars/subgrammars.as"
         |> Array.choose (fun cells ->
             if cells.Length >= 5 then
                 Some

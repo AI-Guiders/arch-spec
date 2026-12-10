@@ -8,7 +8,7 @@ module SyntaxClassifierTests =
     [<Fact>]
     let ``section archspec module keeps nested section and cards as keywords`` () =
         let text =
-            "        section analytics as \"Analytics\" archspec \"demo-analytics.ds\"\n            section detail as \"Detail\"\n                cards\n                    events_detail\n"
+            "        section analytics as \"Analytics\" archspec \"demo-analytics.as\"\n            section detail as \"Detail\"\n                cards\n                    events_detail\n"
 
         let kinds = ArchSpecSyntaxClassifier.classify text |> Seq.map (fun s -> s.Kind) |> Seq.toList
         let keywordCount = kinds |> List.filter ((=) ArchSpecSyntaxKind.Keyword) |> List.length

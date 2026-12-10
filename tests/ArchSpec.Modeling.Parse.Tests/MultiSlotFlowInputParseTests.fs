@@ -39,7 +39,7 @@ end flow
     let ``report data flow binds module outputs per diagram slot`` () =
         let dir = Path.Combine(Path.GetTempPath(), "multi-slot-flow-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), flowText)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), flowText)
 
         let specText =
             """

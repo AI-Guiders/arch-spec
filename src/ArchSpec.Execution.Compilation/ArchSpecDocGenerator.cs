@@ -14,7 +14,7 @@ namespace ArchSpec.Execution.Compilation;
 /// Self-documenting language &amp; workspace documentation generator (ARCHSPEC-ADR-0138).
 /// Builds structured documentation catalogs and Markdown reference books directly from
 /// <c>///</c> doc comments, <c>ArchSpecGrammarGraph</c> grammar projections, and <c>module texts</c>
-/// localization tables across <c>stdlib</c> and user <c>.ds</c> workspaces.
+/// localization tables across <c>stdlib</c> and user <c>.as</c> workspaces.
 /// </summary>
 public static class ArchSpecDocGenerator
 {
@@ -40,7 +40,7 @@ public static class ArchSpecDocGenerator
         foreach (var resName in UnitSource.embeddedUnitPaths().OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
         {
             if (!resName.StartsWith("stdlib/", StringComparison.OrdinalIgnoreCase) ||
-                !resName.EndsWith(".ds", StringComparison.OrdinalIgnoreCase))
+                !resName.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -267,7 +267,7 @@ public static class ArchSpecDocGenerator
 
         if (string.IsNullOrWhiteSpace(docModuleText))
         {
-            var manualOpt = UnitSource.tryReadRaw("stdlib/documentation/archspec_manual.ds");
+            var manualOpt = UnitSource.tryReadRaw("stdlib/documentation/archspec_manual.as");
             if (FSharpOption<string>.get_IsSome(manualOpt))
             {
                 docModuleText = manualOpt.Value;
@@ -353,7 +353,7 @@ public static class ArchSpecDocGenerator
             }
         }
 
-        foreach (var candidate in new[] { $"stdlib/templates/{templateId}.ds", "stdlib/templates/doxygen_doc.ds" })
+        foreach (var candidate in new[] { $"stdlib/templates/{templateId}.as", "stdlib/templates/doxygen_doc.as" })
         {
             var rawOpt = UnitSource.tryReadRaw(candidate);
             if (FSharpOption<string>.get_IsSome(rawOpt))
@@ -642,7 +642,7 @@ public static class ArchSpecDocGenerator
         foreach (var resName in UnitSource.embeddedUnitPaths().OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
         {
             if (!resName.StartsWith("stdlib/texts/", StringComparison.OrdinalIgnoreCase) ||
-                !resName.EndsWith(".ds", StringComparison.OrdinalIgnoreCase))
+                !resName.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -703,7 +703,7 @@ public static class ArchSpecDocGenerator
 
     private static string TryReadStdlibManualTitle()
     {
-        var manualOpt = UnitSource.tryReadRaw("stdlib/documentation/archspec_manual.ds");
+        var manualOpt = UnitSource.tryReadRaw("stdlib/documentation/archspec_manual.as");
         if (FSharpOption<string>.get_IsNone(manualOpt))
         {
             return "";

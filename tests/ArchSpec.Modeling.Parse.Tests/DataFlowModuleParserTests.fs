@@ -20,7 +20,7 @@ module DataFlowProjectorTests =
                     "..", "..",
                     "src", "ArchSpec.Execution.Core", "stdlib",
                     "types",
-                    "time.ds"))
+                    "time.as"))
 
         let text = ArchSpec.Modeling.Parse.Document.UnitSource.readUnit stdlibPath
         let defs = TypeProjector.parseTypesModule text

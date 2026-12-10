@@ -280,9 +280,9 @@ public static class PrecompiledReportBundle
     {
         var list = new List<BundleFileEntry>();
         foreach (var file in Directory.EnumerateFiles(rootDirectory, "*.*", SearchOption.AllDirectories)
-                     .Where(f => f.EndsWith(".ds", StringComparison.OrdinalIgnoreCase)
+                     .Where(f => f.EndsWith(".as", StringComparison.OrdinalIgnoreCase)
                                  || f.EndsWith(".sql", StringComparison.OrdinalIgnoreCase)
-                                 || f.EndsWith(".dsproj", StringComparison.OrdinalIgnoreCase))
+                                 || f.EndsWith(".asproj", StringComparison.OrdinalIgnoreCase))
                      .OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
         {
             var bytes = File.ReadAllBytes(file);
@@ -316,7 +316,7 @@ public static class PrecompiledReportBundle
         }
 
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var file in Directory.EnumerateFiles(rootDirectory, "*.ds", SearchOption.AllDirectories)
+        foreach (var file in Directory.EnumerateFiles(rootDirectory, "*.as", SearchOption.AllDirectories)
                      .OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
         {
             var info = new FileInfo(file);

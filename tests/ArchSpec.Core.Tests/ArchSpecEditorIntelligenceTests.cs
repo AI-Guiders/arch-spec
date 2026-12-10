@@ -52,7 +52,7 @@ public sealed class ArchSpecEditorIntelligenceTests
     public void GetCompletions_diagram_ref_slot_form_completes_diagram_ids()
     {
         var index = new ArchSpecWorkspaceIndex();
-        index.RegisterDiagram("lus_users_app_list", Path.Combine(Path.GetTempPath(), "app-list.ds"));
+        index.RegisterDiagram("lus_users_app_list", Path.Combine(Path.GetTempPath(), "app-list.as"));
 
         var text = """
             module section users
@@ -66,7 +66,7 @@ public sealed class ArchSpecEditorIntelligenceTests
 
         // The living slot-ref form: `diagram ref <slot> <id prefix…>`.
         var items = ArchSpecEditorIntelligence.GetCompletions(
-            "users.ds",
+            "users.as",
             text,
             line: 4,
             column: 44,
@@ -80,7 +80,7 @@ public sealed class ArchSpecEditorIntelligenceTests
     {
         var index = new ArchSpecWorkspaceIndex();
         // prefix "Lic" must match the registered id — BuildIdItems filters StartsWith(prefix)
-        index.RegisterUnit(new ArchSpecUnitDeclaration("flow", "LicenseReport", Path.Combine(Path.GetTempPath(), "demo-report.ds"), 1));
+        index.RegisterUnit(new ArchSpecUnitDeclaration("flow", "LicenseReport", Path.Combine(Path.GetTempPath(), "demo-report.as"), 1));
 
         var text = """
             module section users
@@ -95,7 +95,7 @@ public sealed class ArchSpecEditorIntelligenceTests
             """;
 
         var items = ArchSpecEditorIntelligence.GetCompletions(
-            "users.ds",
+            "users.as",
             text,
             line: 5,
             column: 31,
@@ -115,7 +115,7 @@ public sealed class ArchSpecEditorIntelligenceTests
     [Fact]
     public void Scan_registers_every_module_kind_with_line_and_namespace()
     {
-        Write("flows/demo-report.ds", """
+        Write("flows/demo-report.as", """
             module flow EventsReport
             namespace EventsReport
 
@@ -123,7 +123,7 @@ public sealed class ArchSpecEditorIntelligenceTests
               from view dbo.t
             }
             """);
-        Write("diagrams/overview/app-list.ds", """
+        Write("diagrams/overview/app-list.as", """
             module diagram lus_users_app_list
             namespace Demo.Users.Diagrams
 
@@ -131,7 +131,7 @@ public sealed class ArchSpecEditorIntelligenceTests
               columns = app_name
             end table
             """);
-        var dashboard = Write("demo-users.ds", """
+        var dashboard = Write("demo-users.as", """
             module section users
             namespace Demo.Users
 
@@ -151,7 +151,7 @@ public sealed class ArchSpecEditorIntelligenceTests
         var diagram = index.UnitsById["lus_users_app_list"];
         Assert.Equal("diagram", diagram.Kind);
         Assert.Equal("Demo.Users.Diagrams", diagram.Namespace);
-        Assert.EndsWith("app-list.ds", diagram.Path.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith("app-list.as", diagram.Path.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
         var tab = index.UnitsById["users"];
         Assert.Equal("section", tab.Kind);
@@ -162,15 +162,15 @@ public sealed class ArchSpecEditorIntelligenceTests
     [Fact]
     public void TryGetDefinition_resolves_diagram_flow_and_namespace_across_files()
     {
-        var flowPath = Write("flows/demo-report.ds", """
+        var flowPath = Write("flows/demo-report.as", """
             module flow EventsReport
             namespace EventsReport
             """);
-        var diagramPath = Write("diagrams/app-list.ds", """
+        var diagramPath = Write("diagrams/app-list.as", """
             module diagram lus_users_app_list
             namespace Demo.Users.Diagrams
             """);
-        Write("demo-users.ds", """
+        Write("demo-users.as", """
             module section users
             namespace Demo.Users
 
@@ -188,7 +188,7 @@ public sealed class ArchSpecEditorIntelligenceTests
             """);
 
         var index = ArchSpecWorkspaceIndex.Scan(_dir);
-        var path = Path.Combine(_dir, "demo-users.ds");
+        var path = Path.Combine(_dir, "demo-users.as");
         var text = File.ReadAllText(path);
 
         // `diagram ref <slot> <id>` → the diagram module file.
@@ -222,11 +222,11 @@ public sealed class ArchSpecEditorIntelligenceTests
     [Fact]
     public void FindWorkspaceUsages_finds_diagram_usages_across_files()
     {
-        Write("diagrams/app-list.ds", """
+        Write("diagrams/app-list.as", """
             module diagram lus_users_app_list
             namespace Demo.Users.Diagrams
             """);
-        Write("demo-users.ds", """
+        Write("demo-users.as", """
             module section users
 
             report
@@ -244,8 +244,8 @@ public sealed class ArchSpecEditorIntelligenceTests
         var usages = ArchSpecEditorIntelligence.FindWorkspaceUsages("lus_users_app_list", index);
 
         Assert.Equal(2, usages.Count);
-        Assert.Contains(usages, u => u.Path.Replace('\\', '/').EndsWith("diagrams/app-list.ds", StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(usages, u => u.Path.Replace('\\', '/').EndsWith("demo-users.ds", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(usages, u => u.Path.Replace('\\', '/').EndsWith("diagrams/app-list.as", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(usages, u => u.Path.Replace('\\', '/').EndsWith("demo-users.as", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -262,7 +262,7 @@ public sealed class ArchSpecEditorIntelligenceTests
             """;
 
         // Inside `transformer by_hour { ... }` (line 5) -> suggests single-token statement starters (`ports`, `transform`, `end`)
-        var inTransformer = ArchSpecEditorIntelligence.GetCompletions("flow.ds", text, line: 5, column: 3);
+        var inTransformer = ArchSpecEditorIntelligence.GetCompletions("flow.as", text, line: 5, column: 3);
         Assert.Contains(inTransformer, i => i.Label == "ports" && i.InsertText == "ports");
         Assert.Contains(inTransformer, i => i.Label == "transform" && i.InsertText == "transform");
         Assert.All(inTransformer, i => Assert.Equal(i.Label, i.InsertText));
@@ -279,7 +279,7 @@ public sealed class ArchSpecEditorIntelligenceTests
             }
             end flow
             """;
-        var afterDefault = ArchSpecEditorIntelligence.GetCompletions("flow.ds", portsText, line: 6, column: 13);
+        var afterDefault = ArchSpecEditorIntelligence.GetCompletions("flow.as", portsText, line: 6, column: 13);
         Assert.Equal(2, afterDefault.Count);
         Assert.Contains(afterDefault, i => i.Label == "input" && i.InsertText == "input");
         Assert.Contains(afterDefault, i => i.Label == "output" && i.InsertText == "output");
@@ -296,7 +296,7 @@ public sealed class ArchSpecEditorIntelligenceTests
             }
             end flow
             """;
-        var afterDefaultInput = ArchSpecEditorIntelligence.GetCompletions("flow.ds", portsAfterInput, line: 6, column: 19);
+        var afterDefaultInput = ArchSpecEditorIntelligence.GetCompletions("flow.as", portsAfterInput, line: 6, column: 19);
         Assert.Single(afterDefaultInput);
         Assert.Equal("raw_events", afterDefaultInput[0].Label);
         Assert.Equal("raw_events", afterDefaultInput[0].InsertText);
@@ -312,7 +312,7 @@ public sealed class ArchSpecEditorIntelligenceTests
             """;
 
         // Inside `bar ... end bar` (line 5) -> suggests chartDiagram PropertySchemas keys as single tokens
-        var inBar = ArchSpecEditorIntelligence.GetCompletions("bar.ds", diagText, line: 5, column: 3);
+        var inBar = ArchSpecEditorIntelligence.GetCompletions("bar.as", diagText, line: 5, column: 3);
         Assert.Contains(inBar, i => i.Label == "category" && i.InsertText == "category");
         Assert.Contains(inBar, i => i.Label == "value" && i.InsertText == "value");
         Assert.All(inBar, i => Assert.Equal(i.Label, i.InsertText));
@@ -326,7 +326,7 @@ public sealed class ArchSpecEditorIntelligenceTests
 
         try
         {
-            var flowPath = Path.Combine(tempRoot, "activity.ds");
+            var flowPath = Path.Combine(tempRoot, "activity.as");
             var brokenFlowText = """
                 module flow DemoActivity
                 namespace Demo.Flows
@@ -356,12 +356,12 @@ public sealed class ArchSpecEditorIntelligenceTests
             var demoFlow = Path.Combine(
                 AppContext.BaseDirectory,
                 "..", "..", "..", "..", "..",
-                "samples", "demo", "flows", "demo-report.ds");
+                "samples", "demo", "flows", "demo-report.as");
             if (File.Exists(demoFlow))
             {
                 var fullFlowPath = Path.GetFullPath(demoFlow);
                 var validDiags = ArchSpecDiagnosticService.ValidateFile(fullFlowPath);
-                Assert.True(validDiags.Count == 0, $"Expected 0 diagnostics on demo-report.ds, got: {string.Join(" | ", validDiags.Select(d => d.Message))}");
+                Assert.True(validDiags.Count == 0, $"Expected 0 diagnostics on demo-report.as, got: {string.Join(" | ", validDiags.Select(d => d.Message))}");
             }
         }
         finally

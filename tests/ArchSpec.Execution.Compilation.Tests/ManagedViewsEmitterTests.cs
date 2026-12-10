@@ -292,7 +292,7 @@ public sealed class ManagedViewsEmitterTests
         Directory.CreateDirectory(tempDir);
         try
         {
-            var customTypesPath = Path.Combine(tempDir, "custom_domain.ds");
+            var customTypesPath = Path.Combine(tempDir, "custom_domain.as");
             File.WriteAllText(customTypesPath, """
                 module types custom_domain
                 namespace Demo.Custom
@@ -308,7 +308,7 @@ public sealed class ManagedViewsEmitterTests
                 end type
                 """);
 
-            File.WriteAllText(Path.Combine(tempDir, "usage.ds"), ViewFlow);
+            File.WriteAllText(Path.Combine(tempDir, "usage.as"), ViewFlow);
 
             var exitCode = ArchSpec.Execution.Compilation.TypedRowsCompiler.GenerateTypesUnit(
                 tempDir,
@@ -317,13 +317,13 @@ public sealed class ManagedViewsEmitterTests
 
             Assert.Equal(0, exitCode);
 
-            // EventByAppNameRow was declared in custom_domain.ds -> updated in place (int value merged in),
-            // and no duplicate types/EventByAppNameRow.ds was created for it.
+            // EventByAppNameRow was declared in custom_domain.as -> updated in place (int value merged in),
+            // and no duplicate types/EventByAppNameRow.as was created for it.
             var updatedCustom = File.ReadAllText(customTypesPath);
             Assert.Contains("namespace Demo.Custom", updatedCustom);
             Assert.Contains("type EventByAppNameRow", updatedCustom);
             Assert.Contains("int value", updatedCustom);
-            Assert.False(File.Exists(Path.Combine(tempDir, "types", "EventByAppNameRow.ds")));
+            Assert.False(File.Exists(Path.Combine(tempDir, "types", "EventByAppNameRow.as")));
         }
         finally
         {

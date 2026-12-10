@@ -3,7 +3,7 @@ type: ADR
 id: ARCHSPEC-ADR-0133
 title: "ArchSpec Studio как вертикальный плагин хоста с изолированными авторскими черновиками (Draft Overlay) и Git-публикацией"
 status: "Accepted"
-implementation: "Реализован в plugins/ArchSpec.Plugin.Studio (id = studio): StudioWorkspaceService (индексация .ds/.sql модулей + Presence), StudioAuthorSession (изолированный In-Memory Draft Overlay на автора + ArchSpec.CodeCenter сессии + оптимистическая блокировка по SHA-256), StudioPreviewCompiler (валидация и резолв черновика без записи на диск), StudioGitService (git status/diff/commit + атомарная публикация в Published Catalog с триггером DevSpecReloadNotifier), страница /studio (Explorer + Code/Structure/Wiring & SQL + Live Preview + Diff & Publish). Старый WPF-плагин ArchSpec.CodeCenter.Plugin удалён."
+implementation: "Реализован в plugins/ArchSpec.Plugin.Studio (id = studio): StudioWorkspaceService (индексация .as/.sql модулей + Presence), StudioAuthorSession (изолированный In-Memory Draft Overlay на автора + ArchSpec.CodeCenter сессии + оптимистическая блокировка по SHA-256), StudioPreviewCompiler (валидация и резолв черновика без записи на диск), StudioGitService (git status/diff/commit + атомарная публикация в Published Catalog с триггером DevSpecReloadNotifier), страница /studio (Explorer + Code/Structure/Wiring & SQL + Live Preview + Diff & Publish). Старый WPF-плагин ArchSpec.CodeCenter.Plugin удалён."
 date: 2026-11-19
 tags: [archspec, adr, studio, authoring, codecenter, git, concurrency, plugin]
 language: ru-RU
@@ -25,11 +25,11 @@ relates:
 2. **Один сервер — несколько ролей и одновременных авторов.**
    В целевой топологии развёртывания работает один сервер `ArchSpec.Host`, на который по сети заходят пользователи с разных машин:
    - **Зрители (Viewers)** работают с опубликованным каталогом отчётов на маршруте `/`.
-   - **Несколько авторов (Authors)** одновременно открывают Studio (`/studio`) с разных машин для редактирования спецификаций `.ds` и `.sql` того же каталога.
+   - **Несколько авторов (Authors)** одновременно открывают Studio (`/studio`) с разных машин для редактирования спецификаций `.as` и `.sql` того же каталога.
 
 3. **Риски прямой записи в рабочую папку сервера.**
    Если бы авторы правили файлы напрямую в рабочей директории хоста (`ArchSpecHostContext.Catalog.FullPath`):
-   - промежуточное сохранение синтаксически неполного `.ds`-файла ломало бы рабочий дашборд у всех зрителей на `/`;
+   - промежуточное сохранение синтаксически неполного `.as`-файла ломало бы рабочий дашборд у всех зрителей на `/`;
    - два автора, открывшие один модуль с разных машин, молча перезаписывали бы правки друг друга;
    - `git status` и `git commit` в общей директории смешивали бы незавершённые правки разных людей.
 
@@ -78,13 +78,13 @@ relates:
 
 1. **In-Memory Draft Overlay (`StudioAuthorSession`):**
    - Каждый автор в `/studio` работает в своей изолированной сессии (`StudioAuthorSession`), идентифицируемой по имени/ключу автора.
-   - Правки текста `.ds` (или структурные правки через форму `ArchSpecStructuralPlanner`) меняют только `DraftOverlay` этой сессии в памяти.
+   - Правки текста `.as` (или структурные правки через форму `ArchSpecStructuralPlanner`) меняют только `DraftOverlay` этой сессии в памяти.
    - На каждом изменении `ArchSpec.CodeCenter` мгновенно перестраивает `ArchSpecConceptGraph`, проверяет диагностические правила и инварианты, а `StudioPreviewCompiler` валидирует и резолвит спецификацию с учётом оверлея без записи на диск.
 
 2. **Presence и оптимистическая блокировка (`StudioPresenceTracker` + `BaseContentHash`):**
    - При открытии или редактировании файла в `StudioAuthorSession` фиксируется `BaseContentHash` (SHA-256 содержимого файла на диске в момент начала редактирования).
    - `StudioPresenceTracker` транслирует в дерево файлов бейджи присутствия: какие файлы сейчас открыты или изменены в черновиках других авторов.
-   - Если Автор А опубликовал файл `X.ds`, пока Автор Б держал его в своём черновике, у Автора Б `BaseContentHash != DiskContentHash`: Studio помечает файл статусом `Conflict (Upstream Changed)`, показывает diff между диском и черновиком и блокирует слепую перезапись до явного разрешения (`Accept Disk`, `Keep Draft & Rebase`).
+   - Если Автор А опубликовал файл `X.as`, пока Автор Б держал его в своём черновике, у Автора Б `BaseContentHash != DiskContentHash`: Studio помечает файл статусом `Conflict (Upstream Changed)`, показывает diff между диском и черновиком и блокирует слепую перезапись до явного разрешения (`Accept Disk`, `Keep Draft & Rebase`).
 
 3. **Атомарная публикация и Git (`StudioGitService`):**
    - Публикация черновика (`Publish to Catalog` / `Publish & Git Commit`) выполняется под серверным `SemaphoreSlim`:
@@ -97,8 +97,8 @@ relates:
 ### 4. Состав рабочих проекций `/studio`
 
 В интерфейсе `/studio` автору доступны четыре синхронизированные проекции:
-- **Explorer & Presence (слева):** логическое дерево модулей каталога (`catalog`, `report`, `layout`, `dashflow`, `sources`, `theme`, `chrome`, `commands`) и файлов `.ds`/`.sql`, фильтрация, индикаторы `Draft`, `Git Modified`, `Conflict` и бейджи других активных авторов.
-- **Code & Diagnostics (`ArchSpec.CodeCenter`):** редактор `.ds` с номерами строк, мгновенной диагностикой компилятора (`ArchSpecDiagnosticService` + `ArchSpecDiagnosticRules`), подсказками автодополнения (`ArchSpecCompletion`) и быстрым переходом к определениям символов (`ArchSpecSymbolIndex`).
+- **Explorer & Presence (слева):** логическое дерево модулей каталога (`catalog`, `report`, `layout`, `dashflow`, `sources`, `theme`, `chrome`, `commands`) и файлов `.as`/`.sql`, фильтрация, индикаторы `Draft`, `Git Modified`, `Conflict` и бейджи других активных авторов.
+- **Code & Diagnostics (`ArchSpec.CodeCenter`):** редактор `.as` с номерами строк, мгновенной диагностикой компилятора (`ArchSpecDiagnosticService` + `ArchSpecDiagnosticRules`), подсказками автодополнения (`ArchSpecCompletion`) и быстрым переходом к определениям символов (`ArchSpecSymbolIndex`).
 - **Structure & Outline (`ArchSpecConceptGraph`):** иерархическое дерево узлов AST открытого модуля (секции, карточки, фильтры, раскладки, таблицы) с навигацией и быстрой вставкой шаблонных конструктов Tier 1/2/3.
 - **Resolved Cards, Wiring & Live Preview:** таблица разрешённых карточек отчёта (`ResolvedSpecExport` с источниками, фильтрами, диаграммами и параметрами), граф связей модулей и встроенное живое превью дашборда.
 - **Diff & Git Bar:** построчный diff между черновиком автора и опубликованным файлом на диске, а также `git status` / `git log` / `git diff` репозитория каталога.

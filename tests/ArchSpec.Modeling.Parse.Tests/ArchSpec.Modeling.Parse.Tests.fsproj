@@ -29,7 +29,6 @@
     <Compile Include="AccessorGrammarTests.fs" />
     <Compile Include="TimeShiftLexerTests.fs" />
     <Compile Include="DataFlowModuleParserTests.fs" />
-    <Compile Include="DemoSampleParseTests.fs" />
     <Compile Include="MultiSlotFlowInputParseTests.fs" />
     <Compile Include="TabEmbeddedDashboardMergeTests.fs" />
     <Compile Include="CardInteriorFlowParseTests.fs" />

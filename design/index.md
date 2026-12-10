@@ -116,7 +116,7 @@ tags: [adr, index, archspec]
 | [0099](ARCHSPEC-ADR-0099-B3-viewer-migration-checklist.md) | viewer migration checklist (Host -> Surface.Blazor) | Accepted |
 | [0099](ARCHSPEC-ADR-0099-surface-blazor-contract-testing.md) | Surface.Blazor — full separation and contract testing | Accepted |
 | [0100](ARCHSPEC-ADR-0100-diagram-kind-catalog.md) | Diagram kind — вертикальная плагинная способность и каталог-композиция (SSOT) | Accepted |
-| [0101](ARCHSPEC-ADR-0101-single-unit-file-type.md) | Single compilation-unit file type (`.ds`) and `module <kind> <id>` envelope | Accepted |
+| [0101](ARCHSPEC-ADR-0101-single-unit-file-type.md) | Single compilation-unit file type (`.as`) and `module <kind> <id>` envelope | Accepted |
 | [0102](ARCHSPEC-ADR-0102-one-language.md) | One language | Accepted |
 | [0103](ARCHSPEC-ADR-0103-surfaces-read-ir-must-not-parse.md) | Surfaces read the F# IR; they must not parse | Accepted |
 | [0104](ARCHSPEC-ADR-0104-table-columns-pipe-table.md) | Table columns pipe-table — `id | format | label | sorting` | Accepted |

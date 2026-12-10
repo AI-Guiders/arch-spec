@@ -59,7 +59,7 @@ public sealed class ArchSpecProjectTests
         Directory.CreateDirectory(Path.Combine(dir, "diagrams"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "diagrams", "activity.ds"), """
+            File.WriteAllText(Path.Combine(dir, "diagrams", "activity.as"), """
                 module diagram activity
                 namespace Diagrams
 

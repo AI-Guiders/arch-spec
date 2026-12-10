@@ -27,7 +27,7 @@ public sealed record ManagedViewParam(string Name, string SqlType, string Column
 /// ADR-0125: emits <c>module flow &lt;id&gt; view</c> chains into managed views.
 /// The name, the canonical SELECT, the terminal row type and the parameter
 /// contract are the F# SSOT (<c>ManagedViews</c>, Modeling.Parse) — computed from
-/// the parsed .ds module alone. This projection adds only the dialect DDL.
+/// the parsed .as module alone. This projection adds only the dialect DDL.
 /// </summary>
 public static class ManagedViewsEmitter
 {

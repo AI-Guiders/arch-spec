@@ -3,7 +3,7 @@ type: ADR
 id: ARCHSPEC-ADR-0131
 title: "Плагинное микроядро компилятора, единая контейнерная грамматика (UnitGrammar / ConstructForm), доменные ValueTypes и самодостаточные правила"
 status: "Accepted"
-implementation: "Реализован: UnitGrammar (ContainerView + UnitEnvelope), UnitProjector (открытый реестр UnitPluginDescriptor) + stdlib/units/units.ds, ConstructForm (TableForm | BlockForm | LineForm) + TableRowKind + BlockGrammar.TableConstruct, индуктивный DotSyntax, FlowEndpointSyntax (FlowEndpointTarget + PortSelectorSyntax), PropertyValueSyntax с валидированными ValueTypes (HexColorValue, TimeShiftValue, IanaZoneValue, RelativeDayValue, DateBoundValue, DateRangeValue), многострочные списки [ … ], самодостаточный ArchSpecRuleDescriptor со специфичными классами исключений + stdlib/rules/rules.ds + плагинные чекеры (AddRuleChecker, AddUnitKind), удалены 8 мёртвых *ParseBridge.cs и UnitSource.blankHeader."
+implementation: "Реализован: UnitGrammar (ContainerView + UnitEnvelope), UnitProjector (открытый реестр UnitPluginDescriptor) + stdlib/units/units.as, ConstructForm (TableForm | BlockForm | LineForm) + TableRowKind + BlockGrammar.TableConstruct, индуктивный DotSyntax, FlowEndpointSyntax (FlowEndpointTarget + PortSelectorSyntax), PropertyValueSyntax с валидированными ValueTypes (HexColorValue, TimeShiftValue, IanaZoneValue, RelativeDayValue, DateBoundValue, DateRangeValue), многострочные списки [ … ], самодостаточный ArchSpecRuleDescriptor со специфичными классами исключений + stdlib/rules/rules.as + плагинные чекеры (AddRuleChecker, AddUnitKind), удалены 8 мёртвых *ParseBridge.cs и UnitSource.blankHeader."
 date: 2026-11-12
 tags: [archspec, adr, compiler, microkernel, ast, unit-grammar, construct, value-types, rules, plugins]
 language: ru-RU
@@ -32,12 +32,12 @@ relates:
 
 ## Decision
 
-### 1. Фиксированный каркас ядра — открытый плагинный словарь (`UnitGrammar` + `UnitProjector` + `stdlib/units/units.ds`)
+### 1. Фиксированный каркас ядра — открытый плагинный словарь (`UnitGrammar` + `UnitProjector` + `stdlib/units/units.as`)
 
 Компилятор строится по тому же принципу микроядра, что и рендер-пайплайн:
 - **Лексер и поверхностное дерево (`ArchSpecLexer` + `ArchSpecSurfaceSyntax`)** фиксируют только универсальный каркас языка (пунктуация `=`, `.`, `..`, `->`, `|`, `[ ]`, `( )`, `{ }`, контейнеры `module` и `block .. end`).
 - **`UnitGrammar`** даёт единое представление `ContainerView` (`Properties`, `Clauses`, `Blocks`, `GridRows`, `TableRows`, `FlowLinks`, `TypeFields`, `Ports`, `Body`) для любого контейнера (как юнита `ModuleDeclaration`, так и блока `BlockDeclaration`) и `unwrapOptionalBlock` для разворачивания одноимённых внутренних блоков.
-- **Декларативный манифест юнитов `stdlib/units/units.ds`** (`| unit | import_as | role |`, `EmbeddedResource`) задаёт допустимые виды юнитов, их ключевые слова импорта во множественном числе (`import transforms`, `import layouts`, …) и фазу сборки (`declaration | consumer | root`).
+- **Декларативный манифест юнитов `stdlib/units/units.as`** (`| unit | import_as | role |`, `EmbeddedResource`) задаёт допустимые виды юнитов, их ключевые слова импорта во множественном числе (`import transforms`, `import layouts`, …) и фазу сборки (`declaration | consumer | root`).
 - **`UnitProjector`** — чистое микроядро над `UnitGrammar`, не зависящее от конкретных доменов: каждая вертикаль (`Types`, `Flow`, `Layout`, `Presentation`, `Transform`, `Palette`, `Tooltip`, `Catalog`, `Host`, `Diagram`, `Section`, `Dashboard` и внешние плагины через `IArchSpecContributorRegistry.AddUnitKind`) сама регистрирует свой `UnitPluginDescriptor`.
 - Костыль `UnitSource.blankHeader` и 8 транзитных файлов `*ParseBridge.cs` удалены.
 
@@ -67,14 +67,14 @@ relates:
    - `RelativeDayValue` (`-Nd`),
    - `DateBoundValue` (`Today | Relative | Calendar`) и `DateRangeValue` (`From..To`),
    - плюс `Boolean`, `Integer`, `Decimal`, `StringLiteral`, `Member of DotSyntax`, `Range`, `Call`, `BracketList` (включая многострочные списки `[\n … \n]`), `CommaList`, `Aliased`.
-4. **Единообразие `=` в декларациях трансформаций (`stdlib/transforms/**/*.ds`):**
+4. **Единообразие `=` в декларациях трансформаций (`stdlib/transforms/**/*.as`):**
    - Параметры трансформаций записываются стандартным присваиванием `param <name> = <kind>` (аналогично `const <name> = <color>` в палитрах).
 
 ### 4. Самодостаточные правила (`ArchSpecRuleDescriptor`), типизированные исключения и плагинные чекеры
 
 - Каждое правило в `ArchSpecRules` оформлено как самодостаточный `ArchSpecRuleDescriptor` (`Id`, `Rule`, `Code`, `Severity`, `Title`, `CreateException`), а `ArchSpecParseException` требует обязательный `descriptor: ArchSpecRuleDescriptor` (без `option`).
 - Введены специфичные подклассы исключений по категориям правил (`ArchSpecBlockBalanceException`, `ArchSpecUnclosedTokenException`, `ArchSpecUnexpectedTokenException`, `ArchSpecUnitHeaderException`, `ArchSpecUnexpectedStatementException`, `ArchSpecDuplicateDeclarationException`, `ArchSpecMissingMemberException`, `ArchSpecUnknownPropertyException`, `ArchSpecInvalidValueException`, `ArchSpecTableStructureException`, `ArchSpecScopeMismatchException`, `ArchSpecUnresolvedReferenceException`, `ArchSpecTypeMismatchException`).
-- Активные чекеры и их уровни серьёзности декларируются во встроенном манифесте `stdlib/rules/rules.ds` (`| checker | severity |`), а плагины регистрируют собственные чекеры через `IArchSpecContributorRegistry.AddRuleChecker` и `ArchSpecRuleChecks.registerChecker`.
+- Активные чекеры и их уровни серьёзности декларируются во встроенном манифесте `stdlib/rules/rules.as` (`| checker | severity |`), а плагины регистрируют собственные чекеры через `IArchSpecContributorRegistry.AddRuleChecker` и `ArchSpecRuleChecks.registerChecker`.
 
 ## Consequences
 

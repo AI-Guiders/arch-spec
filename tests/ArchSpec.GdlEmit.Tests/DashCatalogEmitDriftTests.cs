@@ -5,7 +5,7 @@ using Xunit;
 
 namespace ArchSpec.GdlEmit.Tests;
 
-/// <summary>Verifies that the embedded <c>dash.commands.ds</c> catalog parses cleanly via ArchSpec's native AST + Tier 2 Construct.</summary>
+/// <summary>Verifies that the embedded <c>dash.commands.as</c> catalog parses cleanly via ArchSpec's native AST + Tier 2 Construct.</summary>
 public sealed class DashCatalogEmitDriftTests
 {
     [Fact]
@@ -17,7 +17,7 @@ public sealed class DashCatalogEmitDriftTests
         Assert.Equal(8, DashCatalog.Phrases.Count);
 
         // Bindings are the union of the stdlib hotkey bindings and the explicit `bindings`
-        // block of dash.commands.ds (9 + 2). The explicit block alone is 2 — the catalog grew
+        // block of dash.commands.as (9 + 2). The explicit block alone is 2 — the catalog grew
         // when the stdlib hotkeys joined it and this count was not updated.
         Assert.Equal(11, DashCatalog.Bindings.Count);
         Assert.Equal("view", DashCatalog.CardViewPhrase.LiteralPrefix);

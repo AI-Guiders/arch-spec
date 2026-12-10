@@ -7,7 +7,7 @@ open ArchSpec.Modeling.Core
 open ArchSpec.Modeling.Parse
 open ArchSpec.Modeling.Parse.Syntax
 
-/// <summary>Typed project configuration (<c>*.dsproj</c>, <c>module project &lt;id&gt;</c>) shared by LSP, host bootstrap, and compiler (ADR-0098 / ADR-0101).</summary>
+/// <summary>Typed project configuration (<c>*.asproj</c>, <c>module project &lt;id&gt;</c>) shared by LSP, host bootstrap, and compiler (ADR-0098 / ADR-0101).</summary>
 type ArchSpecProjectConfig =
     { ProjectRoot: string
       RootNamespace: string option
@@ -52,7 +52,7 @@ module ArchSpecProjectConfig =
             |> Array.filter (fun s -> not (String.IsNullOrWhiteSpace s))
             |> Array.toList
 
-    /// <summary>AST-backed reader for <c>module project &lt;id&gt;</c> (<c>*.dsproj</c>).</summary>
+    /// <summary>AST-backed reader for <c>module project &lt;id&gt;</c> (<c>*.asproj</c>).</summary>
     let parseText (projectRoot: string) (text: string) : ArchSpecProjectConfig =
         let tree = SyntaxTree.parse text
 
@@ -129,13 +129,13 @@ module ArchSpecProjectConfig =
 
 module ArchSpecProjectLocator =
 
-    /// <summary>Project file = `*.dsproj` (ADR-0101). Walks up parent directories from <paramref name="full"/> until a `.dsproj` is found.</summary>
+    /// <summary>Project file = `*.asproj` (ADR-0101). Walks up parent directories from <paramref name="full"/> until a `.asproj` is found.</summary>
     let rec private findProjectFile (full: string) =
         if String.IsNullOrWhiteSpace full || not (Directory.Exists full) then
             None
         else
             let direct =
-                Directory.EnumerateFiles(full, "*.dsproj")
+                Directory.EnumerateFiles(full, "*.asproj")
                 |> Seq.sort
                 |> Seq.tryHead
 
@@ -158,7 +158,7 @@ module ArchSpecProjectLocator =
             let full = Path.GetFullPath dir
             findProjectFile full |> Option.map ArchSpecProjectConfig.load
 
-    /// <summary>Resolve the `.dsproj` project root directory for a file or folder path (falls back to the directory itself when no `.dsproj` exists above it).</summary>
+    /// <summary>Resolve the `.asproj` project root directory for a file or folder path (falls back to the directory itself when no `.asproj` exists above it).</summary>
     let resolveProjectRoot (fileOrDirectoryPath: string) : string =
         if String.IsNullOrWhiteSpace fileOrDirectoryPath then
             "."

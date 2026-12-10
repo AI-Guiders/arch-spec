@@ -150,14 +150,14 @@ Register phases in [ADR-0097](ARCHSPEC-ADR-0097-document-compile-pipeline.md); p
 
 ### Project root
 
-Marker file `*.dsproj` ([ADR-0101](ARCHSPEC-ADR-0101-single-unit-file-type.md)): `root_namespace`, `source_roots`, `files`, `exclude`. LSP and the compiler share it.
+Marker file `*.asproj` ([ADR-0101](ARCHSPEC-ADR-0101-single-unit-file-type.md)): `root_namespace`, `source_roots`, `files`, `exclude`. LSP and the compiler share it.
 
 ### Resolution index and resolved units (implemented 2026-10-15)
 
 `import` no longer scans the tree per directive. `UnitIndex` (`ArchSpec.Modeling.Parse/…/UnitIndex.fs`) is built once per compile:
 
 1. **Roots** — from the project file (`ArchSpecProjectLocator`): declared `files` minus `exclude` when membership is explicit, otherwise the project `source_roots`; without a project file, the spec directory. The product stdlib root is always added.
-2. **Entries** — one header read per `*.ds`: declared `namespace` and the unit kind keyword (`module <kind> <id>`; `None` for a mixed module).
+2. **Entries** — one header read per `*.as`: declared `namespace` and the unit kind keyword (`module <kind> <id>`; `None` for a mixed module).
 3. **Lookup** — by `namespace` and requested kind; units without a kind fall back to import-kind dispatch.
 
 The document model carries **resolved units, not paths**: diagrams, chrome presets, tooltips and the palette (`Palette: PaletteDocument option` — id plus colour table). `SpecLibraryComposer.Load` merges them into `SpecLibrary`, where palettes are keyed by id, so `use palette <id>` resolves there. Paths remain only for non-unit assets: the runtime manifest, the diagram-library TOML (`configuration diagramlibrary`) and layout boards (`include layout` / `include toolbar`, ADR-0021, ADR-0022).

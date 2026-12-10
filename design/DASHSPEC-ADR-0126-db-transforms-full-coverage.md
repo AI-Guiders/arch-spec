@@ -224,10 +224,10 @@ summarize/order): `type_effect = extend` (новая колонка), `locality 
 Закономерность пары: db-слово — SQL-естественное (order → ORDER BY, limit →
 LIMIT/TOP), runtime-слово — бытовое (sort, take).
 
-- `database/limit.ds` — `locality = database`, `param n: int`; SQL-лицо —
+- `database/limit.as` — `locality = database`, `param n: int`; SQL-лицо —
   `TOP N` / `LIMIT N` в компилируемой цепи. В view-цепи пара `order` + `limit`
   уходит во внутренний подзапрос (VIEW не несёт ни ORDER BY, ни осмысленный LIMIT).
-- `runtime/take.ds` — `locality = runtime`, `param n: int`; первые N строк батча,
+- `runtime/take.as` — `locality = runtime`, `param n: int`; первые N строк батча,
   когда SQL-лица нет.
 - **Не путать с интерактивным top-фильтром**: `filter … top` — виджет читателя,
   его query-time TOP остаётся в `ResolveTableLimit` (`QueryCompiler.cs:120-122`);

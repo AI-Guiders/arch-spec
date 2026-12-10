@@ -172,7 +172,7 @@ public sealed class ReportPagesAndCatalogTests
         Directory.CreateDirectory(dir);
         try
         {
-            File.WriteAllText(Path.Combine(dir, "overview.ds"), """
+            File.WriteAllText(Path.Combine(dir, "overview.as"), """
                 module section overview
                 namespace Paged.Tabs
                 report
@@ -187,7 +187,7 @@ public sealed class ReportPagesAndCatalogTests
                 end section
                 """);
 
-            File.WriteAllText(Path.Combine(dir, "paged.ds"), """
+            File.WriteAllText(Path.Combine(dir, "paged.as"), """
                 module section paged_reports
                 namespace Paged.Tabs
                 report

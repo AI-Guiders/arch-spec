@@ -22,7 +22,7 @@ public sealed class ArchSpecTomlLoader(IReportCompiler reportCompiler) : IArchSp
         }
 
         var text = File.ReadAllText(path, Encoding.UTF8);
-        if (path.EndsWith(".ds", StringComparison.OrdinalIgnoreCase))
+        if (path.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
         {
             return LoadFromRuntimeModule(text, path);
         }
@@ -133,7 +133,7 @@ public sealed class ArchSpecTomlLoader(IReportCompiler reportCompiler) : IArchSp
             !string.IsNullOrWhiteSpace(dir) &&
             !baseName.EndsWith(".local", StringComparison.OrdinalIgnoreCase))
         {
-            var localDsPath = Path.Combine(dir, $"{baseName}.local.ds");
+            var localDsPath = Path.Combine(dir, $"{baseName}.local.as");
             if (File.Exists(localDsPath))
             {
                 var localRoot = LoadFromRuntimeModule(File.ReadAllText(localDsPath, Encoding.UTF8), localDsPath);

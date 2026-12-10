@@ -4,7 +4,7 @@ using Xunit;
 namespace ArchSpec.Core.Tests;
 
 /// <summary>
-/// A `.ds` unit always carries a module header (`module &lt;kind&gt; &lt;id&gt;`, `namespace`, `import`), and every
+/// A `.as` unit always carries a module header (`module &lt;kind&gt; &lt;id&gt;`, `namespace`, `import`), and every
 /// parser reads only the body — so the header is blanked once at the bridge entry
 /// (<c>ModuleParseRegistration.UnitText</c>). This guards the class of bug where a bridge fed the raw unit to a
 /// parser that then read `namespace` as a statement and failed.
@@ -16,7 +16,7 @@ public sealed class UnitBridgeHeaderTests
     [Fact]
     public void Layout_unit_from_the_demo_parses()
     {
-        var board = ArchSpecParser.ParseLayoutFile(ReadUnit("samples/demo/layouts/host-topbar.ds"));
+        var board = ArchSpecParser.ParseLayoutFile(ReadUnit("samples/demo/layouts/host-topbar.as"));
 
         Assert.NotNull(board);
     }
@@ -24,7 +24,7 @@ public sealed class UnitBridgeHeaderTests
     [Fact]
     public void Palette_unit_from_the_demo_parses()
     {
-        var (id, properties) = ArchSpecParser.ParsePaletteFile(ReadUnit("samples/demo/palettes/demo-apps.ds"));
+        var (id, properties) = ArchSpecParser.ParsePaletteFile(ReadUnit("samples/demo/palettes/demo-apps.as"));
 
         Assert.Equal("demo_apps", id);
         Assert.Equal("#94a3b8", properties["default"]);
@@ -34,7 +34,7 @@ public sealed class UnitBridgeHeaderTests
     public void Diagram_unit_from_the_demo_parses()
     {
         var (id, fragment) = ArchSpecParser.ParseDiagramFileWithId(
-            ReadUnit("samples/demo/diagrams/dau-bar.ds"),
+            ReadUnit("samples/demo/diagrams/dau-bar.as"),
             Repo("samples/demo/diagrams"));
 
         Assert.False(string.IsNullOrWhiteSpace(id));
@@ -45,7 +45,7 @@ public sealed class UnitBridgeHeaderTests
     public void Tooltip_unit_from_the_demo_parses()
     {
         var (id, definition) = ArchSpecParser.ParseTooltipFileWithId(
-            ReadUnit("samples/demo/tooltips/peak-apps.ds"));
+            ReadUnit("samples/demo/tooltips/peak-apps.as"));
 
         Assert.False(string.IsNullOrWhiteSpace(id));
         Assert.NotNull(definition);
@@ -54,7 +54,7 @@ public sealed class UnitBridgeHeaderTests
     [Fact]
     public void Catalog_unit_from_the_demo_parses()
     {
-        var catalog = CatalogReader.Parse(ReadUnit("samples/demo/demo-catalog.ds"));
+        var catalog = CatalogReader.Parse(ReadUnit("samples/demo/demo-catalog.as"));
 
         Assert.NotEmpty(catalog.Entries);
     }
@@ -63,7 +63,7 @@ public sealed class UnitBridgeHeaderTests
     public void Presentation_unit_with_header_parses()
     {
         var (id, block) = ArchSpecParser.ParsePresentationFileWithId(
-            ReadUnit("src/ArchSpec.Execution.Core/stdlib/presentation/bar_stacked_360.ds"),
+            ReadUnit("src/ArchSpec.Execution.Core/stdlib/presentation/bar_stacked_360.as"),
             null);
 
         Assert.Equal("bar_stacked_360", id);
@@ -73,7 +73,7 @@ public sealed class UnitBridgeHeaderTests
     [Fact]
     public void Host_unit_from_the_demo_parses()
     {
-        var host = ArchSpecParser.ParseHost(ReadUnit("samples/demo/demo.ds"), Repo("samples/demo"));
+        var host = ArchSpecParser.ParseHost(ReadUnit("samples/demo/demo.as"), Repo("samples/demo"));
 
         Assert.NotNull(host);
     }

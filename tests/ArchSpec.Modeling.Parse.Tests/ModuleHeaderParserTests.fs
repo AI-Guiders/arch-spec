@@ -147,8 +147,8 @@ end dashboard
                   "end diagram" ]
                 |> String.concat "\n"
 
-            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "pres.ds"), presText)
-            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "diag.ds"), diagText)
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "pres.as"), presText)
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "diag.as"), diagText)
 
             let spec =
                 [ "module section stk_demo"

@@ -6,7 +6,7 @@ open ArchSpec.Modeling.Parse.Syntax
 module SyntaxTreeTests =
 
     let private nestedTabText =
-        "        section analytics as \"Analytics\" archspec \"demo-analytics.ds\"\n            section detail as \"Detail\"\n                cards\n                    events_detail\n"
+        "        section analytics as \"Analytics\" archspec \"demo-analytics.as\"\n            section detail as \"Detail\"\n                cards\n                    events_detail\n"
 
     [<Fact>]
     let ``parse builds nested block nodes`` () =

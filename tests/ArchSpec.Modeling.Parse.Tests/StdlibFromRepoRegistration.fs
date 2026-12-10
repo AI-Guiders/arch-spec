@@ -14,7 +14,7 @@ module StdlibFromRepoRegistration =
 
     let register () =
         if Directory.Exists repoStdlib then
-            Directory.EnumerateFiles(repoStdlib, "*.ds", SearchOption.AllDirectories)
+            Directory.EnumerateFiles(repoStdlib, "*.as", SearchOption.AllDirectories)
             |> Seq.map (fun path ->
                 let virtualPath =
                     "stdlib/" + Path.GetRelativePath(repoStdlib, path).Replace('\\', '/')

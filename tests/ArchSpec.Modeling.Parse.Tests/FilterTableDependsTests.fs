@@ -15,7 +15,7 @@ module FilterTableDependsTests =
     let ``filters table depends column desugars into DependsOn`` () =
         let dir = Path.Combine(Path.GetTempPath(), "depends-flow-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             $"""

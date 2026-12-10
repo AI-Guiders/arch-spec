@@ -14,7 +14,7 @@ type UnitIndexEntry =
       ModuleId: string option }
 
 /// <summary>Namespace and module-id resolution over the project roots (ADR-0098 / ADR-0131). Built once per compile from the project
-/// membership (<c>.dsproj</c>) plus the product stdlib, so imports and unit references no longer rescan the tree per directive.</summary>
+/// membership (<c>.asproj</c>) plus the product stdlib, so imports and unit references no longer rescan the tree per directive.</summary>
 type UnitIndex(entries: IReadOnlyList<UnitIndexEntry>) =
 
     let byNamespace = Dictionary<string, ResizeArray<UnitIndexEntry>>(StringComparer.OrdinalIgnoreCase)
@@ -81,7 +81,7 @@ module UnitIndex =
 
     let private enumerateUnitFiles (directory: string) =
         if Directory.Exists directory then
-            Directory.EnumerateFiles(directory, "*.ds", SearchOption.AllDirectories)
+            Directory.EnumerateFiles(directory, "*.as", SearchOption.AllDirectories)
             |> Seq.toList
         else
             []

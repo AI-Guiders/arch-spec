@@ -24,13 +24,13 @@ public class DemoSpecsSyntaxTests
         "samples", "demo"));
 
     /// <summary>
-    /// Standalone dashboard specs. <c>demo-analytics.ds</c> is a tab unit (ADR-0101): its cards bind filters
-    /// owned by the dashboard, so it is parsed through <c>demo-soak.ds</c> (<c>import tabs from Demo.Analytics</c>),
+    /// Standalone dashboard specs. <c>demo-analytics.as</c> is a tab unit (ADR-0101): its cards bind filters
+    /// owned by the dashboard, so it is parsed through <c>demo-soak.as</c> (<c>import tabs from Demo.Analytics</c>),
     /// not on its own.
     /// </summary>
     public static TheoryData<string> DemoSpecPaths =>
     [
-        Path.Combine(SamplesDemo, "demo-soak.ds"),
+        Path.Combine(SamplesDemo, "demo-soak.as"),
     ];
 
     [Theory]
@@ -407,10 +407,10 @@ public class DemoSpecsSyntaxTests
     [Fact]
     public void Parse_demo_events_detail_table_diagram()
     {
-        var path = Path.Combine(SamplesDemo, "diagrams", "events-detail-table.ds");
+        var path = Path.Combine(SamplesDemo, "diagrams", "events-detail-table.as");
 
         // The bridge must blank the ADR-0098 module header too, exactly like the import path does — a real
-        // `.ds` diagram unit carries `namespace` on its second line.
+        // `.as` diagram unit carries `namespace` on its second line.
         var text = File.ReadAllText(path);
         var (_, fragment) = ArchSpecParser.ParseDiagramFileWithId(
             text,

@@ -12,7 +12,7 @@ public class DocumentModuleParserTests
         Directory.CreateDirectory(Path.Combine(dir, "diagrams"));
         try
         {
-            File.WriteAllText(Path.Combine(dir, "diagrams", "x.ds"), """
+            File.WriteAllText(Path.Combine(dir, "diagrams", "x.as"), """
                 module diagram x
                     namespace Test.Diagrams
                 
@@ -21,7 +21,7 @@ public class DocumentModuleParserTests
                 end number
                 """);
 
-            File.WriteAllText(Path.Combine(dir, "demo-apps.ds"), """
+            File.WriteAllText(Path.Combine(dir, "demo-apps.as"), """
                 module palette demo_apps
                     namespace Test.Palettes
 

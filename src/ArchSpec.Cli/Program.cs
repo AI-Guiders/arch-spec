@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using ArchSpec.Abstractions.Connectors;
 using ArchSpec.Abstractions.Plugins;
+using ArchSpec.Architecture.App;
 using ArchSpec.Composition.Plugins;
 using ArchSpec.Execution.Compilation;
 using ArchSpec.Execution.Parsing;
@@ -33,8 +34,17 @@ public static class Program
             "build" => Build(args.Skip(1).ToArray()),
             "generate" => Generate(args.Skip(1).ToArray()),
             "doc" => Doc(args.Skip(1).ToArray()),
+            "check" or "verify" or "graph" or "watch" or "reverse" or "scaffold" => RunArchitecture(args),
             var unknown => Unknown(unknown),
         };
+    }
+
+    private static int RunArchitecture(string[] args)
+    {
+        var services = new ServiceCollection();
+        services.AddArchitectureOracle();
+        using var sp = services.BuildServiceProvider();
+        return sp.GetRequiredService<ArchitectureOracleApp>().Run(args);
     }
 
     private static int Doc(string[] rest)
@@ -122,7 +132,7 @@ public static class Program
     }
 
     /// <summary>dsc generate types &lt;dir&gt; — emit the flow-inferred row
-    /// types as ordinary types-unit .ds files (the authored surface). Regeneration is
+    /// types as ordinary types-unit .as files (the authored surface). Regeneration is
     /// a structural member-level merge in whichever types-unit currently declares the
     /// type; after the first emission the compiler prefers the authored twin and
     /// synthesizes nothing.</summary>
@@ -314,10 +324,10 @@ public static class Program
     /// pipeline can run it. Layout is an option: file-per-view (default — one .sql
     /// per managed view, <c>sql/views/&lt;name&gt;.sql</c>) or single-file (one .sql
     /// per flow). No manifest: the compile-time reader computes view names from the
-    /// parsed .ds itself (ManagedViews SSOT).</summary>
+    /// parsed .as itself (ManagedViews SSOT).</summary>
     private static string WriteSqlFiles(IReadOnlyList<ArchSpec.Execution.Compilation.Views.ManagedView> views, string corpusDir, string dialect, string? layout)
     {
-        // the project marker (*.dsproj, ADR-0101) owns the layout: DDL lives under
+        // the project marker (*.asproj, ADR-0101) owns the layout: DDL lives under
         // <project>/sql/views — created when missing, same one-path rule as types
         var config = TypedRowsCompiler.EnsureProjectConfig(corpusDir, new List<string>());
         var sqlDir = Path.Combine(config.ProjectRoot, "sql", "views");
@@ -384,14 +394,14 @@ public static class Program
 
         if (Path.GetExtension(fullPath).Equals(".toml", StringComparison.OrdinalIgnoreCase))
         {
-            Console.Error.WriteLine("Runtime manifests are not specs; validate the .ds file that references them.");
+            Console.Error.WriteLine("Runtime manifests are not specs; validate the .as file that references them.");
             return 2;
         }
 
         try
         {
             // Same bootstrap defaults as the web root (ADR-0111 §2 / ADR-0117 decision 3):
-            // the embedded host.ds grid serves documents that draw no grid of their own.
+            // the embedded host.as grid serves documents that draw no grid of their own.
             ArchSpecParser.EnsureModuleParsersRegistered();
             ArchSpec.Composition.Shell.ArchSpecDefaultShell.RegisterGridDefault();
 
@@ -515,12 +525,12 @@ public static class Program
 
             Usage:
               dsc validate <path> [--toml <dash-spec.toml>]
-                  Validate a .ds spec, host module or catalog. Content-first: the module
+                  Validate a .as spec, host module or catalog. Content-first: the module
                   root classifies the unit. Plugin vocabulary mirrors the web Host.
               dsc generate types <dir> [--namespace <ns>]
-                  Emit flow-inferred row types as ordinary .ds types-units.
+                  Emit flow-inferred row types as ordinary .as types-units.
               dsc build types <dir> [--out <dir>]
-                  Compile row types from .ds units into TypedRows.dll.
+                  Compile row types from .as units into TypedRows.dll.
               dsc build views <dir> [--dialect tsql|postgres] [--layout file-per-view|single-file] [--project-uid <id>] [--connection <connStr>] [--prune]
                   Emit or apply managed views from 'module flow <id> view' units.
               dsc doc [<dir>] [--stdlib] [--out <file.md>] [--lang <ru-RU|en-US>]

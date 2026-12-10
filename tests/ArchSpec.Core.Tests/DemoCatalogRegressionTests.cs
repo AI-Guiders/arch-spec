@@ -19,12 +19,12 @@ public sealed class DemoCatalogRegressionTests
         "samples", "demo"));
 
     /// <summary>
-    /// Standalone dashboard specs. <c>demo-analytics.ds</c> is a tab unit (ADR-0101): its cards bind filters owned by
-    /// the dashboard, so it is parsed through <c>demo-soak.ds</c> (<c>import tabs from Demo.Analytics</c>), not on its own.
+    /// Standalone dashboard specs. <c>demo-analytics.as</c> is a tab unit (ADR-0101): its cards bind filters owned by
+    /// the dashboard, so it is parsed through <c>demo-soak.as</c> (<c>import tabs from Demo.Analytics</c>), not on its own.
     /// </summary>
     private static readonly string[] CatalogFileNames =
     [
-        "demo-soak.ds",
+        "demo-soak.as",
     ];
 
     private static ArchSpecParseOptions DemoParseOptions { get; } = new()

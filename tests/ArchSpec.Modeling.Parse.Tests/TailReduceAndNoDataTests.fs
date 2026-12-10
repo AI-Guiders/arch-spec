@@ -38,7 +38,7 @@ module TailReduceAndNoDataTests =
     let ``card chain routes through the tail reduce node`` () =
         let dir = Path.Combine(Path.GetTempPath(), "tailreduce-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             """
@@ -121,7 +121,7 @@ end section tailreduce_flow
     let ``when no_data parses into the when family with message`` () =
         let dir = Path.Combine(Path.GetTempPath(), "nodata-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             """
@@ -194,7 +194,7 @@ end section nodata_flow
     let ``when dotted state other than no_data is a loud error`` () =
         let dir = Path.Combine(Path.GetTempPath(), "nodata-bad-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             """

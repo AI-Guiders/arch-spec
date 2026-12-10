@@ -66,7 +66,7 @@ heatmap
   y = app_name
 end heatmap
 """
-        File.WriteAllText(Path.Combine(dir, "hm.ds"), diagramText)
+        File.WriteAllText(Path.Combine(dir, "hm.as"), diagramText)
 
     [<Fact>]
     let ``click table desugars into sourced handlers with drill slots`` () =

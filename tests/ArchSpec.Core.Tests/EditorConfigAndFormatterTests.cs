@@ -129,7 +129,7 @@ public sealed class ArchSpecBlockFormatterTests
             end runtime
             configuration
             sqldialect = tsql
-            palette = "palettes/demo-apps.ds"
+            palette = "palettes/demo-apps.as"
             end configuration
             !include "diagrams/*.dashdiagram"
             connect
@@ -159,7 +159,7 @@ public sealed class ArchSpecBlockFormatterTests
             AppContext.BaseDirectory,
             "..", "..", "..", "..", "..",
             "samples", "demo",
-            "demo-soak.ds"));
+            "demo-soak.as"));
 
         var text = File.ReadAllText(path);
         var formatted = ArchSpecDocumentPipeline.Format(text, path, Path.GetDirectoryName(path));

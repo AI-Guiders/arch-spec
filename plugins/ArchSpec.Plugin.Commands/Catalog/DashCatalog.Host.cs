@@ -13,12 +13,12 @@ using Microsoft.FSharp.Core;
 namespace ArchSpec.Generated;
 
 /// <summary>
-/// Embedded <c>dash.commands.ds</c> catalog parsed via ArchSpec's native AST + Tier 2 <see cref="Construct"/>.
+/// Embedded <c>dash.commands.as</c> catalog parsed via ArchSpec's native AST + Tier 2 <see cref="Construct"/>.
 /// Replaces the external <c>dash.catalog.gdl</c> / <c>gdlc emit</c> codegen while preserving the exact runtime shape.
 /// </summary>
 public static class DashCatalog
 {
-    private const string EmbeddedResourceName = "ArchSpec.Plugin.Commands.Resources.dash.commands.ds";
+    private const string EmbeddedResourceName = "ArchSpec.Plugin.Commands.Resources.dash.commands.as";
 
     public const string Planet = "dash";
 
@@ -125,7 +125,7 @@ public static class DashCatalog
     private static HotkeysDocument LoadStdlibHotkeys()
     {
         ArchSpecParser.EnsureModuleParsersRegistered();
-        var rawOpt = UnitSource.tryReadRaw("stdlib/hotkeys/hotkeys.ds");
+        var rawOpt = UnitSource.tryReadRaw("stdlib/hotkeys/hotkeys.as");
         if (FSharpOption<string>.get_IsSome(rawOpt) && !string.IsNullOrWhiteSpace(rawOpt.Value))
         {
             return ArchSpec.Modeling.Parse.UnitProjector.projectAs<HotkeysDocument>(
@@ -155,7 +155,7 @@ public static class DashCatalog
         var text = ReadEmbeddedCommandsText();
         var tree = ArchSpecSurfaceSyntax.parse(text);
         var env = UnitGrammar.tryUnwrapAny(tree.Root)?.Value
-            ?? throw new InvalidOperationException("Embedded dash.commands.ds must declare 'module commands <id>'.");
+            ?? throw new InvalidOperationException("Embedded dash.commands.as must declare 'module commands <id>'.");
 
         var phrases = new List<CatalogPhrase>();
         var bindings = new List<CatalogBindingRow>();

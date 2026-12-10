@@ -251,7 +251,7 @@ public static class ArchSpecParser
                 .ToArray();
 
             var units = resourceNames
-                .Where(name => name.EndsWith(".ds", StringComparison.OrdinalIgnoreCase))
+                .Where(name => name.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
                 .Select(name =>
                 {
                     using var stream = assembly.GetManifestResourceStream(name)

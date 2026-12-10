@@ -8,9 +8,9 @@ open ArchSpec.Modeling.Core
 /// <summary>ADR-0125 / ADR-0128: the managed-view emission SSOT in Modeling.Parse —
 /// the deterministic content-addressed name (<c>archspec_&lt;flow&gt;_&lt;chain&gt;_&lt;sha12&gt;</c>),
 /// the canonical SELECT it is a function of, and the terminal row type, all computed
-/// from the parsed .ds module alone. The reader (<c>DocumentFlowMaterializer</c>) and
+/// from the parsed .as module alone. The reader (<c>DocumentFlowMaterializer</c>) and
 /// the DDL emitter (Compilation) consume the same entries — no on-disk manifest, no
-/// second source of truth that can go stale against the .ds.</summary>
+/// second source of truth that can go stale against the .as.</summary>
 module ManagedViews =
 
     /// One emitted managed view: chain terminal → name + canonical SELECT.

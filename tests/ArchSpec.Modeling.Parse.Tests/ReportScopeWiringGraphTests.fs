@@ -14,7 +14,7 @@ module ReportScopeWiringGraphTests =
     let ``parse exposes wiring graph with report scope flow and card interior links`` () =
         let dir = Path.Combine(Path.GetTempPath(), "report-scope-flow-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "peak.ds"), CardInteriorFlowParseTests.flowTextForReuse)
+        File.WriteAllText(Path.Combine(dir, "peak.as"), CardInteriorFlowParseTests.flowTextForReuse)
 
         let specText =
             """

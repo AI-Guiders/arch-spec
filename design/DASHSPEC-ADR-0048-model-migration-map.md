@@ -181,7 +181,7 @@ internal static class ModelOption
 | | Каталог отчётов | Каталог команд федерации |
 |---|---|---|
 | Что это | Список разрешённых верхнеуровневых отчётов для зрителя ([ADR-0023](ARCHSPEC-ADR-0023-dashcatalog.md)) | Каталог команд и грамматик CommandPlane: slash-палитра `/select`, console, CCL (GUIDERS-ADR-0047) |
-| Язык | `module catalog` (`.ds`), `samples/demo/demo-catalog.ds` | `catalog dash` (`.gdl`), `src/ArchSpec.Host/Catalog/dash.catalog.gdl` |
+| Язык | `module catalog` (`.as`), `samples/demo/demo-catalog.as` | `catalog dash` (`.gdl`), `src/ArchSpec.Host/Catalog/dash.catalog.gdl` |
 | Тип | `ArchSpec.Core.Model.CatalogDocument` — поля `Id`, `DefaultEntryId`, `Entries`, `Groups` | `AIGuiders.Platform.Authoring.Command.Catalog.CatalogDocument` — поля `Planet`, `Imports`, `Defaults`, `Channels` |
 | Кто разбирает | F#-парсер ArchSpec, в рантайме | внешний `gdlc` из соседнего репозитория `authoring-toolchain` |
 | Генерация | нет, парсится на старте | `gdlc emit` → `src/ArchSpec.Host/Generated/DashCatalog.g.cs` + drift-gate ([ADR-0052](ARCHSPEC-ADR-0052-catalog-emit-drift-gate.md)) |

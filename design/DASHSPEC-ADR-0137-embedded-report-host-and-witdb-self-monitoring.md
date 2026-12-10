@@ -3,7 +3,7 @@ type: ADR
 id: ARCHSPEC-ADR-0137
 title: "Встраиваемая поверхность отчёта (Embedded Report Surface), коннектор WitDB и самодиагностика хоста (Self-Monitoring & Logs)"
 status: "Proposed"
-implementation: "Целевая архитектура: компонент <ArchSpecEmbeddedReport /> с изолированным DashboardSession/DashboardPageController для встраивания любого .ds-отчёта в любую страницу хоста (/admin/monitoring, /studio, модальные панели); коннектор ArchSpec.Connector.WitDb (id = witdb); асинхронный неблокирующий сборщик телеметрии и логов через Channel<T> в host-telemetry.witdb (query_telemetry, host_metrics, host_logs) и встроенный отчёт stdlib/reports/self_monitoring.ds."
+implementation: "Целевая архитектура: компонент <ArchSpecEmbeddedReport /> с изолированным DashboardSession/DashboardPageController для встраивания любого .ds-отчёта в любую страницу хоста (/admin/monitoring, /studio, модальные панели); коннектор ArchSpec.Connector.WitDb (id = witdb); асинхронный неблокирующий сборщик телеметрии и логов через Channel<T> в host-telemetry.witdb (query_telemetry, host_metrics, host_logs) и встроенный отчёт stdlib/reports/self_monitoring.as."
 date: 2026-11-23
 tags: [archspec, adr, witdb, telemetry, logging, self-monitoring, connector, embedded-report]
 language: ru-RU
@@ -25,21 +25,21 @@ relates:
 2. **Собственная реляционная СУБД `WitDatabase` уже встроена в хост.**
    По `ARCHSPEC-ADR-0042` в `ArchSpec.Host` уже работает встроенный движок `OutWit.Database` (`WitDB`) с полноценным ADO.NET-провайдером (`OutWit.Database.AdoNet`: `WitDbConnection`, `WitDbCommand`, `DbDataReader`). При этом материализатор `SqlRowMaterializer` в `ArchSpec.Abstractions` работает поверх стандартного `DbDataReader`.
 
-3. **Рендеринг `.ds`-отчётов не должен быть привязан только к корневому маршруту `/`.**
-   Ядро отображения (`DashboardTabBoard`, `HostTabBoardSlot`, `DashboardCardSlot`, `DashboardCardView`) зависит только от экземпляра `DashboardPageController` и `DashboardSession`, а не от URL страницы. Это позволяет рендерить полноценный `.ds`-дашборд (с фильтрами, графиками, матрицами, дриллом и таблицами с копированием столбцов) внутри любой страницы — в частности, прямо в разделе `/admin/monitoring` (Control Center) или в системной вкладке.
+3. **Рендеринг `.as`-отчётов не должен быть привязан только к корневому маршруту `/`.**
+   Ядро отображения (`DashboardTabBoard`, `HostTabBoardSlot`, `DashboardCardSlot`, `DashboardCardView`) зависит только от экземпляра `DashboardPageController` и `DashboardSession`, а не от URL страницы. Это позволяет рендерить полноценный `.as`-дашборд (с фильтрами, графиками, матрицами, дриллом и таблицами с копированием столбцов) внутри любой страницы — в частности, прямо в разделе `/admin/monitoring` (Control Center) или в системной вкладке.
 
 ## Decision
 
 ### 1. Встраиваемый компонент `<ArchSpecEmbeddedReport />`
 
-В `ArchSpec.Surface.Blazor` выделяется самодостаточный компонент **`<ArchSpecEmbeddedReport />`**, который создаёт изолированный экземпляр `DashboardSession` и `DashboardPageController` (не перезаписывая глобальный `CatalogUsage` зрителя на `/`) и рендерит переданный `.ds`-модуль (из файла или встроенного ресурса `stdlib/reports/*.ds`):
+В `ArchSpec.Surface.Blazor` выделяется самодостаточный компонент **`<ArchSpecEmbeddedReport />`**, который создаёт изолированный экземпляр `DashboardSession` и `DashboardPageController` (не перезаписывая глобальный `CatalogUsage` зрителя на `/`) и рендерит переданный `.as`-модуль (из файла или встроенного ресурса `stdlib/reports/*.as`):
 
 ```razor
-<ArchSpecEmbeddedReport SpecSource="@EmbeddedSpecSource.FromStdlib("reports/self_monitoring.ds")"
+<ArchSpecEmbeddedReport SpecSource="@EmbeddedSpecSource.FromStdlib("reports/self_monitoring.as")"
                         ShowCatalogSelector="false" />
 ```
 
-Это позволяет размещать полноценные интерактивные `.ds`-отчёты:
+Это позволяет размещать полноценные интерактивные `.as`-отчёты:
 - внутри Control Center (`/admin/monitoring` и `/admin/logs`);
 - внутри `/studio` (предпросмотр и профилировщик запросов);
 - на любых пользовательских или плагинных маршрутах.
@@ -73,7 +73,7 @@ relates:
 3. **`host_logs`** — структурированный журнал событий хоста (`Information`, `Warning`, `Error`, `Critical`):
    - `Id` (`INTEGER PRIMARY KEY`), `TimestampUtc` (`TEXT`), `Level` (`TEXT`), `Category` (`TEXT`), `Message` (`TEXT`), `ExceptionText` (`TEXT`).
 
-### 5. Встроенный `.ds`-отчёт `stdlib/reports/self_monitoring.ds`
+### 5. Встроенный `.as`-отчёт `stdlib/reports/self_monitoring.as`
 
 Отчёт самодиагностики пишется на стандартном языке ArchSpec (`namespace ArchSpec.Std.Monitoring`) и включает три вкладки (`tab`):
 1. **Обзор и ресурсы (`overview`):**
@@ -87,6 +87,6 @@ relates:
 
 ## Consequences
 
-- **Self-Hosting (Dogfooding):** ArchSpec использует собственные `.ds`-диаграммы, фильтры, таблицы и `WitDB` для мониторинга своей же производительности и просмотра логов.
+- **Self-Hosting (Dogfooding):** ArchSpec использует собственные `.as`-диаграммы, фильтры, таблицы и `WitDB` для мониторинга своей же производительности и просмотра логов.
 - **Нулевой оверхед на горячем пути и отсутствие блокировок БД:** неблокирующий `Channel<T>` и единственный фоновый batch-writer гарантируют отсутствие конкуренции за `WitDB`.
 - **Повторное использование `<ArchSpecEmbeddedReport />`:** любой отчёт теперь можно встроить в админку, Studio или стороннюю страницу хоста.

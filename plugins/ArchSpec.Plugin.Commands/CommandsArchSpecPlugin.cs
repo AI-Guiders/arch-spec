@@ -30,7 +30,7 @@ public sealed class CommandsArchSpecPlugin : IArchSpecPlugin, IArchSpecEndpointC
     public CommandsArchSpecPlugin()
     {
         ArchSpec.Modeling.Parse.Document.UnitSource.registerEmbeddedUnits(
-            [Tuple.Create("stdlib/commands/dash.commands.ds", DashCatalog.ReadEmbeddedCommandsText())]);
+            [Tuple.Create("stdlib/commands/dash.commands.as", DashCatalog.ReadEmbeddedCommandsText())]);
     }
 
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)

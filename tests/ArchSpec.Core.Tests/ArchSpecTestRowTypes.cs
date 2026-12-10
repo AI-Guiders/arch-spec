@@ -72,7 +72,7 @@ internal static class ArchSpecTestRowTypes
     internal static string EnsureFixtureRowCatalog(string archspecText)
     {
         if (!archspecText.Contains("FixtureRow", StringComparison.Ordinal)
-            && !archspecText.Contains("fixture.ds", StringComparison.Ordinal)
+            && !archspecText.Contains("fixture.as", StringComparison.Ordinal)
             && !archspecText.Contains("fixture_flow", StringComparison.Ordinal))
         {
             return archspecText;
@@ -80,7 +80,7 @@ internal static class ArchSpecTestRowTypes
 
         var needsTypes = !archspecText.Contains("QueryRowTypes", StringComparison.OrdinalIgnoreCase)
             && !archspecText.Contains("type FixtureRow", StringComparison.OrdinalIgnoreCase);
-        var needsFlow = (archspecText.Contains("fixture.ds", StringComparison.Ordinal)
+        var needsFlow = (archspecText.Contains("fixture.as", StringComparison.Ordinal)
                 || archspecText.Contains("fixture_flow", StringComparison.Ordinal)
                 || archspecText.Contains("fixture_src", StringComparison.Ordinal))
             && !archspecText.Contains("Fixtures.Flow", StringComparison.Ordinal);
@@ -184,14 +184,14 @@ internal static class ArchSpecTestRowTypes
 
     internal static void SeedFixtureTypesDirectory(string specDirectory)
     {
-        var source = Path.Combine(FixtureDir, "query-row-types.ds");
+        var source = Path.Combine(FixtureDir, "query-row-types.as");
         if (!File.Exists(source))
         {
             throw new FileNotFoundException($"Test fixture row types not found at '{source}'.");
         }
 
         Directory.CreateDirectory(specDirectory);
-        File.Copy(source, Path.Combine(specDirectory, "query-row-types.ds"), overwrite: true);
+        File.Copy(source, Path.Combine(specDirectory, "query-row-types.as"), overwrite: true);
         var toml = Path.Combine(FixtureDir, "archspec.toml");
         if (File.Exists(toml))
         {
@@ -206,7 +206,7 @@ internal static class ArchSpecTestRowTypes
             return;
         }
 
-        var typesPath = Path.Combine(directory, "query-row-types.ds");
+        var typesPath = Path.Combine(directory, "query-row-types.as");
         if (!File.Exists(typesPath))
         {
             SeedFixtureTypesDirectory(directory);

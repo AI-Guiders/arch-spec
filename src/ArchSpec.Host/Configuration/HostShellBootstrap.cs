@@ -9,7 +9,7 @@ namespace ArchSpec.Host.Configuration;
 
 /// <summary>
 /// Planet-content Host shell from the host module (ADR-0054 / [ADR-0111] §2). The shell grid
-/// comes from this module's scope-host board; the embedded <c>host.ds</c> default board serves
+/// comes from this module's scope-host board; the embedded <c>host.as</c> default board serves
 /// when the module carries none — one resolver (<see cref="ShellBoardSlotResolver"/>) places both.
 /// </summary>
 public sealed class HostShellBootstrap
@@ -25,7 +25,7 @@ public sealed class HostShellBootstrap
 
     /// <summary>
     /// Shell grid slots ([ADR-0111] §2): the scope-host board from this module, or the embedded
-    /// <c>host.ds</c> default — the host renders the shell grid from these slots, content first.
+    /// <c>host.as</c> default — the host renders the shell grid from these slots, content first.
     /// </summary>
     public IReadOnlyList<ViewerShellSlot> ShellSlots =>
         ShellBoardSlotResolver.Resolve(Document.ShellLayout?.Value ?? EmbeddedDefaultBoard());
@@ -47,7 +47,7 @@ public sealed class HostShellBootstrap
 
 
     /// <summary>
-    /// The embedded default shell board (<c>host.ds</c>): kernel-owned
+    /// The embedded default shell board (<c>host.as</c>): kernel-owned
     /// (<see cref="ArchSpec.Composition.Shell.ArchSpecDefaultShell"/>) so the web Host and dsc
     /// register the same default board.
     /// </summary>

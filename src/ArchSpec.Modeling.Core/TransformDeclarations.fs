@@ -6,7 +6,7 @@ open System.Collections.Concurrent
 /// <summary>
 /// Transform declarations (ADR-0126 slice 0.5): the parse-time vocabulary and
 /// locality of transform steps. The single source of truth is the stdlib's
-/// declaration units (<c>stdlib/transforms/**.ds</c>, embedded in the parser
+/// declaration units (<c>stdlib/transforms/**.as</c>, embedded in the parser
 /// assembly and self-registered lazily); F# hardcoded lists are gone. Plugins
 /// register their own declarations through <see cref="register"/> — the language
 /// extends by declaration, the parser learns no names.

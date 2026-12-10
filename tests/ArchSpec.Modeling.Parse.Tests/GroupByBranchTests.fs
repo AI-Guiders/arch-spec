@@ -49,9 +49,9 @@ end flow
     let ``summarize branch parses with typed ports and per-slot wiring`` () =
         let dir = Path.Combine(Path.GetTempPath(), "group-by-branch-" + Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory dir |> ignore
-        File.WriteAllText(Path.Combine(dir, "flow.ds"), flowText)
+        File.WriteAllText(Path.Combine(dir, "flow.as"), flowText)
         File.WriteAllText(
-            Path.Combine(dir, "types.ds"),
+            Path.Combine(dir, "types.as"),
             """
 module types activity_types
     namespace Test.Types

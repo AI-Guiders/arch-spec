@@ -122,7 +122,7 @@ public sealed class ShellBoardSlotResolverTests
     [Fact]
     public void Embedded_default_board_text_parses_as_regular_ds()
     {
-        // The shipped default (host.ds as EmbeddedResource in ArchSpec.Host) is a regular
+        // The shipped default (host.as as EmbeddedResource in ArchSpec.Host) is a regular
         // ds layout module — this pins its shape: brand + spacer + nav topbar, content below.
         var board = ArchSpecParser.ParseLayoutFile("""
             module layout archspec_default_shell

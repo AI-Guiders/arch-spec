@@ -327,10 +327,10 @@ module ArchSpecAstPrinter =
         | ArchSpecSyntaxKind.Table -> "ds-tok-table"
         | _ -> "ds-tok-ident"
 
-    /// Print a `.ds` code snippet into syntax-highlighted HTML from its parsed AST and token stream (ADR-0143).
+    /// Print a `.as` code snippet into syntax-highlighted HTML from its parsed AST and token stream (ADR-0143).
     let printHighlightedHtml (code: string) : string =
         let trimmed = code.Trim('\r', '\n')
-        let header = "<div class=\"dox-fenced-block dox-code-ds\" data-testid=\"dox-fenced-ds\"><div class=\"dox-code-header\"><span class=\"dox-code-lang\">ArchSpec (.ds)</span></div><pre class=\"dox-pre\"><code class=\"language-ds\">"
+        let header = "<div class=\"dox-fenced-block dox-code-ds\" data-testid=\"dox-fenced-ds\"><div class=\"dox-code-header\"><span class=\"dox-code-lang\">ArchSpec (.as)</span></div><pre class=\"dox-pre\"><code class=\"language-ds\">"
         let footer = "</code></pre></div>"
         if String.IsNullOrWhiteSpace trimmed then
             header + footer

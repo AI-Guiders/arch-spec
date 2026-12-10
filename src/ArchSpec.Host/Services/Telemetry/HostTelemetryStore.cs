@@ -102,8 +102,8 @@ public sealed class HostTelemetryStore : BackgroundService
             """);
         RuntimeTomlPath = runtimeTomlPath;
 
-        SelfMonitoringSpecText = reportCompiler.ReadEmbeddedUnit("stdlib/monitoring/self_monitoring.ds");
-        SelfMonitoringSpecPath = Path.Combine(dir, "self_monitoring.ds");
+        SelfMonitoringSpecText = reportCompiler.ReadEmbeddedUnit("stdlib/monitoring/self_monitoring.as");
+        SelfMonitoringSpecPath = Path.Combine(dir, "self_monitoring.as");
 
         WitDbSharedConnections.Execute(_connectionString, conn =>
         {

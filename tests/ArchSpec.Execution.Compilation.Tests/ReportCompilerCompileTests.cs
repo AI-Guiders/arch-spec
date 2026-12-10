@@ -18,7 +18,7 @@ public sealed class ReportCompilerCompileTests
     private static readonly string DemoSoakPath = Path.GetFullPath(Path.Combine(
         AppContext.BaseDirectory,
         "..", "..", "..", "..", "..",
-        "samples", "demo", "demo-soak.ds"));
+        "samples", "demo", "demo-soak.as"));
 
     public ReportCompilerCompileTests() => ExecutionArchSpecParser.EnsureModuleParsersRegistered();
 

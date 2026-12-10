@@ -6,7 +6,7 @@ open AIGuiders.Platform.Modeling.Language
 open ArchSpec.Modeling.Language.Adapters.ArchSpec
 
 module ArchSpecLanguageBackendTests =
-    let private samplePath = "/tmp/demo-analytics.ds"
+    let private samplePath = "/tmp/demo-analytics.as"
 
     let private sampleText =
         """module tab analytics

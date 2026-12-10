@@ -9,6 +9,6 @@ public enum ResolutionMode
     /// <summary><c>@dashboard</c> embed with <c>tab { archspec … }</c>.</summary>
     DashboardEmbed,
 
-    /// <summary>Direct `.ds` spec or dev upload without a catalog entry.</summary>
+    /// <summary>Direct `.as` spec or dev upload without a catalog entry.</summary>
     SoakDev,
 }

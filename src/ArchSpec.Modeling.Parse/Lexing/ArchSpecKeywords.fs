@@ -43,6 +43,6 @@ module ArchSpecKeywords =
         | "flow" | "nest" | "vstack" | "hstack" | "wide" | "mid" | "narrow" -> true
         | _ -> isDiagramKind value
 
-    /// `module <kind> <id>` roots: resolved from the declarative `stdlib/units/units.ds` manifest.
+    /// `module <kind> <id>` roots: resolved from the declarative `stdlib/units/units.as` manifest.
     let isModuleDirective (value: string) =
         ImportKindRegistry.isUnitKeyword value

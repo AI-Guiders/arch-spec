@@ -22,7 +22,7 @@ public sealed class SlotPlaneBuilderTests
         "..", "..", "..", "..", "..",
         "samples", "demo"));
 
-    static readonly string DemoSoakPath = Path.Combine(DemoDir, "demo-soak.ds");
+    static readonly string DemoSoakPath = Path.Combine(DemoDir, "demo-soak.as");
 
     public SlotPlaneBuilderTests() => ExecutionArchSpecParser.EnsureModuleParsersRegistered();
 
@@ -425,7 +425,7 @@ public sealed class SlotPlaneBuilderTests
         Directory.CreateDirectory(tempDir);
         try
         {
-            File.WriteAllText(Path.Combine(tempDir, "card-preset.ds"), """
+            File.WriteAllText(Path.Combine(tempDir, "card-preset.as"), """
                 module layout card_filters_top
                 namespace Custom.CardLayouts
                 scope card

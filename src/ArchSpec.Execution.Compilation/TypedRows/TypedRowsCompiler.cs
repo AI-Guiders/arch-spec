@@ -219,7 +219,7 @@ public static class TypedRowsCompiler
     {
         var definitions = new Dictionary<string, RowTypeDef>(StringComparer.OrdinalIgnoreCase);
         var flowFiles = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(directory, "*.ds", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(directory, "*.as", SearchOption.AllDirectories))
         {
             var header = FirstLines(file, 2);
             if (header.Contains("module types", StringComparison.Ordinal))
@@ -254,7 +254,7 @@ public static class TypedRowsCompiler
         return definitions.Values.ToList();
     }
 
-    /// <summary>The project marker (*.dsproj, ADR-0101) is the one layout authority.
+    /// <summary>The project marker (*.asproj, ADR-0101) is the one layout authority.
     /// Missing? Create it — root_namespace derived from the first flow unit's own
     /// namespace (Ai.Landscape.Flows → Ai.Landscape) — and reload. One path, no
     /// fallback layout.</summary>
@@ -282,7 +282,7 @@ public static class TypedRowsCompiler
 
         var dirLeaf = Path.GetFileName(directory.TrimEnd(Path.DirectorySeparatorChar));
         var projId = string.IsNullOrWhiteSpace(dirLeaf) ? "generated" : dirLeaf.Replace('-', '_');
-        var marker = Path.Combine(directory, dirLeaf + ".dsproj");
+        var marker = Path.Combine(directory, dirLeaf + ".asproj");
         var nsName = derived ?? "Generated";
         var markerText = $"module project {projId}\nnamespace {nsName}\nend project\n";
         File.WriteAllText(marker, markerText);
@@ -296,8 +296,8 @@ public static class TypedRowsCompiler
     }
 
     /// <summary>dsc generate types (ADR-0128): emit inferred row types as ordinary
-    /// .ds types-units. Existing types are updated in-place in whichever types-unit
-    /// AST currently declares them; brand-new types default to <c>types/&lt;name&gt;.ds</c>.
+    /// .as types-units. Existing types are updated in-place in whichever types-unit
+    /// AST currently declares them; brand-new types default to <c>types/&lt;name&gt;.as</c>.
     /// Regeneration merges by name (ADR-0128 §3 step 3); generated units are ordinary
     /// seed-catalog members, so the twin preference carries the author's renames.
     /// The round-trip law guards the printer.</summary>
@@ -312,7 +312,7 @@ public static class TypedRowsCompiler
         var loadedUnitAsts = new Dictionary<string, ArchSpec.Modeling.Parse.Syntax.ArchSpecAstNode>(StringComparer.OrdinalIgnoreCase);
         var flowFiles = new List<string>();
 
-        foreach (var file in Directory.EnumerateFiles(directory, "*.ds", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(directory, "*.as", SearchOption.AllDirectories))
         {
             var header = FirstLines(file, 2);
 
@@ -340,8 +340,8 @@ public static class TypedRowsCompiler
 
         var catalog = ArchSpec.Modeling.Core.TypeCatalogModule.ofDefinitions(declared.Values);
 
-        // the project marker (*.dsproj, ADR-0101) owns the layout — created when
-        // missing; new generated units default to <project>/types/<name>.ds, namespace = root_namespace
+        // the project marker (*.asproj, ADR-0101) owns the layout — created when
+        // missing; new generated units default to <project>/types/<name>.as, namespace = root_namespace
         var projectConfig = EnsureProjectConfig(directory, flowFiles);
         var typesDir = Path.Combine(projectConfig.ProjectRoot, "types");
         Directory.CreateDirectory(typesDir);
@@ -379,10 +379,10 @@ public static class TypedRowsCompiler
         foreach (var candidate in candidates)
         {
             // If the type already lives in any loaded types-unit (regardless of file name or layout),
-            // update it in-place in that exact unit; otherwise place new types into types/<name>.ds.
+            // update it in-place in that exact unit; otherwise place new types into types/<name>.as.
             var targetPath = typeLocations.TryGetValue(candidate.Name, out var existingPath)
                 ? existingPath
-                : Path.GetFullPath(Path.Combine(typesDir, $"{candidate.Name}.ds"));
+                : Path.GetFullPath(Path.Combine(typesDir, $"{candidate.Name}.as"));
 
             if (loadedUnitAsts.TryGetValue(targetPath, out var existingAst))
             {
@@ -458,7 +458,7 @@ public static class TypedRowsCompiler
         var catalog = ArchSpec.Modeling.Core.TypeCatalogModule.ofDefinitions(types);
         var views = new List<Views.ManagedView>();
 
-        foreach (var file in Directory.EnumerateFiles(directory, "*.ds", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(directory, "*.as", SearchOption.AllDirectories))
         {
             var header = FirstLines(file, 2);
             if (!header.Contains("module flow", StringComparison.Ordinal))

@@ -50,7 +50,7 @@ public static class CatalogReader
                 return path;
             }
 
-            var withDs = path.EndsWith(".ds", StringComparison.OrdinalIgnoreCase) ? path : path + ".ds";
+            var withDs = path.EndsWith(".as", StringComparison.OrdinalIgnoreCase) ? path : path + ".as";
             if (File.Exists(withDs))
             {
                 return withDs;

@@ -13,7 +13,7 @@ namespace ArchSpec.Core.Tests;
 public class SqlDataSourceParserTests
 {
     private static string BindLine(string moduleName) =>
-        moduleName == "fixture.ds" ? "use flow fixture_flow" : $"flow \"{moduleName}\"";
+        moduleName == "fixture.as" ? "use flow fixture_flow" : $"flow \"{moduleName}\"";
 
     private static string Spec(string moduleName, string sourceId) =>
         Spec(BindLine(moduleName), sourceId, flowImportLine: null);
@@ -62,7 +62,7 @@ public class SqlDataSourceParserTests
     [Fact]
     public void Parse_sql_datasource_reads_inline_select()
     {
-        var card = ArchSpecTestRowTypes.ParseDashboard(Spec("fixture.ds", "s_wrap")).Cards[0];
+        var card = ArchSpecTestRowTypes.ParseDashboard(Spec("fixture.as", "s_wrap")).Cards[0];
         Assert.Equal(DataSourceKind.Sql, card.DataSource.Kind);
         Assert.Equal(DataSourceSqlCarrier.Query, card.DataSource.SqlCarrier);
         Assert.Contains("GROUP BY", card.DataSource.Value);
@@ -76,7 +76,7 @@ public class SqlDataSourceParserTests
     [InlineData("s_comment")]
     public void Compile_sql_datasource_rejects_non_readonly(string sourceId)
     {
-        var document = ArchSpecTestRowTypes.ParseDashboard(Spec("fixture.ds", sourceId));
+        var document = ArchSpecTestRowTypes.ParseDashboard(Spec("fixture.as", sourceId));
         var card = document.Cards[0];
         var ex = Assert.ThrowsAny<Exception>(() =>
             QueryCompiler.Compile(card, new FilterState(), new Dictionary<string, FilterDefinition>(), document));
@@ -86,7 +86,7 @@ public class SqlDataSourceParserTests
     [Fact]
     public void Compile_sql_datasource_allows_keyword_inside_string_literal()
     {
-        var document = ArchSpecTestRowTypes.ParseDashboard(Spec("fixture.ds", "s_kw"));
+        var document = ArchSpecTestRowTypes.ParseDashboard(Spec("fixture.as", "s_kw"));
         var card = document.Cards[0];
         Assert.Contains("DELETE is ok", card.DataSource.Value);
 
@@ -98,7 +98,7 @@ public class SqlDataSourceParserTests
     public void Parse_sql_datasource_rejects_bare_string_without_query_or_file()
     {
         var dir = NewSpecDir();
-        File.WriteAllText(Path.Combine(dir, "broken.ds"), """
+        File.WriteAllText(Path.Combine(dir, "broken.as"), """
             module flow broken
             namespace BrokenRows
 
@@ -125,7 +125,7 @@ public class SqlDataSourceParserTests
         var sqlPath = Path.Combine(dir, "queries", "top.sql");
         Directory.CreateDirectory(Path.GetDirectoryName(sqlPath)!);
         File.WriteAllText(sqlPath, "SELECT user_sam, MAX(n) AS peak FROM t GROUP BY user_sam");
-        File.WriteAllText(Path.Combine(dir, "src.ds"), """
+        File.WriteAllText(Path.Combine(dir, "src.as"), """
             module flow src
             namespace SrcFlow
 

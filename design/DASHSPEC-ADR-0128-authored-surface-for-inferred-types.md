@@ -3,7 +3,7 @@ type: ADR
 id: ARCHSPEC-ADR-0128
 title: "Authored surface для выведенных типов — эмит через AST, статус не различается"
 status: "Accepted"
-implementation: "Реализован: ArchSpecAstPrinter (synthesizeTypesUnit, mergeTypeIntoUnit, print, roundTripHolds), dsc generate types <dir> поверх AST в памяти (обновление типов по их фактическому месту жизни в проекте, дефолт для новых — types/<name>.ds), переиспользование синтезированных composite-двойников в TypeInference.fs и types/ai_landscape.types.ds"
+implementation: "Реализован: ArchSpecAstPrinter (synthesizeTypesUnit, mergeTypeIntoUnit, print, roundTripHolds), dsc generate types <dir> поверх AST в памяти (обновление типов по их фактическому месту жизни в проекте, дефолт для новых — types/<name>.as), переиспользование синтезированных composite-двойников в TypeInference.fs и types/ai_landscape.types.as"
 date: 2026-11-10
 tags: [archspec, adr, type-inference, adr-0127, codecenter, concept-graph, ast, emit]
 language: ru-RU

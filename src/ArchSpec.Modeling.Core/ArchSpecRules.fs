@@ -38,8 +38,8 @@ module private RuleManifestLoader =
                         None)
                 |> Map.ofArray
 
-    let textsEn = lazy (loadRuleTexts "stdlib/texts/rules.en.ds")
-    let textsRu = lazy (loadRuleTexts "stdlib/texts/rules.ru.ds")
+    let textsEn = lazy (loadRuleTexts "stdlib/texts/rules.en.as")
+    let textsRu = lazy (loadRuleTexts "stdlib/texts/rules.ru.as")
 
 /// <summary>Language rule identifier (SSOT).</summary>
 [<RequireQualifiedAccess>]
@@ -187,7 +187,7 @@ and ArchSpecTypeMismatchException(descriptor: ArchSpecRuleDescriptor, message: s
     new(message: string, ?sourceOffset: int) =
         ArchSpecTypeMismatchException(ArchSpecRules.descriptor ArchSpecRule.TypeMismatch, message, ?sourceOffset = sourceOffset)
 
-/// <summary>Open registry of rule/checker descriptors + embedded <c>stdlib/rules/rules.ds</c> checker manifest.</summary>
+/// <summary>Open registry of rule/checker descriptors + embedded <c>stdlib/rules/rules.as</c> checker manifest.</summary>
 and ArchSpecRules private () =
 
     static let parseSeverity (raw: string) =
@@ -198,7 +198,7 @@ and ArchSpecRules private () =
 
     static let configuredCheckers : Map<string, ArchSpecDiagnosticSeverity> =
         let assembly = Assembly.GetExecutingAssembly()
-        use stream = assembly.GetManifestResourceStream("stdlib/rules/rules.ds")
+        use stream = assembly.GetManifestResourceStream("stdlib/rules/rules.as")
         if isNull stream then
             Map.empty
         else
@@ -322,7 +322,7 @@ and ArchSpecRules private () =
     static member raiseRule (rule: ArchSpecRule) (message: string) (sourceOffset: int option) =
         raise (byRule.[rule].CreateException(message, sourceOffset))
 
-    /// <summary>Resolve a rule message template from embedded <c>stdlib/texts/rules.*.ds</c> by key (e.g. <c>TypeMismatch.role_requires_numeric</c>).</summary>
+    /// <summary>Resolve a rule message template from embedded <c>stdlib/texts/rules.*.as</c> by key (e.g. <c>TypeMismatch.role_requires_numeric</c>).</summary>
     static member tryResolveText(key: string, ?language: string) : string option =
         let normalizedKey =
             if key.StartsWith("rule.", StringComparison.OrdinalIgnoreCase) then key.Substring(5) else key
@@ -335,7 +335,7 @@ and ArchSpecRules private () =
         else
             RuleManifestLoader.textsEn.Value |> Map.tryFind normalizedKey
 
-    /// <summary>Format a diagnostic message from embedded <c>stdlib/texts/rules.en.ds</c> using positional arguments.</summary>
+    /// <summary>Format a diagnostic message from embedded <c>stdlib/texts/rules.en.as</c> using positional arguments.</summary>
     static member formatMessage(key: string, [<ParamArray>] args: obj[]) : string =
         match ArchSpecRules.tryResolveText(key) with
         | Some template -> String.Format(System.Globalization.CultureInfo.InvariantCulture, template, args)

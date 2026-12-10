@@ -1,0 +1,4 @@
+module project aspec_mspec
+    namespace Guiders.Architecture.Self
+
+    source_roots = [ "." ]
