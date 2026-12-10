@@ -1,0 +1,31 @@
+// В этой ручной партии переведённые ниже имена ссылаются на F#-IR.
+// Остальные C#-типы модели пока остаются переходными и мигрируются отдельно.
+global using LayoutDefinition = ArchSpec.Modeling.Parse.Layout.LayoutDefinition;
+global using FiltersChromeDefinition = ArchSpec.Modeling.Parse.Filter.FiltersChromeDefinition;
+global using DiagramDefinition = ArchSpec.Modeling.Parse.Diagram.DiagramDefinition;
+global using SqlDialect = ArchSpec.Modeling.Parse.Document.SqlDialect;
+global using FilterDefinition = ArchSpec.Modeling.Parse.Filter.FilterDefinition;
+global using FilterKind = ArchSpec.Modeling.Parse.Filter.FilterKind;
+global using DataSourceKind = ArchSpec.Modeling.Parse.DataSource.DataSourceKind;
+global using CardDefinition = ArchSpec.Modeling.Parse.Card.CardDefinition;
+global using DashboardDocument = ArchSpec.Modeling.Parse.Document.DashboardDocument;
+global using PlacementDefinition = ArchSpec.Modeling.Parse.Layout.PlacementDefinition;
+global using PaletteDefinition = ArchSpec.Modeling.Parse.Palette.PaletteDocument;
+global using CardChromeDefinition = ArchSpec.Modeling.Parse.Card.CardChromeDefinition;
+global using CardsChromeDefinition = ArchSpec.Modeling.Parse.Card.CardsChromeDefinition;
+global using TooltipDefinition = ArchSpec.Modeling.Parse.Tooltip.TooltipDefinition;
+global using LegendDefinition = ArchSpec.Modeling.Parse.Card.LegendDefinition;
+global using PresentationBlock = ArchSpec.Modeling.Parse.Presentation.PresentationBlock;
+global using SeriesTransformBlock = ArchSpec.Modeling.Parse.Transform.SeriesTransformBlock;
+global using LayoutBoardDefinition = ArchSpec.Modeling.Parse.Layout.LayoutBoardDefinition;
+global using CardDiagramSlotDefinition = ArchSpec.Modeling.Parse.Card.CardDiagramSlot;
+global using CardVisibilityRule = ArchSpec.Modeling.Parse.Card.CardVisibilityRule;
+global using MatrixRenderLimitsDefinition = ArchSpec.Modeling.Parse.Card.MatrixRenderLimitsDefinition;
+global using InspectPresentation = ArchSpec.Modeling.Parse.Diagram.InspectPresentation;
+global using CardFlowInputDefinition = ArchSpec.Modeling.Parse.Card.CardFlowInput;
+global using CardInteriorFlowDefinition = ArchSpec.Modeling.Parse.Card.CardInteriorFlowDefinition;
+global using DiagramDataFamily = ArchSpec.Modeling.Parse.Diagram.DiagramKindRegistry.DiagramDataFamily;
+global using TabDefinition = ArchSpec.Modeling.Parse.Document.TabDefinition;
+global using HostDocument = ArchSpec.Modeling.Parse.Host.HostDocument;
+global using CatalogDocument = ArchSpec.Modeling.Parse.Catalog.CatalogDocument;
+global using RuntimeDocument = ArchSpec.Modeling.Parse.Runtime.RuntimeDocument;

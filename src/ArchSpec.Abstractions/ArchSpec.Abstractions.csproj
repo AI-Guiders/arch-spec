@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>15</LangVersion>
+    <RootNamespace>ArchSpec.Abstractions</RootNamespace>
+    <Version>0.2.0</Version>
+    <IsPackable>true</IsPackable>
+    <PackageId>ArchSpec.Abstractions</PackageId>
+    <Title>ArchSpec SDK — plugin contracts</Title>
+    <Description>Stable interfaces for ArchSpec connectors, dataflow transforms, semantic types, and host extensions. See docs/sdk and ARCHSPEC-ADR-0082.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/AI-Guiders/dash-spec</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AI-Guiders/dash-spec</RepositoryUrl>
+    <PackageTags>archspec;sdk;plugin;connector</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\docs\sdk\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+
+</Project>

@@ -1,0 +1,24 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{archspec,dashlibrary,dashlayout,dashdiagram,dashpalette,dashcatalog,dashtooltip,dashpresentation}]
+indent_style = space
+indent_size = 4
+tab_width = 4
+archspec_format_on_save = true
+archspec_max_consecutive_blank_lines = 1
+archspec_indent_block_body = true
+archspec_preserve_blank_line_before_end = false
+archspec_blank_line_between_blocks = true
+
+[*.sql]
+indent_size = 4
+
+[*.toml]
+indent_size = 4
+

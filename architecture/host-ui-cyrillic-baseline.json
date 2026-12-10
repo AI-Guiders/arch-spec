@@ -1,0 +1,19 @@
+{
+  "comment": "ADR-0077: lines containing Cyrillic per viewer UI .razor (repo-relative paths). Count may only shrink when migrating to DashboardLocalizer; growing requires operator sign-off and baseline update in the same PR.",
+  "scanRoots": [
+    "src/ArchSpec.Surface.Blazor/Components/Dashboard",
+    "src/ArchSpec.Surface.Blazor/Components/Pages",
+    "src/ArchSpec.Surface.Blazor/Components/Layout",
+    "src/ArchSpec.Host/Components/Pages"
+  ],
+  "files": {
+    "src/ArchSpec.Surface.Blazor/Components/Dashboard/CardSelectionDetail.razor": 1,
+    "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardCatalogPicker.razor": 2,
+    "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardFiltersSection.razor": 6,
+    "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardPagePicker.razor": 1,
+    "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardToolbar.razor": 2,
+    "src/ArchSpec.Host/Components/Pages/Admin.razor": 1,
+    "src/ArchSpec.Surface.Blazor/Components/Pages/Help.razor": 42,
+    "src/ArchSpec.Surface.Blazor/Components/Pages/Spec.razor": 8
+  }
+}

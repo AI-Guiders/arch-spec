@@ -1,0 +1,100 @@
+{
+  "name": "archspec",
+  "displayName": "ArchSpec",
+  "description": "Syntax highlighting, LSP (diagnostics, completion, go-to-definition), snippets for ArchSpec",
+  "version": "0.2.4",
+  "publisher": "ai-guiders",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:archspec"
+  ],
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "archspec",
+        "aliases": [
+          "ArchSpec",
+          "DSPEC"
+        ],
+        "extensions": [
+          ".archspec",
+          ".dashdiagram",
+          ".dashpresentation",
+          ".dashlayout",
+          ".dashcatalog",
+          ".dashpalette",
+          ".dashinclude"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "archspec",
+        "scopeName": "source.archspec",
+        "path": "./syntaxes/archspec.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "archspec",
+        "path": "./snippets/archspec.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "archspec.validate",
+        "title": "ArchSpec: Validate Current File (CLI)"
+      },
+      {
+        "command": "archspec.validateWorkspace",
+        "title": "ArchSpec: Validate All Spec Files in Workspace (CLI)"
+      },
+      {
+        "command": "archspec.restartLanguageServer",
+        "title": "ArchSpec: Restart Language Server"
+      }
+    ],
+    "configuration": {
+      "title": "ArchSpec",
+      "properties": {
+        "archspec.dotnetPath": {
+          "type": "string",
+          "default": "dotnet",
+          "description": "Path to dotnet executable (language server and CLI validate)."
+        },
+        "archspec.languageServerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to ArchSpec.LanguageServer.dll. Empty = bundled server/ in extension."
+        },
+        "archspec.languageServerEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable ArchSpec language server (diagnostics, completion, go-to-definition)."
+        },
+        "archspec.hostDll": {
+          "type": "string",
+          "default": "",
+          "description": "Path to ArchSpec.Host.dll for CLI validate commands only."
+        },
+        "archspec.validateOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also run Host CLI validate on save (redundant when LSP is enabled)."
+        }
+      }
+    }
+  }
+}

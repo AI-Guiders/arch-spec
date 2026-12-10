@@ -1,0 +1,60 @@
+@inject ArchSpec.Abstractions.Viz.IRenderStackSettings RenderStackSettings
+@inject ArchSpec.Abstractions.Viewer.IViewerPresentationOptions Bootstrap
+@inject ArchSpec.Composition.Plugins.ArchSpecContributorRegistry Contributors
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <title>ArchSpec</title>
+    @* ADR-0112 render stacks & vertical plugins: the host links nothing of stacks or
+       plugins itself — the active stack and every loaded plugin mount their own head
+       and script components dynamically. *@
+    @if (RenderStackSettings.HeadComponent is { } headType)
+    {
+        <DynamicComponent Type="headType"
+                          Parameters="@(new Dictionary<string, object?> { ["Theme"] = ViewerTheme })" />
+    }
+    @foreach (var pluginHead in Contributors.HeadComponents)
+    {
+        <DynamicComponent Type="pluginHead" />
+    }
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+    @if (RenderStackSettings.ScriptsComponent is { } scriptsType)
+    {
+        <DynamicComponent Type="scriptsType" />
+    }
+    @foreach (var pluginScripts in Contributors.ScriptsComponents)
+    {
+        <DynamicComponent Type="pluginScripts" />
+    }
+    <script src="@Assets["js/archspec-theme.js"]"></script>
+    <script src="@Assets["js/archspec-download.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    /// <summary>Viewer override wins (cookie, set by the shell picker), else the live
+    /// host default from admin. The root renders per request, so the cookie is read
+    /// server-side on every load — no flash, no restart.</summary>
+    private string ViewerTheme
+    {
+        get
+        {
+            var cookie = HttpContextAccessor?.HttpContext?.Request.Cookies[ArchSpec.Abstractions.Viz.IRenderStackSettings.ViewerCookieName];
+            return !string.IsNullOrWhiteSpace(cookie)
+                && RenderStackSettings.Themes.Any(t => string.Equals(t.Token, cookie.Trim(), StringComparison.OrdinalIgnoreCase))
+                ? cookie.Trim()
+                : Bootstrap.ColorScheme;
+        }
+    }
+}

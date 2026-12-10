@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "ArchSpec.Host": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5295",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ARCHSPEC_LOCAL_PLATFORM": "true"
+      }
+    }
+  }
+}

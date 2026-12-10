@@ -1,0 +1,166 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>ArchSpec.Modeling.Parse</RootNamespace>
+    <AssemblyName>ArchSpec.Modeling.Parse</AssemblyName>
+    <Description>ArchSpec Modeling parse spine (ADR-0048).</Description>
+    <PackageId>ArchSpec.Modeling.Parse</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Sibling monorepo: guiders-fsharp Platform.Modeling.* (the F# half of the platform).
+         Addressed through a property so a build outside the workspace (a release tree in a
+         temp directory) can point elsewhere: -p:GuidersFSharpRoot=<path>. A hardcoded relative
+         path only resolves while this repository sits next to its siblings. -->
+    <GuidersFSharpRoot Condition="'$(GuidersFSharpRoot)' == ''">..\..\..\guiders-fsharp</GuidersFSharpRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
+    <ProjectReference Include="..\ArchSpec.Modeling.Core\ArchSpec.Modeling.Core.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.Core\AIGuiders.Platform.Modeling.Core.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.Notations.Keyboard\AIGuiders.Platform.Modeling.Notations.Keyboard.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Lexing\TokenKind.fs" />
+    <Compile Include="Lexing\Token.fs" />
+    <Compile Include="Lexing\ArchSpecKeywords.fs" />
+    <Compile Include="Lexing\BlockCloseStyle.fs" />
+    <Compile Include="Lexing\ArchSpecLexer.fs" />
+    <Compile Include="Lexing\TokenReader.fs" />
+    <Compile Include="Syntax\ArchSpecSyntaxKind.fs" />
+    <Compile Include="Syntax\TextSpan.fs" />
+    <Compile Include="Syntax\TokenReaderPhysicalLines.fs" />
+    <Compile Include="Syntax\ArchSpecBlockKeyword.fs" />
+    <Compile Include="Syntax\SyntaxToken.fs" />
+    <Compile Include="Syntax\SyntaxTokenClassifier.fs" />
+    <Compile Include="BlockSyntax.fs" />
+    <Compile Include="Table\TableLiteral.fs" />
+    <Compile Include="Alias\AliasBlockParser.fs" />
+    <Compile Include="Formatting\ArchSpecFormatOptions.fs" />
+    <Compile Include="Formatting\BlockSurfaceLineClassifier.fs" />
+    <Compile Include="Formatting\BlockFormatterRules.fs" />
+    <Compile Include="Syntax\ArchSpecAstNodes.fs" />
+    <Compile Include="Syntax\ArchSpecAst.fs" />
+    <Compile Include="Syntax\ArchSpecRuleChecks.fs" />
+    <Compile Include="Syntax\ArchSpecSurfaceSyntax.fs" />
+    <Compile Include="Formatting\ArchSpecBlockFormatter.fs" />
+    <Compile Include="Syntax\SyntaxTreeParser.fs" />
+    <Compile Include="Syntax\SyntaxTree.fs" />
+    <Compile Include="Syntax\ArchSpecSyntaxClassifier.fs" />
+    <Compile Include="Construct.fs" />
+    <Compile Include="PropertySchemas.fs" />
+    <Compile Include="AccessorGrammar.fs" />
+    <Compile Include="MemberGrammar.fs" />
+    <Compile Include="BlockGrammar.fs" />
+    <Compile Include="UnitGrammar.fs" />
+    <Compile Include="PropertyBlockParser.fs" />
+    <Compile Include="ParserUtilities.fs" />
+    <Compile Include="Layout\LayoutTypes.fs" />
+    <Compile Include="Layout\LayoutModuleScopeValidator.fs" />
+    <Compile Include="Layout\LayoutBoardCellParser.fs" />
+    <Compile Include="Layout\GridDefaultBridge.fs" />
+    <Compile Include="Layout\LayoutProjector.fs" />
+    <Compile Include="Layout\SlotPlane.fs" />
+    <Compile Include="Document\UnitSource.fs" />
+    <Compile Include="Project\ArchSpecProjectConfig.fs" />
+    <Compile Include="Document\UnitIndex.fs" />
+    <Compile Include="Catalog\CatalogParser.fs" />
+    <Compile Include="Document\ReportPolicyTypes.fs" />
+    <Compile Include="Document\SqlDialectParser.fs" />
+    <Compile Include="Document\ReportTimePolicyParser.fs" />
+    <Compile Include="Palette\PaletteColorResolver.fs" />
+    <Compile Include="Document\UnitProjector.fs" />
+    <Compile Include="Diagram\DiagramTypes.fs" />
+    <Compile Include="Diagram\DiagramKindRegistry.fs" />
+    <Compile Include="Syntax\ArchSpecGrammarGraph.fs" />
+    <Compile Include="Syntax\ArchSpecDocumentation.fs" />
+    <Compile Include="Diagram\TableDiagramParser.fs" />
+    <Compile Include="Diagram\DiagramParser.fs" />
+    <Compile Include="Diagram\InspectPresentationParser.fs" />
+    <Compile Include="Filter\FilterTypes.fs" />
+    <Compile Include="Filter\DateDefaultRange.fs" />
+    <Compile Include="Filter\FiltersChromeParser.fs" />
+    <Compile Include="Filter\FilterParser.fs" />
+    <Compile Include="Filter\FilterLayoutRefResolver.fs" />
+    <Compile Include="Types\TypeProjector.fs" />
+    <Compile Include="Types\RowTypeSchemaBridge.fs" />
+    <Compile Include="Syntax\ArchSpecAstPrinter.fs" />
+    <Compile Include="DataFlow\DataFlowTypes.fs" />
+    <Compile Include="DataFlow\CompositeSql.fs" />
+    <Compile Include="DataFlow\ManagedViews.fs" />
+    <Compile Include="DataFlow\DataFlowProviderBridge.fs" />
+    <Compile Include="DataFlow\FlowPortsParser.fs" />
+    <Compile Include="DataFlow\FlowLinkParser.fs" />
+    <Compile Include="DataFlow\FlowLinkBlockParser.fs" />
+    <Compile Include="DataFlow\FlowGraphSections.fs" />
+    <Compile Include="DataFlow\FlowGraphLinkRules.fs" />
+    <Compile Include="DataFlow\QualifiedFlowBlockParser.fs" />
+    <Compile Include="DataFlow\TransformDeclarationParser.fs" />
+    <Compile Include="DataFlow\TransformStepParser.fs" />
+    <Compile Include="DataFlow\TypeInference.fs" />
+    <Compile Include="DataFlow\DataFlowProjector.fs" />
+    <Compile Include="DataFlow\FilterNodeSynthesis.fs" />
+    <Compile Include="DataFlow\FilterFlowHoisting.fs" />
+    <Compile Include="DataSource\DataSourceTypes.fs" />
+    <Compile Include="DataSource\SqlReadOnlyValidator.fs" />
+    <Compile Include="DataSource\DataSourceParser.fs" />
+    <Compile Include="DataFlow\DataFlowPathResolver.fs" />
+    <Compile Include="Import\UnitFragment.fs" />
+    <Compile Include="Import\ModuleImportState.fs" />
+    <Compile Include="ParseOptions.fs" />
+    <Compile Include="Phrase\PhraseLineReader.fs" />
+    <Compile Include="Phrase\PhraseTemplateMatcher.fs" />
+    <Compile Include="Document\ModuleImportGuard.fs" />
+    <Compile Include="Card\CardTypes.fs" />
+    <Compile Include="Card\CardFlowInputParser.fs" />
+    <Compile Include="Card\CardInteriorFlowParser.fs" />
+    <Compile Include="Card\ExtensionBlockParser.fs" />
+    <Compile Include="Card\ModuleExtensionsParser.fs" />
+    <Compile Include="Card\CardLimitsParser.fs" />
+    <Compile Include="Card\CardVisibilityParser.fs" />
+    <Compile Include="Card\CardChromeParser.fs" />
+    <Compile Include="Display\DisplayBindingParser.fs" />
+    <Compile Include="Card\CardDiagramOverrideParser.fs" />
+    <Compile Include="Card\CardClickParser.fs" />
+    <Compile Include="Card\CardDiagramSlotBuilder.fs" />
+    <Compile Include="Card\CardInteriorFlowResolver.fs" />
+    <Compile Include="Card\CardParser.fs" />
+    <Compile Include="Layout\CardLayoutRefResolver.fs" />
+    <Compile Include="Toolbar\CommandAliasesParser.fs" />
+    <Compile Include="Toolbar\ToolbarPlacementParser.fs" />
+    <Compile Include="Document\FilterScopeDefaults.fs" />
+    <Compile Include="Document\ModuleHeaderTypes.fs" />
+    <Compile Include="Document\ModuleHeaderParser.fs" />
+    <Compile Include="Document\DocumentTypes.fs" />
+    <Compile Include="Document\ToolbarPlacementResolver.fs" />
+    <Compile Include="Document\DashboardValidationBridge.fs" />
+    <Compile Include="Document\DashboardValidator.fs" />
+    <Compile Include="Document\UnitImport.fs" />
+    <Compile Include="Document\ModuleImportResolver.fs" />
+    <Compile Include="Document\DataFlowDocumentResolver.fs" />
+    <Compile Include="Document\DocumentFlowMaterializer.fs" />
+    <Compile Include="Document\TabParser.fs" />
+    <Compile Include="Document\DefaultsBlockParser.fs" />
+    <Compile Include="Document\ReferenceScanSkip.fs" />
+    <Compile Include="Document\ReportReferenceScanner.fs" />
+    <Compile Include="Document\CardDataFlowTargets.fs" />
+    <Compile Include="Document\FilterPlacementTargets.fs" />
+    <Compile Include="Document\ReportScopeFlowParser.fs" />
+    <Compile Include="Document\ReportScopeFlowApplicator.fs" />
+    <Compile Include="Document\ReportScopeDataFlowApplicator.fs" />
+    <Compile Include="Document\ReportScopePlacementApplicator.fs" />
+    <Compile Include="Document\FilterFlowSynthesis.fs" />
+    <Compile Include="Document\DocumentWiringGraphBuilder.fs" />
+    <Compile Include="Document\DocumentCompilePipeline.fs" />
+    <Compile Include="Document\ReportScopeFlowPipeline.fs" />
+    <Compile Include="Document\ReportBodyParser.fs" />
+    <Compile Include="Document\DocumentProjector.fs" />
+    <Compile Include="Document\DashboardParser.fs" />
+    <Compile Include="Document\DashboardComposer.fs" />
+    <Compile Include="Document\ArchSpecCompiler.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="stdlib\transforms\\**\*.ds">
+      <LogicalName>stdlib/transforms/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

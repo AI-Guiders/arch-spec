@@ -1,0 +1,104 @@
+using ArchSpec.Host.Configuration;
+using ArchSpec.Host.Data;
+using ArchSpec.Abstractions.Hosting;
+using ArchSpec.Host.Services.Abstractions;
+using Microsoft.EntityFrameworkCore;
+using OutWit.Database.EntityFramework.Extensions;
+
+namespace ArchSpec.Host.Services.Settings;
+
+public sealed class HostDatabaseInitializer : IHostDatabaseInitializer
+{
+    private readonly Lock _ensureLock = new();
+    private string? _ensuredDatabasePath;
+
+    public string ResolveDatabasePath(ArchSpecTomlRoot bootstrap)
+    {
+        if (!string.IsNullOrWhiteSpace(bootstrap.Host.DatabasePath))
+        {
+            return Path.GetFullPath(bootstrap.Host.DatabasePath);
+        }
+
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "ArchSpec",
+            "host-settings.witdb");
+    }
+
+    public void EnsureDatabase(string databasePath)
+    {
+        var fullPath = Path.GetFullPath(databasePath);
+        lock (_ensureLock)
+        {
+            if (string.Equals(_ensuredDatabasePath, fullPath, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+            var options = new DbContextOptionsBuilder<ArchSpecHostDbContext>()
+                .UseWitDb($"Data Source={fullPath}")
+                .Options;
+            using var db = new ArchSpecHostDbContext(options);
+            db.Database.EnsureCreated();
+            EnsureCatalogUsageTable(db);
+            _ensuredDatabasePath = fullPath;
+        }
+    }
+
+    /// <summary>
+    /// <see cref="EnsureCreated"/> does not add new tables to an existing WitDB file.
+    /// An earlier host build created <c>catalog_usage</c> with snake_case columns via raw SQL;
+    /// EF expects PascalCase property columns — repair on startup.
+    /// </summary>
+    private static void EnsureCatalogUsageTable(ArchSpecHostDbContext db)
+    {
+        if (CatalogUsageSchemaAcceptsEfWrites(db))
+        {
+            return;
+        }
+
+        db.Database.ExecuteSqlRaw("DROP TABLE IF EXISTS catalog_usage;");
+        db.ChangeTracker.Clear();
+
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE catalog_usage (
+                ClientId TEXT NOT NULL,
+                EntryId TEXT NOT NULL,
+                HitCount INTEGER NOT NULL,
+                LastUsedAt TEXT NOT NULL,
+                CONSTRAINT PK_catalog_usage PRIMARY KEY (ClientId, EntryId)
+            );
+            """);
+        db.Database.ExecuteSqlRaw(
+            "CREATE INDEX IF NOT EXISTS IX_catalog_usage_ClientId ON catalog_usage (ClientId);");
+    }
+
+    /// <summary>
+    /// WitDB treats legacy snake_case and EF PascalCase as the same for SELECT,
+    /// but INSERT via EF only works when physical columns match the model.
+    /// </summary>
+    private static bool CatalogUsageSchemaAcceptsEfWrites(ArchSpecHostDbContext db)
+    {
+        try
+        {
+            using var tx = db.Database.BeginTransaction();
+            db.CatalogUsage.Add(new CatalogUsageEntity
+            {
+                ClientId = "__schema_probe__",
+                EntryId = "__schema_probe__",
+                HitCount = 0,
+                LastUsedAt = DateTimeOffset.UnixEpoch,
+            });
+            db.SaveChanges();
+            tx.Rollback();
+            db.ChangeTracker.Clear();
+            return true;
+        }
+        catch
+        {
+            db.ChangeTracker.Clear();
+            return false;
+        }
+    }
+}

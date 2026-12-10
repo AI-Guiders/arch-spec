@@ -1,0 +1,68 @@
+
+using ArchSpec.Abstractions.Viewer;
+using ArchSpec.Composition.Shell;
+using ArchSpec.Execution.Parsing;
+using ArchSpec.Execution.Runtime;
+using ArchSpec.Modeling.Parse.Layout;
+
+namespace ArchSpec.Host.Configuration;
+
+/// <summary>
+/// Planet-content Host shell from the host module (ADR-0054 / [ADR-0111] §2). The shell grid
+/// comes from this module's scope-host board; the embedded <c>host.ds</c> default board serves
+/// when the module carries none — one resolver (<see cref="ShellBoardSlotResolver"/>) places both.
+/// </summary>
+public sealed class HostShellBootstrap
+{
+
+    public required HostDocument Document { get; init; }
+
+    public required string FullPath { get; init; }
+
+    public string ProductTitle => GetPresentation("product_title") ?? "ArchSpec";
+
+    public string CatalogLabel => GetPresentation("catalog_label") ?? "Отчёт";
+
+    /// <summary>
+    /// Shell grid slots ([ADR-0111] §2): the scope-host board from this module, or the embedded
+    /// <c>host.ds</c> default — the host renders the shell grid from these slots, content first.
+    /// </summary>
+    public IReadOnlyList<ViewerShellSlot> ShellSlots =>
+        ShellBoardSlotResolver.Resolve(Document.ShellLayout?.Value ?? EmbeddedDefaultBoard());
+
+    public bool ShowsSurface(string surface) =>
+        Document.Surfaces.Count == 0
+        || Document.Surfaces.Contains(surface, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Menu policy (the host module's `menu` block, ADR-0073 nav surface).</summary>
+    public ViewerMenuPolicy Menu => new(
+        Sections: (GetPresentation("menu_sections") ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "siblings" => ViewerMenuSectionsMode.Siblings,
+            "none" => ViewerMenuSectionsMode.None,
+            _ => ViewerMenuSectionsMode.All,
+        },
+        CollapseDuplicateSection: (GetPresentation("menu_collapse_duplicate") ?? string.Empty).Trim().ToLowerInvariant()
+            is "true" or "yes" or "1");
+
+
+    /// <summary>
+    /// The embedded default shell board (<c>host.ds</c>): kernel-owned
+    /// (<see cref="ArchSpec.Composition.Shell.ArchSpecDefaultShell"/>) so the web Host and dsc
+    /// register the same default board.
+    /// </summary>
+    private LayoutBoardDefinition EmbeddedDefaultBoard() => ArchSpecDefaultShell.Board();
+
+    private string? GetPresentation(string key)
+    {
+        // ADR-0112 §6: the `host` block is the settings home — it wins over the legacy blocks.
+        if (Document.Host.TryGetValue(key, out var fromHost) && !string.IsNullOrWhiteSpace(fromHost))
+        {
+            return fromHost.Trim();
+        }
+
+        return Document.Presentation.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value)
+            ? value.Trim()
+            : null;
+    }
+}

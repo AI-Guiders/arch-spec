@@ -1,0 +1,31 @@
+<Project>
+
+  <PropertyGroup>
+
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Product version: the version of the released platform (host, CLI, plugin set).
+         This is the single source of truth for the release tag (vX.Y.Z) and for the
+         artifacts attached to the GitHub release. The public SDK contract
+         (ArchSpec.Abstractions) versions on its own line — semver, bumped only when the
+         contract itself changes (ARCHITECTURE_RU §4.4, ADR-0082) — and overrides this value. -->
+    <VersionPrefix>0.5.0</VersionPrefix>
+
+    <NoWarn>$(NoWarn);MSB3277;NU1608;NU1701</NoWarn>
+
+    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
+
+    <!-- Local platform resolution (sibling guiders-platform): enabled by a
+         local launch profile via ARCHSPEC_LOCAL_PLATFORM=true.
+         Plain dotnet run without the profile keeps the nuget-package path. -->
+    <UseLocalGuidersPlatform Condition="'$(UseLocalGuidersPlatform)' == '' and '$(ARCHSPEC_LOCAL_PLATFORM)' == 'true'">true</UseLocalGuidersPlatform>
+    <GuidersPlatformRoot Condition="'$(GuidersPlatformRoot)' == '' and '$(ARCHSPEC_LOCAL_PLATFORM)' == 'true'">$(MSBuildThisFileDirectory)..\guiders-platform</GuidersPlatformRoot>
+
+    <!-- F# 11 (.NET 11): enable parallel graph-based type checking, optimization, and IL codegen -->
+    <OtherFlags Condition="'$(MSBuildProjectExtension)' == '.fsproj'">$(OtherFlags) --test:GraphBasedChecking --test:ParallelOptimization --test:ParallelIlxGen</OtherFlags>
+
+  </PropertyGroup>
+
+</Project>
+
+

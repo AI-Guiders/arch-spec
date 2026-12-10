@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>ArchSpec.CodeCenter</RootNamespace>
+    <AssemblyName>ArchSpec.CodeCenter</AssemblyName>
+    <Description>Federation Code Center adapter for ArchSpec (plugin session + profile).</Description>
+    <PackageId>ArchSpec.CodeCenter</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Sibling monorepo: guiders-fsharp Platform.Modeling.* — see ArchSpec.Modeling.Parse.fsproj. -->
+    <GuidersFSharpRoot Condition="'$(GuidersFSharpRoot)' == ''">..\..\..\guiders-fsharp</GuidersFSharpRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ArchSpec.Modeling.Core\ArchSpec.Modeling.Core.fsproj" />
+    <ProjectReference Include="..\ArchSpec.Modeling.Parse\ArchSpec.Modeling.Parse.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.CodeCenter\AIGuiders.Platform.Modeling.CodeCenter.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ArchSpecConceptOntology.fs" />
+    <Compile Include="ArchSpecConceptGraphBuilder.fs" />
+    <Compile Include="ArchSpecDiagnosticRules.fs" />
+    <Compile Include="ArchSpecRuleEngine.fs" />
+    <Compile Include="ArchSpecInvariantLaws.fs" />
+    <Compile Include="ArchSpecSerializeRules.fs" />
+    <Compile Include="ArchSpecProfileRebuild.fs" />
+    <Compile Include="ArchSpecStructuralPlanner.fs" />
+    <Compile Include="DocumentGraphBridge.fs" />
+    <Compile Include="ArchSpecProjectionHints.fs" />
+    <Compile Include="ArchSpecDocumentLanguageProfile.fs" />
+    <Compile Include="ArchSpecCompletion.fs" />
+    <Compile Include="CodeCenterSessionFactory.fs" />
+  </ItemGroup>
+</Project>

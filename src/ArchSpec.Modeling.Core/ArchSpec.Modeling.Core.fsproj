@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>ArchSpec.Modeling.Core</RootNamespace>
+    <AssemblyName>ArchSpec.Modeling.Core</AssemblyName>
+    <Description>ArchSpec Modeling spine — diagnostics and source spans (ADR-0048 M0/M1).</Description>
+    <PackageId>ArchSpec.Modeling.Core</PackageId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="stdlib\**\*.ds">
+      <LogicalName>stdlib/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)</LogicalName>
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Diagnostics.fs" />
+    <Compile Include="ArchSpecRules.fs" />
+    <Compile Include="ParseErrors.fs" />
+    <Compile Include="TypeSystem.fs" />
+    <Compile Include="TypeInvariantLaws.fs" />
+    <Compile Include="TypeCatalog.fs" />
+    <Compile Include="FlowGraphKind.fs" />
+    <Compile Include="ImportKind.fs" />
+    <Compile Include="SubgrammarRegistry.fs" />
+    <Compile Include="FlowPlacementAnchors.fs" />
+    <Compile Include="DataFlowGraph.fs" />
+    <Compile Include="WiringGraph.fs" />
+    <Compile Include="UtcOffsetZoneLiteral.fs" />
+    <Compile Include="IanaZoneConverter.fs" />
+    <Compile Include="TimeShiftToIanaResolver.fs" />
+    <Compile Include="ZoneResolveReference.fs" />
+    <Compile Include="ValueTypes.fs" />
+    <Compile Include="TransformDeclarations.fs" />
+    <Compile Include="BuiltinScalarTransforms.fs" />
+  </ItemGroup>
+</Project>

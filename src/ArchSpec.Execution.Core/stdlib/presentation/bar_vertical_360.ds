@@ -1,0 +1,7 @@
+/// Вертикальная столбчатая диаграмма с легендой снизу и высотой `360px`.
+module presentation bar_vertical_360
+namespace ArchSpec.Std
+
+legend = bottom
+height = 360
+stretch_mode = fill

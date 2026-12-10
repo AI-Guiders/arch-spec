@@ -1,0 +1,102 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>15</LangVersion>
+    <RootNamespace>ArchSpec.Host</RootNamespace>
+    <!-- Version comes from Directory.Build.props (VersionPrefix) — the product version is
+         declared in one place only. -->
+  </PropertyGroup>
+
+  <Import Project="..\..\build\ValidateJavaScriptSyntax.targets" />
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ArchSpec.Host.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.12" />
+    <PackageReference Include="OutWit.Database.EntityFramework" Version="14.0.2" />
+    <PackageReference Include="Tomlyn" Version="2.10.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArchSpec.Analyzers\ArchSpec.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
+    <ProjectReference Include="..\ArchSpec.Filters\ArchSpec.Filters.csproj" />
+    <ProjectReference Include="..\ArchSpec.Viz\ArchSpec.Viz.csproj" />
+    <ProjectReference Include="..\..\plugins\viz\ArchSpec.Plugin.Viz.Builtins\ArchSpec.Plugin.Viz.Builtins.csproj" />
+    <ProjectReference Include="..\..\plugins\filter\ArchSpec.Plugin.Filter.Builtins\ArchSpec.Plugin.Filter.Builtins.csproj" />
+    <ProjectReference Include="..\..\plugins\stack\ArchSpec.Stack.SelfMade\ArchSpec.Stack.SelfMade.csproj" />
+    <ProjectReference Include="..\ArchSpec.Composition\ArchSpec.Composition.csproj" />
+    <ProjectReference Include="..\ArchSpec.Surface.Blazor\ArchSpec.Surface.Blazor.csproj" />
+    <ProjectReference Include="..\ArchSpec.Execution.Core\ArchSpec.Execution.Core.csproj" />
+    <ProjectReference Include="..\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
+    <ProjectReference Include="..\ArchSpec.Execution.Compilation\ArchSpec.Execution.Compilation.csproj" />
+    <ProjectReference Include="..\..\connectors\ArchSpec.Connector.WitDb\ArchSpec.Connector.WitDb.csproj" />
+    <ProjectReference Include="..\..\plugins\ArchSpec.Plugin.Export\ArchSpec.Plugin.Export.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\ArchSpec.Plugin.ViewSwitch\ArchSpec.Plugin.ViewSwitch.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\ArchSpec.Plugin.Commands\ArchSpec.Plugin.Commands.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\plugins\ArchSpec.Plugin.Studio\ArchSpec.Plugin.Studio.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="StageConnectorPlugins" AfterTargets="Build;Publish">
+    <PropertyGroup>
+      <_WitDbConnectorOutDir>..\..\connectors\ArchSpec.Connector.WitDb\bin\$(Configuration)\$(TargetFramework)\</_WitDbConnectorOutDir>
+      <_WitDbConnectorPluginDll>$(_WitDbConnectorOutDir)ArchSpec.Connector.WitDb.dll</_WitDbConnectorPluginDll>
+      <_ExportOutDir>..\..\plugins\ArchSpec.Plugin.Export\bin\$(Configuration)\$(TargetFramework)\</_ExportOutDir>
+      <_ExportPluginDll>$(_ExportOutDir)ArchSpec.Plugin.Export.dll</_ExportPluginDll>
+      <_ViewSwitchOutDir>..\..\plugins\ArchSpec.Plugin.ViewSwitch\bin\$(Configuration)\$(TargetFramework)\</_ViewSwitchOutDir>
+      <_ViewSwitchPluginDll>$(_ViewSwitchOutDir)ArchSpec.Plugin.ViewSwitch.dll</_ViewSwitchPluginDll>
+      <_CommandsOutDir>..\..\plugins\ArchSpec.Plugin.Commands\bin\$(Configuration)\$(TargetFramework)\</_CommandsOutDir>
+      <_StudioOutDir>..\..\plugins\ArchSpec.Plugin.Studio\bin\$(Configuration)\$(TargetFramework)\</_StudioOutDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_CommandsPluginFiles Include="$(_CommandsOutDir)ArchSpec.Plugin.Commands.dll" Condition="Exists('$(_CommandsOutDir)ArchSpec.Plugin.Commands.dll')" />
+      <_CommandsPluginFiles Include="$(_CommandsOutDir)AIGuiders.*.dll" />
+      <_CommandsPluginFiles Include="$(_CommandsOutDir)DotNetWorkspace.*.dll" />
+      <_StudioPluginFiles Include="$(_StudioOutDir)ArchSpec.Plugin.Studio.dll" Condition="Exists('$(_StudioOutDir)ArchSpec.Plugin.Studio.dll')" />
+      <_StudioPluginFiles Include="$(_StudioOutDir)ArchSpec.CodeCenter.dll" Condition="Exists('$(_StudioOutDir)ArchSpec.CodeCenter.dll')" />
+      <_StudioPluginFiles Include="$(_StudioOutDir)ArchSpec.Modeling.Language.Adapters.ArchSpec.dll" Condition="Exists('$(_StudioOutDir)ArchSpec.Modeling.Language.Adapters.ArchSpec.dll')" />
+      <_StudioPluginFiles Include="$(_StudioOutDir)AIGuiders.*.dll" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutputPath)connectors" />
+    <MakeDir Directories="$(OutputPath)plugins" />
+    <Copy SourceFiles="$(_WitDbConnectorPluginDll)" DestinationFolder="$(OutputPath)connectors\" SkipUnchangedFiles="true" Condition="Exists('$(_WitDbConnectorPluginDll)')" />
+    <Copy SourceFiles="$(_ExportPluginDll)" DestinationFolder="$(OutputPath)plugins\" SkipUnchangedFiles="true" Condition="Exists('$(_ExportPluginDll)')" />
+    <Copy SourceFiles="$(_ViewSwitchPluginDll)" DestinationFolder="$(OutputPath)plugins\" SkipUnchangedFiles="true" Condition="Exists('$(_ViewSwitchPluginDll)')" />
+    <Copy SourceFiles="@(_CommandsPluginFiles)" DestinationFolder="$(OutputPath)plugins\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_StudioPluginFiles)" DestinationFolder="$(OutputPath)plugins\" SkipUnchangedFiles="true" />
+    <!-- Plugins are vertical slices: copy their satellite assemblies (ADR-0077). -->
+    <MakeDir Directories="$(OutputPath)plugins\ru" />
+    <MakeDir Directories="$(OutputPath)connectors\ru" />
+    <Copy SourceFiles="$(_ExportOutDir)ru\ArchSpec.Plugin.Export.resources.dll" DestinationFolder="$(OutputPath)plugins\ru\" SkipUnchangedFiles="true" Condition="Exists('$(_ExportOutDir)ru\ArchSpec.Plugin.Export.resources.dll')" />
+    <Copy SourceFiles="$(_ViewSwitchOutDir)ru\ArchSpec.Plugin.ViewSwitch.resources.dll" DestinationFolder="$(OutputPath)plugins\ru\" SkipUnchangedFiles="true" Condition="Exists('$(_ViewSwitchOutDir)ru\ArchSpec.Plugin.ViewSwitch.resources.dll')" />
+  </Target>
+
+  <Target Name="StagePublishedConnectorPlugins" AfterTargets="Publish" Condition="'$(PublishDir)' != '' and '$(PublishDir)' != '$(OutputPath)'">
+    <ItemGroup>
+      <_PublishedConnectors Include="$(OutputPath)connectors\**\*" />
+      <_PublishedPlugins Include="$(OutputPath)plugins\**\*" />
+      <_StudioWwwRoot Include="..\..\plugins\ArchSpec.Plugin.Studio\wwwroot\**\*" />
+      <_CommandsWwwRoot Include="..\..\plugins\ArchSpec.Plugin.Commands\wwwroot\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PublishedConnectors)" DestinationFiles="@(_PublishedConnectors->'$(PublishDir)connectors\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PublishedPlugins)" DestinationFiles="@(_PublishedPlugins->'$(PublishDir)plugins\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_StudioWwwRoot)" DestinationFiles="@(_StudioWwwRoot->'$(PublishDir)wwwroot\_content\ArchSpec.Plugin.Studio\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_CommandsWwwRoot)" DestinationFiles="@(_CommandsWwwRoot->'$(PublishDir)wwwroot\_content\ArchSpec.Plugin.Commands\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- A rebuild while a host instance from THIS output dir is running fails on
+       MSB3027 (locked DLLs). Stop that instance first — path-filtered, so hosts
+       from other checkouts/configurations survive. -->
+  <Target Name="StopRunningHostInstance" BeforeTargets="PrepareForBuild" Condition="'$(OS)' == 'Windows_NT'">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\build\Stop-RunningHost.ps1&quot; -HostExePath &quot;$(TargetDir)ArchSpec.Host.exe&quot;"
+          IgnoreExitCode="true" />
+  </Target>
+
+</Project>

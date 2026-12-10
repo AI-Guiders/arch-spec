@@ -1,0 +1,105 @@
+using ArchSpec.Execution.Runtime;
+using ArchSpec.Composition.Plugins;
+using ArchSpec.Viz;
+using ArchSpec.Surface.Blazor.Services.Presentation;
+
+namespace ArchSpec.Surface.Blazor.Services.Rendering;
+
+public static class CardRenderSkeletonFactory
+{
+    public static CardRenderResult CreateLoading(
+        CardDefinition card,
+        SpecLibrary? library,
+        VizPluginRegistry vizPlugins,
+        IReadOnlyList<string> dashboardFilters,
+        DashboardDocument? document = null)
+    {
+        var resolved = CardResolver.Resolve(card, library, dashboardFilters);
+        var effective = resolved.Card;
+        var kind = DiagramKindRegistry.Resolve(effective.Diagram.Kind);
+        var renderPluginId = vizPlugins.Resolve(kind.DataFamily, kind.Id);
+        return new CardRenderResult(
+            effective.Id,
+            effective.Title,
+            effective.Diagram.Kind,
+            kind.DataFamily,
+            renderPluginId,
+            Loading: true,
+            BoundFilters: effective.BoundFilters,
+            LocalFilters: effective.LocalFilters,
+            Placement: effective.Placement?.Value,
+            ChartPresentation: kind.DataFamily is DiagramDataFamily.Chart
+                ? CompositionResolution.ResolveChartPresentation(effective, library)
+                : null,
+            MatrixPresentation: kind.DataFamily is DiagramDataFamily.Matrix
+                ? MatrixPresentation.FromCard(effective, library)
+                : null,
+            TablePresentation: kind.DataFamily is DiagramDataFamily.Table
+                ? CompositionResolution.ResolveTablePresentation(effective, library)
+                : null,
+            ClickBehaviour: card.ClickBehaviour?.Value,
+            ExtensionBlocks: card.ExtensionBlocks,
+            LocalFiltersManualApply: card.LocalFiltersManualApply,
+            LocalFiltersApplySplitIndex: card.LocalFiltersApplySplitIndex?.Value,
+            MatrixLimits: card.MatrixLimits?.Value,
+            OversizeMessage: card.OversizeMessage?.Value,
+            EmptyMessage: card.EmptyMessage?.Value);
+    }
+
+    public static CardRenderResult CreatePlaceholder(
+        CardDefinition card,
+        SpecLibrary? library,
+        VizPluginRegistry vizPlugins,
+        IReadOnlyList<string> dashboardFilters,
+        string message,
+        DashboardDocument? document = null)
+    {
+        var loading = CreateLoading(card, library, vizPlugins, dashboardFilters, document);
+        return loading with
+        {
+            Loading = false,
+            IsVisibilityPlaceholder = true,
+            VisibilityMessage = message,
+        };
+    }
+
+    public static CardRenderResult CreateError(
+        CardDefinition card,
+        SpecLibrary? library,
+        VizPluginRegistry vizPlugins,
+        IReadOnlyList<string> dashboardFilters,
+        string error,
+        DashboardDocument? document = null)
+    {
+        var resolved = CardResolver.Resolve(card, library, dashboardFilters);
+        var effective = resolved.Card;
+        var kind = DiagramKindRegistry.Resolve(effective.Diagram.Kind);
+        var renderPluginId = vizPlugins.Resolve(kind.DataFamily, kind.Id);
+        return new CardRenderResult(
+            effective.Id,
+            effective.Title,
+            effective.Diagram.Kind,
+            kind.DataFamily,
+            renderPluginId,
+            Error: error,
+            BoundFilters: effective.BoundFilters,
+            LocalFilters: effective.LocalFilters,
+            Placement: effective.Placement?.Value,
+            ChartPresentation: kind.DataFamily is DiagramDataFamily.Chart
+                ? CompositionResolution.ResolveChartPresentation(effective, library)
+                : null,
+            MatrixPresentation: kind.DataFamily is DiagramDataFamily.Matrix
+                ? MatrixPresentation.FromCard(effective, library)
+                : null,
+            TablePresentation: kind.DataFamily is DiagramDataFamily.Table
+                ? CompositionResolution.ResolveTablePresentation(effective, library)
+                : null,
+            ClickBehaviour: card.ClickBehaviour?.Value,
+            ExtensionBlocks: card.ExtensionBlocks,
+            LocalFiltersManualApply: card.LocalFiltersManualApply,
+            LocalFiltersApplySplitIndex: card.LocalFiltersApplySplitIndex?.Value,
+            MatrixLimits: card.MatrixLimits?.Value,
+            OversizeMessage: card.OversizeMessage?.Value,
+            EmptyMessage: card.EmptyMessage?.Value);
+    }
+}

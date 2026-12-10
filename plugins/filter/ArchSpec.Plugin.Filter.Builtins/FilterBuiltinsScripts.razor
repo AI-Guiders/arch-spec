@@ -1,0 +1,9 @@
+@* Filter.Builtins plugin scripts (ADR-0060/0112): flatpickr with the plugin's
+   glue (archspecDatepicker — the thin adapter CultureAwareDateInput drives).
+   Rendered after <Routes/> so the DOM exists for widget glue; synchronous
+   scripts finish before blazor.web.js starts the runtime. Both stacks get
+   these through the plugin — the widgets are the plugin's in either stack. *@
+<script src="@Assets["_content/ArchSpec.Plugin.Filter.Builtins/lib/flatpickr/flatpickr.min.js"]"></script>
+<script src="@Assets["_content/ArchSpec.Plugin.Filter.Builtins/lib/flatpickr/l10n/ru.js"]"></script>
+<script src="@Assets["_content/ArchSpec.Plugin.Filter.Builtins/lib/flatpickr/plugins/monthSelect/index.js"]"></script>
+<script src="@Assets["_content/ArchSpec.Plugin.Filter.Builtins/js/archspec-datepicker.js"]"></script>

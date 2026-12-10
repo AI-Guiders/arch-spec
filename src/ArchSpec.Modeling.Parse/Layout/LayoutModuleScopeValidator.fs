@@ -1,0 +1,24 @@
+namespace ArchSpec.Modeling.Parse.Layout
+
+open System
+open ArchSpec.Modeling.Core
+
+module LayoutModuleScopeValidator =
+
+    let private formatScope scope =
+        match scope with
+        | LayoutScope.Toolbar -> "toolbar"
+        | LayoutScope.Tab -> "section"
+        | LayoutScope.Page -> "page"
+        | LayoutScope.Card -> "card"
+        | LayoutScope.Host -> "host"
+
+    let ensureMatchesImportSite (board: LayoutBoardDefinition) (expected: LayoutScope) (context: string) =
+        if String.IsNullOrWhiteSpace context then
+            invalidArg "context" "Context is required."
+
+        match board.ModuleScope with
+        | None -> ()
+        | Some scope when scope <> expected ->
+            raise (ArchSpecScopeMismatchException($"{context}: layout module declares scope {formatScope scope} but was included for {formatScope expected}."))
+        | Some _ -> ()

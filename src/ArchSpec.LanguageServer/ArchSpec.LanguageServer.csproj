@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ArchSpec.LanguageServer</RootNamespace>
+    <Version>0.1.0</Version>
+    <GuidersFSharpRoot Condition="'$(GuidersFSharpRoot)' == ''">..\..\..\guiders-fsharp</GuidersFSharpRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArchSpec.Execution.Compilation\ArchSpec.Execution.Compilation.csproj" />
+    <ProjectReference Include="..\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
+    <ProjectReference Include="..\ArchSpec.Modeling.Language.Adapters.ArchSpec\ArchSpec.Modeling.Language.Adapters.ArchSpec.fsproj" />
+    <ProjectReference Include="..\ArchSpec.Modeling.Parse\ArchSpec.Modeling.Parse.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.Language\AIGuiders.Platform.Modeling.Language.fsproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OmniSharp.Extensions.LanguageServer" Version="0.19.9" />
+    <PackageReference Include="OmniSharp.Extensions.LanguageProtocol" Version="0.19.9" />
+  </ItemGroup>
+
+</Project>

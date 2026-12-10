@@ -1,0 +1,36 @@
+using System.Reflection;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace ArchSpec.Surface.Blazor.Configuration;
+
+/// <summary>Blazor viewer HTTP foundation (ADR-0099 B3). Planet Host maps endpoints after this.</summary>
+public static class BlazorViewerWebApplicationExtensions
+{
+    public static WebApplication UseArchSpecBlazorViewerFoundation(this WebApplication app)
+    {
+        app.UseRequestLocalization(app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value);
+        app.UseAntiforgery();
+        app.MapStaticAssets();
+        app.UseStaticFiles();
+        return app;
+    }
+
+    public static RazorComponentsEndpointConventionBuilder MapArchSpecBlazorViewer<TApp>(
+        this WebApplication app,
+        params Assembly[] additionalAssemblies)
+        where TApp : IComponent
+    {
+        var builder = app.MapRazorComponents<TApp>()
+            .AddInteractiveServerRenderMode();
+        foreach (var assembly in additionalAssemblies)
+        {
+            builder.AddAdditionalAssemblies(assembly);
+        }
+
+        return builder;
+    }
+}

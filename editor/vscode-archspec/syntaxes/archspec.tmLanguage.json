@@ -1,0 +1,156 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ArchSpec",
+  "scopeName": "source.archspec",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#tab-module-block" },
+    { "include": "#tab-inline-block" },
+    { "include": "#strings" },
+    { "include": "#stdlib-ref" },
+    { "include": "#at-directive" },
+    { "include": "#module-header" },
+    { "include": "#end-block" },
+    { "include": "#keywords" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "block-inner": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#tab-module-block" },
+        { "include": "#tab-inline-block" },
+        { "include": "#strings" },
+        { "include": "#stdlib-ref" },
+        { "include": "#module-header" },
+        { "include": "#end-block" },
+        { "include": "#keywords" },
+        { "include": "#numbers" },
+        { "include": "#operators" }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.archspec",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.archspec",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.archspec",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "stdlib-ref": {
+      "patterns": [
+        {
+          "name": "string.other.stdlib.archspec",
+          "match": "<[^>]+>"
+        }
+      ]
+    },
+    "at-directive": {
+      "patterns": [
+        {
+          "name": "keyword.control.at.archspec",
+          "match": "@(dashboard|tab|catalog|diagram|presentation)\\b[ \\t]*\\w*"
+        }
+      ]
+    },
+    "module-header": {
+      "patterns": [
+        {
+          "name": "keyword.control.import.archspec",
+          "match": "\\b(import|namespace)\\b"
+        }
+      ]
+    },
+    "end-block": {
+      "patterns": [
+        {
+          "name": "keyword.control.end.archspec",
+          "match": "\\b(end)\\s+(\\w+)",
+          "captures": {
+            "1": { "name": "keyword.control.end.archspec" },
+            "2": { "name": "keyword.control.archspec" }
+          }
+        }
+      ]
+    },
+    "tab-module-block": {
+      "begin": "^\\s*(tab)\\s+(\\w+)\\s+(as)\\s+(\"(?:[^\"\\\\]|\\\\.)*\")\\s+(archspec)\\s+(\"(?:[^\"\\\\]|\\\\.)*\")\\s*$",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.archspec" },
+        "3": { "name": "keyword.control.archspec" },
+        "5": { "name": "keyword.control.archspec" }
+      },
+      "end": "^\\s*end\\s+tab\\b",
+      "patterns": [
+        { "include": "#block-inner" }
+      ]
+    },
+    "tab-inline-block": {
+      "begin": "^\\s*(tab)\\s+(\\w+)\\s+(as)\\s+(\"(?:[^\"\\\\]|\\\\.)*\")\\s*$",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.archspec" },
+        "3": { "name": "keyword.control.archspec" }
+      },
+      "end": "^\\s*end\\s+tab\\b",
+      "patterns": [
+        { "include": "#block-inner" }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.archspec",
+          "match": "\\b(?:runtime|configuration|wiring|report|extensions|connector|palette|manifest|sqldialect|diagramlibrary|toolbar|filters|filter|bind|show|card|cards|tab|as|archspec|data|view|layout|chrome|presentation|transform|series|diagram|phase|page|group|entry|default|standalone|limits|export|legend|oversize|when|focus|preserve|drill|invoke|buttons|views|widget|ref|include|use|render|orientation|category|value|order_by|message|label|action|sticky|apply|debounce_ms|columns|gap|grid|place|datasource|single|max|other|color_mode|scale_value|y_max|height|stacked|min|max_series)\\b"
+        },
+        {
+          "name": "keyword.control.click.archspec",
+          "match": "\\bon\\s+click\\b"
+        },
+        {
+          "name": "keyword.control.goto.archspec",
+          "match": "\\bgoto\\b"
+        },
+        {
+          "name": "keyword.control.diagram-kind.archspec",
+          "match": "\\b(?:bar|line|heatmap|table|scalar)\\b"
+        },
+        {
+          "name": "storage.type.archspec",
+          "match": "\\b(?:view|sql|tsql|chartjs|percent|integer|chips|combobox|select|day|range|top|bar|card|line|none|bottom|single|manual|auto)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.archspec",
+          "match": "\\b\\d+(?:\\.\\d+)?(?:%|[hdwmys])?\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.archspec",
+          "match": "="
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Segoe UI, Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": "18px"
+  },
+  "flowchart": {
+    "wrappingWidth": 440,
+    "nodeSpacing": 45,
+    "rankSpacing": 60,
+    "curve": "basis",
+    "htmlLabels": true,
+    "useMaxWidth": true
+  },
+  "sequence": {
+    "useMaxWidth": true,
+    "wrap": true,
+    "actorFontSize": 17,
+    "noteFontSize": 16,
+    "messageFontSize": 17
+  }
+}

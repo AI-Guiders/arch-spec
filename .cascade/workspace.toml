@@ -1,0 +1,164 @@
+# ArchSpec correspondence — design ADRs + reverse anchors
+[workspace.adr]
+auto_include = "linked"
+max_related = 8
+root_dir = "design"
+id_regex = '(?:^|/)design/(?<id>ARCHSPEC-ADR-\d{4})-'
+
+[workspace.adr.map]
+"src/ArchSpec.Host/Plugins/" = [
+  "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md",
+  "design/ARCHSPEC-ADR-0032-extension-blocks-and-plugins.md",
+  "docs/PLUGINS.md",
+]
+"src/ArchSpec.Host/Configuration/" = [
+  "design/ARCHSPEC-ADR-0019-runtime-directive.md",
+  "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md",
+]
+"src/ArchSpec.Host/Endpoints/" = [
+  "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md",
+  "design/ARCHSPEC-ADR-0019-runtime-directive.md",
+]
+"src/ArchSpec.Host/" = [
+  "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md",
+  "design/ARCHSPEC-ADR-0019-runtime-directive.md",
+  "README.md",
+]
+"src/ArchSpec.Core/" = [
+  "design/ARCHSPEC-ADR-0003-diagram-kinds-registry.md",
+  "design/ARCHSPEC-ADR-0002-layout-and-presentation.md",
+  "design/ARCHSPEC-ADR-0078-dashflow-data-plane.md",
+  "design/ARCHSPEC-ADR-0079-dashflow-type-system.md",
+  "design/ARCHSPEC-ADR-0080-dataflow-transform-plugins.md",
+  "docs/AUTHORING_GUIDE_RU.md",
+]
+"src/ArchSpec.Data/" = [
+  "design/ARCHSPEC-ADR-0006-sql-datasource-and-sqldialect.md",
+  "design/ARCHSPEC-ADR-0001-connectors-as-plugins.md",
+]
+"src/ArchSpec.LanguageServer/" = [
+  "design/ARCHSPEC-ADR-0010-spec-ergonomics.md",
+  "docs/AUTHORING_GUIDE_RU.md",
+]
+"src/ArchSpec.Abstractions/" = [
+  "design/ARCHSPEC-ADR-0001-connectors-as-plugins.md",
+  "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md",
+  "design/ARCHSPEC-ADR-0079-dashflow-type-system.md",
+  "design/ARCHSPEC-ADR-0087-typed-row-batch-analyzers.md",
+]
+"src/ArchSpec.Execution.Runtime/" = [
+  "design/ARCHSPEC-ADR-0078-dashflow-data-plane.md",
+  "design/ARCHSPEC-ADR-0079-dashflow-type-system.md",
+  "design/ARCHSPEC-ADR-0087-typed-row-batch-analyzers.md",
+]
+"connectors/" = [
+  "design/ARCHSPEC-ADR-0006-sql-datasource-and-sqldialect.md",
+  "design/ARCHSPEC-ADR-0085-data-acquisition-architecture-analyzers.md",
+]
+"plugins/viz/" = [
+  "design/ARCHSPEC-ADR-0008-viz-render-plugins.md",
+  "design/ARCHSPEC-ADR-0059-vertical-viz-plugins.md",
+  "design/ARCHSPEC-ADR-0062-viz-axis-presentation.md",
+]
+"src/" = [
+  "design/ARCHSPEC-ADR-0001-connectors-as-plugins.md",
+  "docs/AUTHORING_GUIDE_RU.md",
+  "README.md",
+]
+"docs/" = ["docs/AUTHORING_GUIDE_RU.md", "docs/DIAGRAM_KINDS_ROADMAP_RU.md"]
+"design/" = ["design/ARCHSPEC-ADR-0001-connectors-as-plugins.md"]
+"*" = [
+  "README.md",
+  "docs/AUTHORING_GUIDE_RU.md",
+  "design/ARCHSPEC-ADR-0003-diagram-kinds-registry.md",
+]
+
+[workspace.features]
+[[workspace.features.feature]]
+id = "archspec.host.plugins"
+title = "Host microkernel + plugins"
+paths = ["src/ArchSpec.Host/Plugins/", "src/ArchSpec.Host/Endpoints/"]
+docs = [
+  "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md",
+  "docs/PLUGINS.md",
+]
+tags = ["archspec", "plugins"]
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md"
+file = "src/ArchSpec.Host/Plugins/ConnectorPluginLoader.cs"
+bracket = "F:src/ArchSpec.Host/Plugins/ConnectorPluginLoader.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0033-plugin-families-and-microkernel-host.md"
+file = "src/ArchSpec.Host/Endpoints/PluginEndpointMapper.cs"
+bracket = "F:src/ArchSpec.Host/Endpoints/PluginEndpointMapper.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0019-runtime-directive.md"
+file = "src/ArchSpec.Host/Configuration/ArchSpecBootstrap.cs"
+bracket = "F:src/ArchSpec.Host/Configuration/ArchSpecBootstrap.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0019-runtime-directive.md"
+file = "src/ArchSpec.Host/Configuration/ArchSpecTomlLoader.cs"
+bracket = "F:src/ArchSpec.Host/Configuration/ArchSpecTomlLoader.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0003-diagram-kinds-registry.md"
+file = "src/ArchSpec.Host/Program.cs"
+bracket = "F:src/ArchSpec.Host/Program.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0014-chart-series-colors.md"
+file = "src/ArchSpec.Core/Runtime/ChartColorResolver.cs"
+bracket = "F:src/ArchSpec.Core/Runtime/ChartColorResolver.cs"
+kind = "implements"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0015-dev-spec-resolve-dashboard-palette.md"
+file = "src/ArchSpec.Core/Runtime/CategoryChartPayloadBuilder.cs"
+bracket = "F:src/ArchSpec.Core/Runtime/CategoryChartPayloadBuilder.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0014-chart-series-colors.md"
+file = "src/ArchSpec.Core/Resolution/SpecResolveExporter.cs"
+bracket = "F:src/ArchSpec.Core/Resolution/SpecResolveExporter.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0017-file-includes-and-stdlib.md"
+file = "src/ArchSpec.Core/Parsing/SpecIncludeResolver.cs"
+bracket = "F:src/ArchSpec.Core/Parsing/SpecIncludeResolver.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0014-chart-series-colors.md"
+file = "src/ArchSpec.Core/Parsing/PaletteModuleParser.cs"
+bracket = "F:src/ArchSpec.Core/Parsing/PaletteModuleParser.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0015-dev-spec-resolve-dashboard-palette.md"
+file = "src/ArchSpec.Core/Runtime/CategoryChartPayloadBuilder.cs"
+bracket = "F:src/ArchSpec.Core/Runtime/CategoryChartPayloadBuilder.cs"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0022-presentation-layout-and-cards.md"
+file = "src/ArchSpec.Host/Components/Layout/MainLayout.razor"
+bracket = "F:src/ArchSpec.Host/Components/Layout/MainLayout.razor"
+kind = "documents"
+
+[[workspace.correspondence.code_anchors]]
+doc = "design/ARCHSPEC-ADR-0042-host-control-center-witdb.md"
+file = "src/ArchSpec.Host/Services/Settings/HostSettingsOverlay.cs"
+bracket = "F:src/ArchSpec.Host/Services/Settings/HostSettingsOverlay.cs"
+kind = "implements"
+

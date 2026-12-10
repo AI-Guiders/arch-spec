@@ -1,0 +1,41 @@
+using ArchSpec.Execution.Runtime;
+using ArchSpec.Viz;
+
+namespace ArchSpec.Surface.Blazor.Services.Presentation;
+
+internal static class DashboardLayoutHelper
+{
+    public static string CardsGridStyle(LayoutDefinition layout) =>
+        PlacementGridCss.HostGridVariables(layout);
+
+    public static string CardPlacementStyle(
+        CardRenderResult card,
+        LayoutDefinition layout,
+        IReadOnlyDictionary<string, PlacementDefinition> tabPlacements) =>
+        PlacementGridStyle(ResolvePlacement(card, layout.Columns, tabPlacements), layout.Columns);
+
+    public static string PlacementGridStyle(PlacementDefinition placement, int layoutColumns) =>
+        PlacementGridCss.SlotStyle(PlacementVariantsPlanning.For(placement, layoutColumns));
+
+    public static string GroupOuterStyle(int outerRow) =>
+        PlacementGridCss.GroupOuterStyle(outerRow);
+
+    public static PlacementDefinition ResolvePlacement(
+        CardRenderResult card,
+        int layoutColumns,
+        IReadOnlyDictionary<string, PlacementDefinition> tabPlacements)
+    {
+        if (tabPlacements.TryGetValue(card.Id, out var compact))
+        {
+            return compact;
+        }
+
+        return card.Placement ?? PlacementDefaults.ForFamily(card.DataFamily, layoutColumns);
+    }
+
+    public static string CardInteriorGridStyle(LayoutDefinition layout) =>
+        PlacementGridCss.InteriorGridVariables(layout.Columns);
+
+    public static string CardInteriorSlotStyle(PlacementDefinition placement, int columns) =>
+        PlacementGridCss.SlotStyle(PlacementVariantsPlanning.For(placement, columns));
+}

@@ -1,0 +1,12 @@
+module diagram diag_telemetry_log_level_donut
+namespace ArchSpec.Std.Monitoring.Diagrams
+
+presentation
+  height = 240
+  legend = right
+end presentation
+
+donut
+  x = Level
+  y = value
+end donut

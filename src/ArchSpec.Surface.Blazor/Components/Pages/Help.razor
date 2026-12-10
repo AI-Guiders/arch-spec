@@ -1,0 +1,86 @@
+@page "/help"
+@layout ArchSpec.Surface.Blazor.Components.Layout.MainLayout
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<PageTitle>Справка — ArchSpec</PageTitle>
+
+<section class="help-page">
+    <header class="help-header">
+        <h1>Справка ArchSpec</h1>
+        <p class="muted">Текстовые дашборды из спецификаций.</p>
+    </header>
+
+    <nav class="help-tabs" aria-label="Разделы справки">
+        <button type="button" class="help-tab @(_tab == "user" ? "help-tab-active" : null)" @onclick='() => _tab = "user"'>Пользователь</button>
+        <button type="button" class="help-tab @(_tab == "admin" ? "help-tab-active" : null)" @onclick='() => _tab = "admin"'>Администратор</button>
+    </nav>
+
+    @if (_tab == "user")
+    {
+        <article class="help-body">
+            <h2>Как открыть</h2>
+            <ol>
+                <li>Браузер Edge или Chrome.</li>
+                <li>Адрес выдаёт администратор (например <code>http://&lt;сервер&gt;:5295/</code>).</li>
+                <li>Если запросит ключ — страница <a href="/access">/access</a>.</li>
+            </ol>
+
+            <h2>Экран</h2>
+            <ul>
+                <li><strong>Отчёт</strong> — выпадающий список вверху (отчёты из каталога).</li>
+                <li><strong>Вкладки и страницы</strong> — переключение без потери фильтров там, где это задумано.</li>
+                <li><strong>Фильтры</strong> — дата, продукты, пользователь, масштаб (день/месяц/год), период, топ N.</li>
+            </ul>
+
+            <h2>Типовые сценарии</h2>
+            <ul>
+                <li>Открыть отчёт из каталога.</li>
+                <li>Сузить период и измерения фильтрами.</li>
+                <li>Открыть карточку и выгрузить CSV или XLSX.</li>
+            </ul>
+
+            <h2>Виды диаграмм (remark 4)</h2>
+            <p>Тип задаётся в <code>.dashdiagram</code> (блок <code>bar</code>, <code>line</code>, <code>heatmap</code> и т.д.).</p>
+            <ul>
+                <li><strong>line / area / sparkline</strong> — тренд по времени или категориям.</li>
+                <li><strong>bar</strong> — столбцы (вертикальные или горизонтальные); «Развернуть» показывает все категории.</li>
+                <li><strong>pie / donut</strong> — доли; клик по сегменту может сузить фильтр.</li>
+                <li><strong>heatmap / matrix-canvas</strong> — матрица интенсивности; клик по ячейке — список пользователей (ПК) снизу.</li>
+                <li><strong>gantt / gantt-html</strong> — компактные полоски активности: <code>from</code>/<code>to</code>, <code>axis_from</code>/<code>axis_to</code>, <code>step</code> (например <code>5m</code>).</li>
+                <li><strong>gantt-timeline</strong> — split grid + ruler (chrome <code>gantt_timeline</code>): колонки начало/конец/длительность, шкала времени, <code>visible_rows</code> для скролла.</li>
+                <li>Блок <code>defaults</code> (как в GDL): <code>time_format</code>, <code>date_format</code>, <code>datetime_format</code>, <code>filter.&lt;id&gt;.&lt;property&gt;</code> (например <code>filter.usage_date.range</code>, <code>filter.period_grain.scale</code>, <code>filter.events_top.limit</code>) — report / standalone / page / tab.</li>
+                <li><strong>table</strong> — таблица; фильтр по каждой колонке в заголовке; TOP=0 — все строки.</li>
+                <li><strong>number</strong> — KPI (одно число).</li>
+                <li><strong>scatter / histogram / box / treemap / gauge / windrose</strong> — спец. графики по данным.</li>
+            </ul>
+            <p>Экспорт карточки: кнопки <strong>CSV</strong> и <strong>XLSX</strong> в шапке карточки.</p>
+
+            <h2>Важно</h2>
+            <p>Цифры на карточках берутся из источника, указанного в спецификации.</p>
+            <p class="muted">Примеры спецификаций — в <code>samples/demo</code>.</p>
+        </article>
+    }
+    else
+    {
+        <article class="help-body">
+            <h2>Настройки хоста</h2>
+            <p><a href="/admin/access">Settings</a> — API key, git-каталог, часовой пояс, язык, длинные списки фильтра ПО (&gt;80).</p>
+
+            <h2>Каталог отчётов</h2>
+            <ul>
+                <li>Спеки <code>.archspec</code> и <code>.dashcatalog</code> лежат в каталоге Host. Пример — <code>samples/demo</code>.</li>
+                <li>После обновления спек — redeploy ArchSpec Host или git sync каталога.</li>
+            </ul>
+
+            <h2>Установка</h2>
+            <ul>
+                <li><code>docs/HOWTO_RU.md</code> — как поднять Host.</li>
+                <li><code>docs/AUTHORING_GUIDE_RU.md</code> — авторинг спек.</li>
+            </ul>
+        </article>
+    }
+</section>
+
+@code {
+    private string _tab = "user";
+}

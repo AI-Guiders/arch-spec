@@ -1,0 +1,51 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.bak
+appsettings.Development.local.json
+*.local.ds
+dash-spec.local.toml
+samples/demo/demo.local.toml
+publish/
+_pubtest/
+uploads/
+data-protection-keys/
+
+# Local test / unpack noise
+test-out.txt
+test-failures.txt
+omnisharp*.zip
+.signature.p7s
+\[Content_Types\].xml
+_rels/
+*.nuspec
+/lib/
+/package/
+
+# Editor extension build artifacts
+node_modules/
+*.vsix
+editor/vscode-dashspec/server/
+__pycache__/
+*.pyc
+
+# One-off migration scratch scripts / backup specs
+scripts/_*.py
+scripts/run_mig.py
+scripts/migrate_file.py
+*.dashdiagram.full
+
+# Word lock files
+~\$*
+.opencode/
+
+.dotnet-debug-mcp-breakpoints.json
+src/DashSpec.Host/dash-spec.local.host.ds
+.zcode/
+.cdp/
+src/DashSpec.Host/host.log
+src/DashSpec.Host/host.err
+.hybrid-codebase-index/
+samples/ai-landscape/ai.local.toml

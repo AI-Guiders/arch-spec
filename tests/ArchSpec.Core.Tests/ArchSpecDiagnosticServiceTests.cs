@@ -1,0 +1,151 @@
+using ArchSpec.Execution.Runtime;
+using ArchSpec.Execution.Compilation;
+using Xunit;
+
+using ArchSpec.Compiler.Contract;
+
+namespace ArchSpec.Core.Tests;
+
+public sealed class ArchSpecDiagnosticServiceTests
+{
+    /// <summary>Repo-relative sample root: the test host runs from tests/&lt;project&gt;/bin/&lt;cfg&gt;/&lt;tfm&gt; (five levels up).</summary>
+    private static readonly string SamplesDemo = Path.GetFullPath(Path.Combine(
+        AppContext.BaseDirectory,
+        "..", "..", "..", "..", "..",
+        "samples", "demo"));
+
+    [Fact]
+    public void ValidateText_DiagramModule_ReturnsEmptyOnValid()
+    {
+        const string text = """
+            module diagram sample
+            heatmap
+              x = month
+              y = product
+            end heatmap
+            """;
+
+        var diagnostics = ArchSpecDiagnosticService.ValidateText(
+            text,
+            "sample.ds",
+            Environment.CurrentDirectory);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public void ValidateText_DiagramModule_ReturnsErrorWithPosition()
+    {
+        const string text = """
+            module diagram sample
+            heatmap
+              x = month
+            """;
+
+        var diagnostics = ArchSpecDiagnosticService.ValidateText(
+            text,
+            "sample.ds",
+            Environment.CurrentDirectory);
+
+        Assert.Single(diagnostics);
+        Assert.Contains("heatmap", diagnostics[0].Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ValidateText_SoakShell_NoFalsePositiveFromChildTabs()
+    {
+        var path = Path.Combine(SamplesDemo, "demo-soak.ds");
+
+        var diagnostics = ArchSpecDiagnosticService.ValidateFile(path);
+
+        // Merging the child tabs must not invent errors. The demo's diagram units keep inline chrome keys
+        // next to card presentation blocks, so the by-design `diagram.chart_chrome` composition warning fires
+        // (see ResolutionLintTests.Composition_warns_legacy_diagram_chrome_with_card_presentation) — and nothing else.
+        Assert.DoesNotContain(diagnostics, d => d.Severity == ArchSpecDiagnosticSeverity.Error);
+        Assert.All(
+            diagnostics,
+            d => Assert.Contains(
+                "is shadowed by card presentation block",
+                d.Message,
+                StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ValidateFile_DetailTableUnit_NoFalsePositiveOnValidFile()
+    {
+        var path = Path.Combine(SamplesDemo, "diagrams", "events-detail-table.ds");
+
+        var diagnostics = ArchSpecDiagnosticService.ValidateFile(path);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public void ValidateText_MissingImport_EditorMode_ReportsMissingImport()
+    {
+        const string text = """
+            module section sample
+
+            import layouts from Missing.Layout
+            """;
+
+        var specDirectory = Path.Combine(Path.GetTempPath(), "archspec-incomplete-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(specDirectory);
+
+        try
+        {
+            var diagnostics = ArchSpecDiagnosticService.ValidateText(
+                text,
+                "sample.ds",
+                specDirectory,
+                ArchSpecParseOptions.Editor);
+
+            Assert.Single(diagnostics);
+            Assert.Contains(
+                "No module found for import layouts from 'Missing.Layout'",
+                diagnostics[0].Message,
+                StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            Directory.Delete(specDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ValidateText_MissingImport_PointsToImportLine()
+    {
+        const string text = """
+            module section sample
+
+            import layouts from Missing.Layout
+
+            runtime
+              manifest = "x.toml"
+            end runtime
+            """;
+
+        var specDirectory = Path.Combine(Path.GetTempPath(), "archspec-missing-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(specDirectory);
+
+        try
+        {
+            var diagnostics = ArchSpecDiagnosticService.ValidateText(
+                text,
+                "sample.ds",
+                specDirectory,
+                ArchSpecParseOptions.Editor);
+
+            Assert.Single(diagnostics);
+            Assert.Contains(
+                "No module found for import layouts from 'Missing.Layout'",
+                diagnostics[0].Message,
+                StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(2, diagnostics[0].Line);
+        }
+        finally
+        {
+            Directory.Delete(specDirectory, recursive: true);
+        }
+    }
+}

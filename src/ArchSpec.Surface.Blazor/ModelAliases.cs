@@ -1,0 +1,33 @@
+// В этой ручной партии переведённые ниже имена ссылаются на F#-IR.
+// Остальные C#-типы модели пока остаются переходными и мигрируются отдельно.
+global using LayoutDefinition = ArchSpec.Modeling.Parse.Layout.LayoutDefinition;
+global using PlacementDefinition = ArchSpec.Modeling.Parse.Layout.PlacementDefinition;
+global using CardBoundFilterChrome = ArchSpec.Modeling.Parse.Card.CardBoundFilterChrome;
+global using CardFoldMode = ArchSpec.Modeling.Parse.Card.CardFoldMode;
+global using CardSlotExpand = ArchSpec.Modeling.Parse.Card.CardSlotExpand;
+global using CardsFoldPolicy = ArchSpec.Modeling.Parse.Card.CardsFoldPolicy;
+global using ExtensionBlockNode = ArchSpec.Modeling.Parse.Card.ExtensionBlockNode;
+global using CatalogGroupDefinition = ArchSpec.Modeling.Parse.Catalog.CatalogGroupDefinition;
+global using CardVisibilityMode = ArchSpec.Modeling.Parse.Card.CardVisibilityMode;
+global using ArchSpecReportCatalogDocument = ArchSpec.Modeling.Parse.Catalog.CatalogDocument;
+global using CatalogEntryDefinition = ArchSpec.Modeling.Parse.Catalog.CatalogEntryDefinition;
+global using LayoutBoardGroupDefinition = ArchSpec.Modeling.Parse.Layout.LayoutBoardGroupDefinition;
+global using ReportFormatDefaults = ArchSpec.Modeling.Parse.Document.ReportFormatDefaults;
+global using ReportTimePolicy = ArchSpec.Modeling.Parse.Document.ReportTimePolicy;
+global using LayoutBoardEntry = ArchSpec.Modeling.Parse.Layout.LayoutBoardEntry;
+global using DiagramDefinition = ArchSpec.Modeling.Parse.Diagram.DiagramDefinition;
+global using FilterDefinition = ArchSpec.Modeling.Parse.Filter.FilterDefinition;
+global using FilterKind = ArchSpec.Modeling.Parse.Filter.FilterKind;
+global using DataSourceKind = ArchSpec.Modeling.Parse.DataSource.DataSourceKind;
+global using CardDefinition = ArchSpec.Modeling.Parse.Card.CardDefinition;
+global using DashboardDocument = ArchSpec.Modeling.Parse.Document.DashboardDocument;
+global using ShowSelectionEffect = ArchSpec.Modeling.Parse.Card.CardClickEffect;
+global using SetFilterFromFieldEffect = ArchSpec.Modeling.Parse.Card.CardClickEffect;
+global using GotoCatalogEntryEffect = ArchSpec.Modeling.Parse.Card.CardClickEffect;
+global using TabDefinition = ArchSpec.Modeling.Parse.Document.TabDefinition;
+global using ReportPageDefinition = ArchSpec.Modeling.Parse.Document.ReportPageDefinition;
+global using DiagramDataFamily = ArchSpec.Modeling.Parse.Diagram.DiagramKindRegistry.DiagramDataFamily;
+global using CardClickEffect = ArchSpec.Modeling.Parse.Card.CardClickEffect;
+global using ShowPlacement = ArchSpec.Modeling.Parse.Card.ShowPlacement;
+global using ShowFormat = ArchSpec.Modeling.Parse.Card.ShowFormat;
+global using ShowSource = ArchSpec.Modeling.Parse.Card.ShowSource;

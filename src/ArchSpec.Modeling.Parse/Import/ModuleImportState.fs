@@ -1,0 +1,262 @@
+namespace ArchSpec.Modeling.Parse.Import
+
+open System
+open System.Collections.Generic
+open ArchSpec.Modeling.Core
+open ArchSpec.Modeling.Parse.Diagram
+open ArchSpec.Modeling.Parse.Layout
+open ArchSpec.Modeling.Parse.Presentation
+open ArchSpec.Modeling.Parse.Palette
+open ArchSpec.Modeling.Parse.Tooltip
+open ArchSpec.Modeling.Parse.Transform
+open ArchSpec.Modeling.Parse.DataFlow
+open ArchSpec.Modeling.Parse
+open ArchSpec.Modeling.Parse.Defaults
+open ArchSpec.Modeling.Parse.Texts
+open ArchSpec.Modeling.Parse.Runtime
+open ArchSpec.Modeling.Parse.Hotkeys
+open ArchSpec.Modeling.Parse.Syntax
+
+type ModuleImportState() =
+    let diagrams = Dictionary<string, UnitFragment>(StringComparer.OrdinalIgnoreCase)
+    let chartChromePresets = Dictionary<string, PresentationBlock>(StringComparer.OrdinalIgnoreCase)
+    let seriesTransformPresets = Dictionary<string, SeriesTransformBlock>(StringComparer.OrdinalIgnoreCase)
+    let tooltips = Dictionary<string, TooltipDefinition>(StringComparer.OrdinalIgnoreCase)
+    let rowTypes = Dictionary<string, RowTypeDef>(StringComparer.OrdinalIgnoreCase)
+    let mutable dataFlowModule: DataFlowModule option = None
+    let mutable dataFlowPath: string option = None
+    let flowImportQualifiers = HashSet<string>(StringComparer.OrdinalIgnoreCase)
+
+    let mutable layoutBoard: LayoutBoardDefinition option = None
+    let mutable toolbarBoard: LayoutBoardDefinition option = None
+    let cardLayoutBoards = Dictionary<string, LayoutBoardDefinition>(StringComparer.OrdinalIgnoreCase)
+    let aliases = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    let palettes = Dictionary<string, PaletteDocument>(StringComparer.OrdinalIgnoreCase)
+    let tabModules = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    let runtimes = Dictionary<string, RuntimeDocument>(StringComparer.OrdinalIgnoreCase)
+    let runtimePaths = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    let defaultsDocs = Dictionary<string, DefaultsDocument>(StringComparer.OrdinalIgnoreCase)
+    let textBindings = ResizeArray<TextBinding>()
+    let commandAliases = Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    let templates = Dictionary<string, TemplateDocument>(StringComparer.OrdinalIgnoreCase)
+    let hotkeysDocs = Dictionary<string, HotkeysDocument>(StringComparer.OrdinalIgnoreCase)
+    let symbolDocs = ResizeArray<ArchSpecSymbolDoc>()
+
+    member _.RegisterHotkeys(id: string, doc: HotkeysDocument) =
+        hotkeysDocs.[id] <- doc
+
+    member _.Hotkeys = hotkeysDocs :> IReadOnlyDictionary<string, HotkeysDocument>
+
+    member _.RegisterTemplate(id: string, doc: TemplateDocument) =
+        templates.[id] <- doc
+
+    member _.Templates = templates :> IReadOnlyDictionary<string, TemplateDocument>
+
+    member this.RegisterUnitDocsFromTree(sourcePath: string option, tree: ParseTree) =
+        for d in ArchSpecDocumentationExtractor.extractFromTree sourcePath this.TryResolveRawText tree do
+            symbolDocs.Add d
+
+    member this.RegisterUnitDocs(sourcePath: string option, text: string) =
+        for d in ArchSpecDocumentationExtractor.extractFromText sourcePath this.TryResolveRawText text do
+            symbolDocs.Add d
+
+    member _.ExportDocumentation() : IReadOnlyDictionary<LanguageObjectRef, ArchSpecSymbolDoc> =
+        ArchSpecDocumentationExtractor.indexBySymbol symbolDocs
+
+    member _.RegisterCommandAliases(entries: IReadOnlyDictionary<string, string>) =
+        for kv in entries do
+            commandAliases.[kv.Key] <- kv.Value
+
+    member _.CommandAliases = commandAliases :> IReadOnlyDictionary<string, string>
+
+    member _.RegisterDefaults(id: string, doc: DefaultsDocument) =
+        defaultsDocs.[id] <- doc
+
+    member _.Defaults = defaultsDocs :> IReadOnlyDictionary<string, DefaultsDocument>
+
+    member _.RegisterTexts(doc: TextsDocument) =
+        for b in doc.Bindings do
+            textBindings.Add b
+
+    member _.TextBindings = textBindings :> IReadOnlyList<TextBinding>
+
+    member _.TryResolveRawText(rawKey: string) : string option =
+        if String.IsNullOrWhiteSpace rawKey then
+            None
+        else
+            let parsed = LanguageObjectRef.parse rawKey
+            textBindings
+            |> Seq.rev
+            |> Seq.tryPick (fun b ->
+                if b.Target = parsed || String.Equals(b.Target.ToString(), rawKey, StringComparison.OrdinalIgnoreCase) then
+                    Some b.Label
+                else
+                    None)
+
+    member _.TryResolveText(kind: LanguageObjectKind, path: DotSyntax) : string option =
+        let fullText = path.Text
+        let leafName = path.MemberName
+
+        // 1. Exact kind + full DotSyntax path match
+        textBindings
+        |> Seq.tryPick (fun b ->
+            if b.Target.Kind = Some kind && String.Equals(b.Target.Path.Text, fullText, StringComparison.OrdinalIgnoreCase) then
+                Some b.Label
+            else
+                None)
+        // 2. Exact kind + leaf name match (e.g. `field.app_name` matching `demo.v_events.app_name`)
+        |> Option.orElseWith (fun () ->
+            textBindings
+            |> Seq.tryPick (fun b ->
+                if b.Target.Kind = Some kind && String.Equals(b.Target.LeafName, leafName, StringComparison.OrdinalIgnoreCase) then
+                    Some b.Label
+                else
+                    None))
+        // 3. Unqualified LanguageObjectRef (`Kind = None`) matching path or leaf name
+        |> Option.orElseWith (fun () ->
+            textBindings
+            |> Seq.tryPick (fun b ->
+                if b.Target.Kind.IsNone
+                   && (String.Equals(b.Target.Path.Text, fullText, StringComparison.OrdinalIgnoreCase)
+                       || String.Equals(b.Target.LeafName, leafName, StringComparison.OrdinalIgnoreCase)) then
+                    Some b.Label
+                else
+                    None))
+
+    member this.TryResolveText(kind: LanguageObjectKind, rawId: string) : string option =
+        if String.IsNullOrWhiteSpace rawId then
+            None
+        else
+            this.TryResolveText(kind, DotSyntax.parse rawId)
+
+    member _.RegisterRuntime(id: string, path: string, doc: RuntimeDocument) =
+        runtimes.[id] <- doc
+        runtimePaths.[id] <- path
+
+    member _.Runtimes = runtimes :> IReadOnlyDictionary<string, RuntimeDocument>
+    member _.RuntimePaths = runtimePaths :> IReadOnlyDictionary<string, string>
+
+    member _.RegisterPalette(id: string, palette: PaletteDocument) =
+        if palettes.ContainsKey id then
+            raise (ArchSpecParseException($"palette '{id}' is imported twice."))
+
+        palettes.[id] <- palette
+
+    member _.ResolvePalette(id: string) : PaletteDocument =
+        match palettes.TryGetValue id with
+        | true, palette -> palette
+        | false, _ -> raise (ArchSpecParseException($"palette '{id}' is not imported; add 'import palettes from <Namespace>'."))
+
+    member _.RegisterTabModule(id: string, path: string) =
+        if tabModules.ContainsKey id then
+            raise (ArchSpecParseException($"tab '{id}' is imported twice."))
+
+        tabModules.[id] <- path
+
+    member _.TryGetTabModule(id: string) =
+        match tabModules.TryGetValue id with
+        | true, path -> Some path
+        | false, _ -> None
+
+    member _.LayoutBoard = layoutBoard
+    member _.ToolbarBoard = toolbarBoard
+
+    member _.Aliases = aliases :> IReadOnlyDictionary<string, string>
+
+    member _.RegisterAliases(entries: Map<string, string>) =
+        for kv in entries do
+            if aliases.ContainsKey kv.Key then
+                raise (ArchSpecParseException($"alias '{kv.Key}' is already declared in this module."))
+            aliases.[kv.Key] <- kv.Value
+
+    member _.ResolveName(name: string) =
+        match aliases.TryGetValue name with
+        | true, target -> target
+        | false, _ -> name
+
+    member _.TryGetDiagram(id: string, fragment: outref<UnitFragment>) =
+        match diagrams.TryGetValue id with
+        | true, value ->
+            fragment <- value
+            true
+        | false, _ -> false
+
+    member this.RegisterDiagram(id: string, fragment: UnitFragment) =
+        if String.IsNullOrWhiteSpace id then invalidArg "id" "Diagram id is required."
+        if diagrams.ContainsKey id then
+            raise (ArchSpecParseException($"Duplicate diagram id '{id}' in module imports."))
+        diagrams.[id] <- fragment
+
+    member this.RegisterTooltip(id: string, definition: TooltipDefinition) =
+        if String.IsNullOrWhiteSpace id then invalidArg "id" "Tooltip id is required."
+        if tooltips.ContainsKey id then
+            raise (ArchSpecParseException($"Duplicate tooltip id '{id}' in module imports."))
+        tooltips.[id] <- definition
+
+    member this.RegisterChartChromePreset(id: string, block: PresentationBlock) =
+        if String.IsNullOrWhiteSpace id then invalidArg "id" "Preset id is required."
+        chartChromePresets.[id] <- block
+
+    member this.RegisterSeriesTransformPreset(id: string, block: SeriesTransformBlock) =
+        if String.IsNullOrWhiteSpace id then invalidArg "id" "Transform preset id is required."
+        seriesTransformPresets.[id] <- block
+
+    member this.TryGetSeriesTransformPreset(id: string) =
+        match seriesTransformPresets.TryGetValue id with
+        | true, value -> Some value
+        | false, _ -> None
+
+    member _.TryGetChartChromePreset(id: string, block: outref<PresentationBlock>) =
+        match chartChromePresets.TryGetValue id with
+        | true, value ->
+            block <- value
+            true
+        | false, _ -> false
+
+    member this.AssignLayoutBoard(board: LayoutBoardDefinition, context: string) =
+        if layoutBoard.IsSome then
+            raise (ArchSpecParseException($"{context} declares more than one card layout board."))
+        LayoutModuleScopeValidator.ensureMatchesImportSite board LayoutScope.Tab context
+        layoutBoard <- Some board
+
+    member this.AssignToolbarBoard(board: LayoutBoardDefinition, context: string) =
+        if toolbarBoard.IsSome then
+            raise (ArchSpecParseException($"{context} declares more than one toolbar layout board."))
+        LayoutModuleScopeValidator.ensureMatchesImportSite board LayoutScope.Toolbar context
+        toolbarBoard <- Some board
+
+    member _.RegisterCardLayoutBoard(id: string, board: LayoutBoardDefinition) =
+        if not (String.IsNullOrWhiteSpace id) then
+            cardLayoutBoards.[id] <- board
+
+    member _.TryGetCardLayoutBoard(id: string) : LayoutBoardDefinition option =
+        match cardLayoutBoards.TryGetValue id with
+        | true, board -> Some board
+        | false, _ -> None
+
+    member this.RegisterRowType(definition: RowTypeDef) =
+        if String.IsNullOrWhiteSpace definition.Name then invalidArg "definition" "Row type name is required."
+        if rowTypes.ContainsKey definition.Name then
+            raise (ArchSpecParseException($"Duplicate row type '{definition.Name}' in module imports."))
+        rowTypes.[definition.Name] <- definition
+
+    member _.DataFlowModule = dataFlowModule
+    member _.DataFlowPath = dataFlowPath
+
+    member _.RegisterDataFlow(module': DataFlowModule, path: string) =
+        if dataFlowModule.IsSome then
+            raise (ArchSpecParseException("Module imports declare more than one flow graph."))
+
+        dataFlowModule <- Some module'
+        dataFlowPath <- Some path
+
+    member _.FlowImportQualifiers = flowImportQualifiers
+
+    member _.RegisterFlowImportQualifier(qualifier: string) =
+        if not (String.IsNullOrWhiteSpace qualifier) then
+            flowImportQualifiers.Add qualifier |> ignore
+
+    member _.ExportChartChromePresets() = chartChromePresets :> IReadOnlyDictionary<_, _>
+    member _.ExportTooltips() = tooltips :> IReadOnlyDictionary<_, _>
+    member _.ExportRowTypes() = rowTypes :> IReadOnlyDictionary<_, _>
+    member _.Diagrams = diagrams :> IReadOnlyDictionary<_, _>

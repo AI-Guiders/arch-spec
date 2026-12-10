@@ -1,0 +1,65 @@
+@namespace ArchSpec.Surface.Blazor.Components.Dashboard
+
+@using ArchSpec.Abstractions.Viewer
+@using ArchSpec.Abstractions.Viz
+@using ArchSpec.Surface.Blazor.Services.Localization
+@using ArchSpec.Surface.Blazor.Services.Presentation
+@using ArchSpec.Viz
+@inject DashboardLocalizer Loc
+@inject IRenderStackControlsSpecification StackControls
+
+@* ADR-0073 / ADR-0112 navigation surface: the active render stack provides its
+   SidebarComponent implementing StackSidebarContext. *@
+
+<DynamicComponent Type="StackControls.SidebarComponent"
+                  Parameters="@(new Dictionary<string, object?>
+                  {
+                      ["Context"] = new StackSidebarContext
+                      {
+                          Entries = Entries,
+                          Groups = Groups,
+                          ActiveEntryId = ActiveEntryId,
+                          Busy = Busy,
+                          SidebarLabel = SidebarText,
+                          Tabs = Tabs,
+                          ResolveTabLabel = ResolveTabLabel,
+                          ActiveTabId = ActiveTabId,
+                          SectionsMode = SectionsMode,
+                          CollapseDuplicateSection = CollapseDuplicateSection,
+                          OnSelectEntry = OnSelectEntry,
+                          OnSelectTab = OnSelectTab,
+                      },
+                  })" />
+
+@code {
+    [Parameter] public IReadOnlyList<CatalogEntryDefinition> Entries { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<CatalogGroupDefinition> Groups { get; set; } = [];
+
+    [Parameter] public string? ActiveEntryId { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public string? CatalogLabel { get; set; }
+
+    [Parameter] public string? SectionsLabel { get; set; }
+
+    [Parameter] public string? SidebarLabel { get; set; }
+
+    /// <summary>UI copy SSOT (ADR-0077): labels come from the localizer, parameters override.</summary>
+    private string SidebarText => SidebarLabel ?? Loc.T("Navigation");
+
+    [Parameter] public IReadOnlyList<TabDefinition> Tabs { get; set; } = [];
+
+    [Parameter] public Func<TabDefinition, string>? ResolveTabLabel { get; set; }
+
+    [Parameter] public string? ActiveTabId { get; set; }
+
+    [Parameter] public EventCallback<string> OnSelectEntry { get; set; }
+
+    [Parameter] public EventCallback<string> OnSelectTab { get; set; }
+
+    [Parameter] public ViewerMenuSectionsMode SectionsMode { get; set; } = ViewerMenuSectionsMode.All;
+
+    [Parameter] public bool CollapseDuplicateSection { get; set; }
+}

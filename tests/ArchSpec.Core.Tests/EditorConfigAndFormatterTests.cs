@@ -1,0 +1,170 @@
+using ArchSpec.Execution.Authoring;
+using ArchSpec.Execution.Authoring.EditorConfig;
+using ArchSpec.Execution.Authoring.Formatting;
+using ArchSpec.Execution.Parsing;
+using ArchSpec.Modeling.Parse.Formatting;
+using Xunit;
+using CoreArchSpecParser = ArchSpec.Execution.Parsing.ArchSpecParser;
+
+namespace ArchSpec.Core.Tests;
+
+public sealed class EditorConfigResolverTests
+{
+    [Fact]
+    public void ResolveForFile_applies_nearest_editorconfig_section()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "archspec-editorconfig-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var nested = Path.Combine(root, "reports");
+        Directory.CreateDirectory(nested);
+
+        File.WriteAllText(Path.Combine(root, ".editorconfig"), """
+            root = true
+
+            [*]
+            indent_size = 4
+
+            [*.archspec]
+            indent_size = 2
+            archspec_max_consecutive_blank_lines = 2
+            """);
+
+        File.WriteAllText(Path.Combine(nested, ".editorconfig"), """
+            [*.archspec]
+            indent_size = 3
+            """);
+
+        var target = Path.Combine(nested, "report.archspec");
+        File.WriteAllText(target, "module dashboard x\nend dashboard\n");
+
+        var options = EditorConfigResolver.ResolveForFile(target, root);
+        Assert.Equal(3, options.IndentSize);
+        Assert.Equal(2, options.ArchSpecMaxConsecutiveBlankLines);
+    }
+}
+
+public sealed class ArchSpecBlockFormatterTests
+{
+    static ArchSpecBlockFormatterTests() => ArchSpecParser.EnsureModuleParsersRegistered();
+
+    static ArchSpecFormatOptions Options =>
+        new()
+        {
+            IndentStyle = "space",
+            IndentSize = 4,
+            EndOfLine = "lf",
+            TrimTrailingWhitespace = true,
+            InsertFinalNewline = true,
+            ArchSpecFormatOnSave = true,
+            ArchSpecMaxConsecutiveBlankLines = 1,
+            ArchSpecIndentBlockBody = true,
+            ArchSpecPreserveBlankLineBeforeEnd = false,
+            ArchSpecBlankLineBetweenBlocks = true,
+        };
+
+    [Fact]
+    public void Format_reindents_basic_like_blocks()
+    {
+        const string input = """
+            module dashboard demo
+            report
+            card a as "A"
+            bind
+            x
+            end bind
+            end card
+            end report
+            end dashboard
+            """;
+
+        var formatted = ArchSpecBlockFormatter.format(input, Options);
+        var lines = formatted.Split('\n');
+
+        Assert.Equal("module dashboard demo", lines[0]);
+        Assert.Equal("    report", lines[1]);
+        Assert.Equal("        card a as \"A\"", lines[2]);
+        Assert.Equal("            bind", lines[3]);
+        Assert.Equal("                x", lines[4]);
+        Assert.Equal("            end bind", lines[5]);
+        Assert.Equal("        end card", lines[6]);
+        Assert.Equal("    end report", lines[7]);
+        Assert.Equal("end dashboard", lines[8]);
+    }
+
+    [Fact]
+    public void Format_indents_block_bodies_one_level_deeper_than_opener()
+    {
+        const string input = """
+            module dashboard demo_soak
+            runtime
+            manifest = "demo.toml"
+            end runtime
+            configuration
+            sqldialect = tsql
+            end configuration
+            end dashboard
+            """;
+
+        var formatted = ArchSpecBlockFormatter.format(input, Options);
+        var lines = formatted.Split('\n');
+
+        Assert.Equal("module dashboard demo_soak", lines[0]);
+        Assert.Equal("    runtime", lines[1]);
+        Assert.Equal("        manifest = \"demo.toml\"", lines[2]);
+        Assert.Equal("    end runtime", lines[3]);
+        Assert.Equal("", lines[4]);
+        Assert.Equal("    configuration", lines[5]);
+        Assert.Equal("        sqldialect = tsql", lines[6]);
+        Assert.Equal("    end configuration", lines[7]);
+        Assert.Equal("end dashboard", lines[8]);
+    }
+
+    [Fact]
+    public void Format_inserts_blank_line_between_sibling_blocks_after_end()
+    {
+        const string input = """
+            module dashboard demo_soak
+            runtime
+            manifest = "demo.toml"
+            end runtime
+            configuration
+            sqldialect = tsql
+            palette = "palettes/demo-apps.ds"
+            end configuration
+            !include "diagrams/*.dashdiagram"
+            connect
+            layout grid
+            [] [] [] [] [] [] [] [] [] [] [] []
+            end grid
+            end connect
+            end dashboard
+            """;
+
+        var formatted = ArchSpecBlockFormatter.format(input, Options);
+        var lines = formatted.Split('\n');
+
+        Assert.Equal("    end runtime", lines[3]);
+        Assert.Equal("", lines[4]);
+        Assert.Equal("    configuration", lines[5]);
+        Assert.Equal("    end configuration", lines[8]);
+        Assert.Equal("", lines[9]);
+        Assert.Equal("    !include \"diagrams/*.dashdiagram\"", lines[10]);
+        Assert.Equal("    connect", lines[11]);
+    }
+
+    [Fact]
+    public void Format_demo_soak_still_parses()
+    {
+        var path = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "..", "..", "..", "..", "..",
+            "samples", "demo",
+            "demo-soak.ds"));
+
+        var text = File.ReadAllText(path);
+        var formatted = ArchSpecDocumentPipeline.Format(text, path, Path.GetDirectoryName(path));
+        var doc = ArchSpecTestRowTypes.ParseDashboard(formatted, Path.GetDirectoryName(path)!);
+        Assert.Equal("demo_soak", doc.Id);
+        Assert.True(doc.Cards.Count > 0);
+    }
+}

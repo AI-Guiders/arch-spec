@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>15</LangVersion>
+    <RootNamespace>ArchSpec.Execution</RootNamespace>
+    <Version>0.1.0</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <GuidersPlatformRoot Condition="'$(GuidersPlatformRoot)' == ''">..\..\..\guiders-platform</GuidersPlatformRoot>
+    <UseLocalGuidersPlatform Condition="'$(UseLocalGuidersPlatform)' == '' AND (Exists('$(GuidersPlatformRoot)\AIGuiders.Platform.slnx') OR Exists('$(GuidersPlatformRoot)\AIGuiders.Platform.sln'))">true</UseLocalGuidersPlatform>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArchSpec.Analyzers\ArchSpec.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
+    <ProjectReference Include="..\ArchSpec.Modeling.Parse\ArchSpec.Modeling.Parse.fsproj" />
+    <ProjectReference Include="..\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
+    <ProjectReference Include="..\ArchSpec.Compiler.Contract\ArchSpec.Compiler.Contract.csproj" />
+    <ProjectReference Include="$(GuidersPlatformRoot)\src\AIGuiders.Platform.Authoring.Core\AIGuiders.Platform.Authoring.Core.csproj" Condition="'$(UseLocalGuidersPlatform)' == 'true'" />
+    <ProjectReference Include="$(GuidersPlatformRoot)\src\AIGuiders.Platform.Notations.Keyboard.All\AIGuiders.Platform.Notations.Keyboard.All.csproj" Condition="'$(UseLocalGuidersPlatform)' == 'true'" />
+    <PackageReference Include="AIGuiders.Platform.Authoring.Core" Version="0.32.0" Condition="'$(UseLocalGuidersPlatform)' != 'true'" />
+    <PackageReference Include="AIGuiders.Platform.Notations.Keyboard.All" Version="0.32.0" Condition="'$(UseLocalGuidersPlatform)' != 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ArchSpec.Execution.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Stdlib units ship inside the assembly (ADR-0017): the resolver reads them from
+         the manifest (virtual stdlib:// paths) — no copy-to-output, no filesystem walks. -->
+    <EmbeddedResource Include="stdlib\**\*.ds">
+      <LogicalName>stdlib/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="stdlib\**\ArchSpec.TypedRows.*.dll">
+      <LogicalName>stdlib/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="ArchSpec.Modeling.Parse.Lexing" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ArchSpec.Execution.Compilation" />
+    <InternalsVisibleTo Include="ArchSpec.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Tomlyn" Version="2.10.1" />
+  </ItemGroup>
+</Project>

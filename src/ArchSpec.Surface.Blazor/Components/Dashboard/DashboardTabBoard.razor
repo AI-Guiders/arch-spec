@@ -1,0 +1,16 @@
+@namespace ArchSpec.Surface.Blazor.Components.Dashboard
+@using ArchSpec.Execution.Runtime
+@using ArchSpec.Modeling.Parse.Layout
+<section class="cards" style="@PlacementGridCss.HostGridVariables(Layout)" aria-live="polite">
+    @foreach (var slot in Slots)
+    {
+        <HostTabBoardSlot Slot="slot" Page="Page" Layout="Layout" AutoApply="AutoApply" />
+    }
+</section>
+
+@code {
+    [Parameter] public IReadOnlyList<Slot> Slots { get; set; } = [];
+    [Parameter, EditorRequired] public DashboardPageController Page { get; set; } = default!;
+    [Parameter, EditorRequired] public LayoutDefinition Layout { get; set; } = default!;
+    [Parameter] public bool AutoApply { get; set; }
+}

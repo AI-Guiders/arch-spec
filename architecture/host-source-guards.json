@@ -1,0 +1,140 @@
+{
+  "$schema": "./host-source-guards.schema.json",
+  "comment": "ADR-0076: regex guards on viewer UI sources (Surface.Blazor + Host admin shell); shrink allowlist as composer/view lands.",
+  "scopes": [
+    {
+      "id": "report-nav-heuristic",
+      "paths": [
+        "src/ArchSpec.Surface.Blazor/Components",
+        "src/ArchSpec.Surface.Blazor/Services/Presentation"
+      ],
+      "extensions": [".cs", ".razor"],
+      "forbidden": [
+        {
+          "id": "ARCH-0074-TABS-COUNT",
+          "pattern": "Document\\.Tabs\\.Count\\s*>\\s*1",
+          "message": "Do not hide report tab bar via Tabs.Count; use composed NavigationBand.Show (ADR-0074)."
+        },
+        {
+          "id": "ARCH-0074-PAGES-COUNT",
+          "pattern": "Pages\\.Count\\s*>\\s*1",
+          "message": "Do not hide page nav via Pages.Count; use composed NavigationBand.Show (ADR-0074)."
+        },
+        {
+          "id": "ARCH-0074-ACTIVE-PAGES-COUNT",
+          "pattern": "ActiveTabPages\\(\\)\\.Count\\s*>\\s*1",
+          "message": "HasPages must come from composed view, not ActiveTabPages().Count (ADR-0074)."
+        }
+      ],
+      "allowlist": [
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Pages/Home.razor",
+          "rule": "ARCH-0074-TABS-COUNT"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Services/Presentation/DashboardPageController.cs",
+          "rule": "ARCH-0074-PAGES-COUNT"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Services/Presentation/DashboardPageController.cs",
+          "rule": "ARCH-0074-ACTIVE-PAGES-COUNT"
+        }
+      ]
+    },
+    {
+      "id": "ui-no-payload-types",
+      "paths": [
+        "src/ArchSpec.Surface.Blazor/Components",
+        "src/ArchSpec.Surface.Blazor/Services/Presentation"
+      ],
+      "extensions": [".cs", ".razor"],
+      "forbidden": [
+        {
+          "id": "ARCH-PAYLOAD-BUILDER",
+          "pattern": "ChartDataBuilder\\.",
+          "message": "Build payloads only in Services/Rendering (CardRenderService)."
+        },
+        {
+          "id": "ARCH-MATRIX-BUILDER",
+          "pattern": "MatrixPayloadBuilder\\.",
+          "message": "MatrixPayloadBuilder is Execution.Runtime only."
+        },
+        {
+          "id": "ARCH-AXIS-SORT",
+          "pattern": "AxisLabelSort\\.",
+          "message": "Axis sort belongs in Execution.Runtime (LabelFormat / AxisLabelSort)."
+        }
+      ],
+      "allowlist": []
+    },
+    {
+      "id": "viewer-ui-inline-copy",
+      "paths": [
+        "src/ArchSpec.Surface.Blazor/Components",
+        "src/ArchSpec.Host/Components"
+      ],
+      "extensions": [".razor"],
+      "forbidden": [
+        {
+          "id": "ARCH-0077-CYRILLIC-INLINE",
+          "pattern": "[\\u0400-\\u04FF]",
+          "message": "Inline Cyrillic in viewer UI razor is forbidden for new files; legacy files are frozen by host-ui-cyrillic-baseline.json (ADR-0077). Use DashboardLocalizer.T(\"English key\") or escalate to operator."
+        }
+      ],
+      "allowlist": [
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/CardExtensionChrome.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/CardSelectionDetail.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardCatalogPicker.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardCommandPalette.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardCommandSuggestionList.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardFilterCommandBar.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardFiltersSection.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardPagePicker.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardTabBar.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Dashboard/DashboardToolbar.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Host/Components/Pages/Admin.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Pages/Help.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        },
+        {
+          "file": "src/ArchSpec.Surface.Blazor/Components/Pages/Spec.razor",
+          "rule": "ARCH-0077-CYRILLIC-INLINE"
+        }
+      ]
+    }
+  ]
+}

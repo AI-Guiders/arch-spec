@@ -1,0 +1,201 @@
+/* Dashboard toolbar (ADR-0060 / ADR-0022). Host: grid shell; plugin: bar widget chrome. */
+
+[data-toolbar-layout="bar"] .toolbar-filter-cell .filter-field {
+  flex: 1 1 auto;
+  max-width: none;
+  width: 100%;
+}
+
+[data-toolbar-layout="bar"] .filter-field .chip-list {
+  max-height: 2.6rem;
+  overflow-y: auto;
+}
+
+[data-toolbar-layout="bar"] .filter-field-head {
+  display: none;
+}
+
+[data-toolbar-layout="bar"] .chip-actions {
+  margin-top: 0.15rem;
+}
+
+[data-toolbar-layout="bar"] input[type="date"],
+[data-toolbar-layout="bar"] input[type="month"],
+[data-toolbar-layout="bar"] input.filter-grain-input,
+[data-toolbar-layout="bar"] input.date-input-grain,
+[data-toolbar-layout="bar"] input.date-input-year {
+  border: none;
+  background: transparent;
+  padding: 0.15rem 0.25rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  color-scheme: dark;
+}
+
+[data-toolbar-layout="bar"] .filter-field.filter-combobox-wrap.filter-inline {
+  padding: 0;
+  border: none;
+  background: transparent;
+  gap: 0;
+}
+
+[data-toolbar-layout="bar"] .field-select {
+  border: none;
+  background: transparent;
+  min-height: 2rem;
+}
+
+[data-toolbar-layout="bar"] .filter-large-list .filter-chips-row,
+[data-toolbar-layout="bar"] .filter-large-list .chip-list {
+  max-height: 2.6rem;
+}
+
+.page.filter-large-expand [data-toolbar-layout="bar"] .filter-large-list .filter-chips-row,
+.page.filter-large-expand [data-toolbar-layout="bar"] .filter-large-list .chip-list {
+  max-height: none;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .filter-inline-label {
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The CELL is the two-row grid ([ADR-0060]): row 1 — the section-owned label
+   (top's scope hint rides it), row 2 — the widget's control-only markup. The
+   widgets render no label of their own in this mode; their aria-labels stay. */
+[data-toolbar-cells="labeled"] .toolbar-filter-cell {
+  display: grid;
+  grid-template-rows: minmax(1.05rem, auto) minmax(1.65rem, auto);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.22rem 0;
+  align-content: end;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell > .filter-label-row {
+  grid-row: 1;
+  align-self: end;
+  margin: 0;
+  min-width: 0;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell > :not(.filter-label-row) {
+  grid-row: 2;
+  align-self: center;
+  min-width: 0;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .filter-field.filter-inline {
+  padding: 0;
+  border: none;
+  background: transparent;
+  gap: 0;
+}
+
+/* Range date: the control row is its own three tracks — from | — | to; the label
+   above spans the group by owning the full-width row 1. */
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .date-range:not(.date-range-day) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.4rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .date-range input[type="date"],
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .date-range input[type="month"],
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .date-input-grain {
+  min-width: 0;
+  width: 100%;
+  max-width: 9rem;
+  padding: 0.1rem 0.15rem;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .date-input-year {
+  max-width: 5.5rem;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .date-sep {
+  font-size: 0.8rem;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .filter-field.filter-inline {
+  padding: 0;
+  border: none;
+  background: transparent;
+  gap: 0;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .field-combobox {
+  min-width: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+[data-toolbar-cells="labeled"] .combobox-backdrop {
+  z-index: 49;
+}
+
+[data-toolbar-cells="labeled"] .combobox-panel {
+  z-index: 50;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .combobox-trigger {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  padding: 0.12rem 0;
+  border: none;
+  background: transparent;
+}
+
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .field-select,
+[data-toolbar-cells="labeled"] .toolbar-filter-cell .filter-number {
+  width: 100%;
+  min-height: 0;
+  padding: 0.12rem 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+/* widget = range: one compact field over the flatpickr range calendar. The alt-input
+   carries the visible pair ("22.10 — 29.10"); the original input stays hidden by the
+   picker itself. One control replaces the from/to pair. */
+.date-range-picker input.filter-range-input,
+.date-range-picker input.filter-range-input.alt-input {
+  border: none;
+  background: transparent;
+  padding: 0.15rem 0.35rem;
+  color: var(--text);
+  font: inherit;
+  width: 9.5rem;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.date-range-picker input.filter-range-input:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Combobox options are <button>s: without an explicit color they take the browser
+   default (black) and vanish on dark panels (the Radzen navy). Inherit the panel
+   color — both stacks stay theme-neutral; hover/selected get a currentColor tint. */
+.combobox-option {
+  color: inherit;
+  background: transparent;
+}
+
+.combobox-option:hover,
+.combobox-option:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.combobox-option[aria-selected="true"] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-weight: 600;
+}
