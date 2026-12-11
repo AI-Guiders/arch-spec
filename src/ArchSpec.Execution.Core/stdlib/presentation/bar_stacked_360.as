@@ -1,7 +1,0 @@
-/// Накопительная (`stacked = true`) столбчатая диаграмма с легендой снизу и высотой `360px`.
-module presentation bar_stacked_360
-namespace ArchSpec.Std
-
-legend = bottom
-height = 360
-stacked = true

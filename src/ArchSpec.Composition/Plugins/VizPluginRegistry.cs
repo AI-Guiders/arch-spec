@@ -3,45 +3,23 @@ using ArchSpec.Abstractions.Viz;
 namespace ArchSpec.Composition.Plugins;
 
 /// <summary>
-/// Renderer resolution per render stack (ADR-0112): the author never picks a renderer —
-/// the effective stack routes each data family and may delegate a single kind to a
-/// guest renderer. Unknown stack or family falls back to the builtin family defaults.
+/// Renderer resolution per render stack: routes a diagram family or kind id to an active <see cref="IVizPlugin"/>.
 /// </summary>
-public sealed class VizPluginRegistry
+public sealed class VizPluginRegistry(
+    IEnumerable<IVizPlugin> plugins,
+    IEnumerable<IRenderStack> stacks,
+    IRenderStackSettings settings)
 {
-    private static readonly IReadOnlyDictionary<DiagramDataFamily, string> BuiltInDefaults =
-        new Dictionary<DiagramDataFamily, string>
-        {
-            [DiagramDataFamily.Chart] = VizPluginIds.ChartJs,
-            [DiagramDataFamily.Table] = VizPluginIds.TableHtml,
-            [DiagramDataFamily.Scalar] = VizPluginIds.ScalarHtml,
-            [DiagramDataFamily.Matrix] = VizPluginIds.MatrixCanvas,
-            [DiagramDataFamily.Gantt] = VizPluginIds.GanttHtml,
-        };
-
-    private readonly IReadOnlyDictionary<string, IVizPlugin> _byId;
-    private readonly IReadOnlyList<IRenderStack> _stacks;
-    private readonly IRenderStackSettings _settings;
+    private readonly IReadOnlyDictionary<string, IVizPlugin> _byId =
+        plugins.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+    private readonly IReadOnlyList<IRenderStack> _stacks = stacks.ToList();
+    private readonly IRenderStackSettings _settings = settings;
     private readonly Lock _fallbackLock = new();
     private readonly HashSet<string> _announcedFallbacks = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>DS0582: fires once per distinct (stack, family/kind, missing plugin) when the
-    /// stack's pick is not active (not in the bundle) and rendering silently falls back to
-    /// the builtin default. The host subscribes and logs — a missing bundle entry is an
-    /// operator decision to revisit, not noise to swallow (the empty-cards class).</summary>
     public event Action<string>? SilentFallback;
 
-    public VizPluginRegistry(
-        IEnumerable<IVizPlugin> plugins,
-        IEnumerable<IRenderStack> stacks,
-        IRenderStackSettings settings)
-    {
-        _byId = plugins.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
-        _stacks = stacks.ToList();
-        _settings = settings;
-    }
-
-    private void AnnounceFallback(string stack, string family, string? kindId, string missing)
+    private void AnnounceFallback(string stack, string family, string? kindId, string missing, string fallback)
     {
         var key = $"{stack}|{kindId ?? family}|{missing}";
         lock (_fallbackLock)
@@ -52,17 +30,13 @@ public sealed class VizPluginRegistry
             }
         }
 
-        var fallback = BuiltInDefaults.TryGetValue(
-            Enum.TryParse<DiagramDataFamily>(family, ignoreCase: true, out var parsed)
-                ? parsed
-                : DiagramDataFamily.Chart, out var fb) ? fb : "?";
         SilentFallback?.Invoke(
-            $"DS0582 bundle.renderer_missing: the '{stack}' stack routes {(kindId is null ? family : $"kind '{kindId}'")} " +
+            $"AS0582 bundle.renderer_missing: the '{stack}' stack routes {(kindId is null ? family : $"kind '{kindId}'")} " +
             $"to '{missing}', but it is not an active plugin — rendering falls back to '{fallback}'. " +
             $"Add '{missing}' to the runtime bundle.");
     }
 
-    public string Resolve(DiagramDataFamily family, string? kindId)
+    public string Resolve(string family, string? kindId = null)
     {
         var stackName = _settings.HostStack?.Trim();
         var stack = _stacks.FirstOrDefault(s =>
@@ -70,27 +44,47 @@ public sealed class VizPluginRegistry
 
         if (stack is not null)
         {
-            // Kind delegation first: the stack says "this kind is not mine — a guest renders it".
             if (!string.IsNullOrWhiteSpace(kindId) &&
-                stack.KindPlugins.TryGetValue(kindId.Trim(), out var kindPick) &&
-                _byId.ContainsKey(kindPick))
+                stack.KindPlugins.TryGetValue(kindId.Trim(), out var kindPick))
             {
-                return kindPick;
+                if (_byId.ContainsKey(kindPick))
+                {
+                    return kindPick;
+                }
+
+                AnnounceFallback(stack.Name, family, kindId, kindPick, VizPluginIds.Mermaid);
             }
 
-            if (stack.FamilyPlugins.TryGetValue(family.ToString(), out var pick))
+            if (!string.IsNullOrWhiteSpace(family) &&
+                stack.FamilyPlugins.TryGetValue(family.Trim(), out var pick))
             {
                 if (_byId.ContainsKey(pick))
                 {
                     return pick;
                 }
 
-                AnnounceFallback(stack.Name, family.ToString(), kindId, pick);
+                AnnounceFallback(stack.Name, family, kindId, pick, VizPluginIds.Mermaid);
             }
         }
 
-        return BuiltInDefaults.TryGetValue(family, out var fallback)
-            ? fallback
-            : throw new InvalidOperationException($"No viz plugin registered for data family {family}.");
+        if (!string.IsNullOrWhiteSpace(kindId) && _byId.ContainsKey(kindId.Trim()))
+        {
+            return kindId.Trim();
+        }
+
+        if (_byId.ContainsKey(VizPluginIds.Mermaid))
+        {
+            return VizPluginIds.Mermaid;
+        }
+
+        var byFamily = _byId.Values.FirstOrDefault(p =>
+            string.Equals(p.DataFamily, family, StringComparison.OrdinalIgnoreCase));
+        if (byFamily is not null)
+        {
+            return byFamily.Id;
+        }
+
+        return _byId.Keys.FirstOrDefault()
+            ?? throw new InvalidOperationException($"No viz plugin registered for family '{family}' / kind '{kindId}'.");
     }
 }

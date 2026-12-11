@@ -1,10 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
-  <!-- SelfMade render stack (ADR-0112): everything visual that predates Radzen —
-       chrome css parts hub, chartjs/flatpickr libs, datepicker glue — in one
-       stack-owned place, so it keeps building and stays out of the Radzen
-       stack's way. Stack assets + mount components (SelfMadeStackHead/Scripts):
-       the stack mounts itself, the host links nothing of it. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -25,9 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
-    <ProjectReference Include="..\..\..\src\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
     <ProjectReference Include="..\..\..\src\ArchSpec.Viz\ArchSpec.Viz.csproj" />
-    <ProjectReference Include="..\..\filter\ArchSpec.Plugin.Filter.Builtins\ArchSpec.Plugin.Filter.Builtins.csproj" />
   </ItemGroup>
 
   <Import Project="..\..\..\build\ValidateJavaScriptSyntax.targets" />

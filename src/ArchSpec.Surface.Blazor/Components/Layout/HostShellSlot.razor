@@ -1,58 +1,18 @@
-@using ArchSpec.Abstractions.Plugins
 @using ArchSpec.Abstractions.Viewer
-@using ArchSpec.Abstractions.Viz
-@using ArchSpec.Composition.Plugins
-@using ArchSpec.Surface.Blazor.Components.Dashboard
 @using ArchSpec.Surface.Blazor.Services.Presentation
-@using ArchSpec.Modeling.Parse.Layout
-@using ArchSpec.Viz
-@inject IWebHostEnvironment Environment
-@inject DashboardHostCommandCoordinator Coordinator
 @inject ArchSpec.Surface.Blazor.Services.Localization.DashboardLocalizer Loc
 @inject HostPresentationSignals PresentationSignals
 @inject IViewerExternalLinksProvider ExternalLinks
 @inject IViewerShellChrome HostShell
-@inject IRenderStackControlsSpecification StackControls
-@inject ArchSpecContributorRegistry Contributors
 @implements IDisposable
-
-@* One shell chrome cell's content ([ADR-0111] §2 experiment): rendered inside the cell
-   the layout builds (nav.topbar-nav); spacers and cell sizing live in the layout. *@
 
 @if (Slot.SlotId == ViewerShellSlotIds.Brand)
 {
     <strong class="shell-brand">@HostShell.ProductTitle</strong>
 }
-else if (Slot.SlotId == ViewerShellSlotIds.Catalog && Coordinator.HasCatalog)
-{
-    // ADR-0112 §5: when the active stack provides a left sidebar menu, the topbar
-    // catalog combobox steps aside so it does not duplicate the sidebar.
-    if (!StackControls.UsesSidebarNavigation)
-    {
-        <DashboardCatalogPicker Entries="Coordinator.CatalogEntries"
-                                Groups="Coordinator.CatalogGroups"
-                                ActiveEntryId="Coordinator.ActiveCatalogEntryId"
-                                DefaultEntryId="Coordinator.DefaultCatalogEntryId"
-                                Busy="Coordinator.CatalogBusy"
-                                OnSelect="Coordinator.SelectCatalogEntryAsync"
-                                Inline="true"
-                                ShowLabel="true"
-                                CatalogLabel="@HostShell.CatalogLabel" />
-    }
-}
 else if (Slot.SlotId == ViewerShellSlotIds.Nav)
 {
-    <a href="/" class="rz-link">@Loc.T("Dashboard")</a>
-    @if (Contributors.PluginComponents.TryGetValue(ArchSpecPluginComponents.HostStudioLink, out var studioLinkType) &&
-         !HostShell.ShellSlots.Any(s => s.SlotId == ViewerShellSlotIds.Studio))
-    {
-        <DynamicComponent Type="studioLinkType" />
-    }
-}
-else if (Slot.SlotId == ViewerShellSlotIds.Studio &&
-         Contributors.PluginComponents.TryGetValue(ArchSpecPluginComponents.HostStudioLink, out var explicitStudioLinkType))
-{
-    <DynamicComponent Type="explicitStudioLinkType" />
+    <a href="/" class="rz-link">@Loc.T("Architecture")</a>
 }
 else if (Slot.SlotId == ViewerShellSlotIds.ExternalLinks)
 {
@@ -67,19 +27,7 @@ else if (Slot.SlotId == ViewerShellSlotIds.Help && ShowsSurface("help"))
 }
 else if (Slot.SlotId == ViewerShellSlotIds.Settings && ShowsSurface("settings"))
 {
-    @* The per-user theme picker rides the settings cell: the admin sets the host
-       default, every viewer picks their own (ADR-0112 §2 viewer layer). *@
     <ThemePicker />
-    <a href="/admin/access" class="rz-link">@Loc.T("Settings")</a>
-}
-else if (Slot.SlotId == ViewerShellSlotIds.SpecDev && Environment.IsDevelopment() && ShowsSurface("spec_dev"))
-{
-    <a href="/dev/spec" class="rz-link">@Loc.T("Spec")</a>
-}
-else if (Slot.SlotId == ViewerShellSlotIds.CommandBar &&
-         Contributors.PluginComponents.TryGetValue(ArchSpecPluginComponents.HostCommandBar, out var commandBarType))
-{
-    <DynamicComponent Type="commandBarType" />
 }
 
 @code {
@@ -90,7 +38,6 @@ else if (Slot.SlotId == ViewerShellSlotIds.CommandBar &&
 
     protected override void OnInitialized()
     {
-        Coordinator.Changed += OnCoordinatorChanged;
         PresentationSignals.Changed += OnPresentationChanged;
         RefreshLinks();
     }
@@ -100,19 +47,16 @@ else if (Slot.SlotId == ViewerShellSlotIds.CommandBar &&
             .Where(static link => link.Topbar)
             .ToList();
 
-    void OnCoordinatorChanged() => _ = InvokeAsync(() =>
+    void OnPresentationChanged()
     {
         RefreshLinks();
-        StateHasChanged();
-    });
-
-    void OnPresentationChanged() => _ = InvokeAsync(StateHasChanged);
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     bool ShowsSurface(string surface) => HostShell.ShowsSurface(surface);
 
     public void Dispose()
     {
-        Coordinator.Changed -= OnCoordinatorChanged;
         PresentationSignals.Changed -= OnPresentationChanged;
     }
 }

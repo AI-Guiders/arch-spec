@@ -2,7 +2,6 @@ using System.Net;
 using System.Text;
 using ArchSpec.Host.Configuration;
 using ArchSpec.Host.Security;
-using ArchSpec.Host.Services.Health;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArchSpec.Host.Endpoints;
@@ -11,17 +10,11 @@ internal static class AccessEndpoints
 {
     public static void MapAccessEndpoints(this WebApplication app)
     {
-        app.MapGet("/health", (ArchSpecCatalogHealthService health) =>
+        app.MapGet("/health", () => Results.Json(new
         {
-            var report = health.Evaluate();
-            return Results.Json(new
-            {
-                status = report.DashboardLoadable ? "ok" : "degraded",
-                service = "archspec-host",
-                dashboardLoadable = report.DashboardLoadable,
-                dashboardErrors = report.DashboardErrors,
-            });
-        });
+            status = "ok",
+            service = "archspec-host",
+        }));
 
         app.MapGet("/access", (HttpContext ctx, [FromQuery] string? returnUrl, [FromQuery] string? error) =>
         {

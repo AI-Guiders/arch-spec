@@ -55,11 +55,6 @@ public static class ArchSpecPluginComposition
 
             foreach (var entry in manifest.Plugins.Where(x => pluginIds.Contains(x.Id, StringComparer.OrdinalIgnoreCase)))
             {
-                if (entry.IsProvider)
-                {
-                    continue;
-                }
-
                 if (registry.ContainsPlugin(entry.Id))
                 {
                     logger.LogDebug(
@@ -228,20 +223,9 @@ public static class ArchSpecPluginComposition
     {
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "language_ds",
-            "scope_builtin",
-            "diagram_builtin",
-            "on_click_default",
-            "viz_chartjs",
-            "viz_matrix_canvas",
-            "viz_css_grid",
-            "viz_table_html",
-            "viz_scalar_html",
-            "viz_gantt_html",
-            "viz_gantt_timeline",
-            "filter_widgets_builtin",
-            "command_bar",
-            "studio",
+            "card_views",
+            "viz_mermaid",
+            "widgets_builtin",
         };
 
         var bundle = manifest.Bundles.FirstOrDefault(x =>

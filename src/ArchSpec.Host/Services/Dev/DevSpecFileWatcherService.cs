@@ -15,13 +15,12 @@ public sealed class DevSpecFileWatcherService(
             return Task.CompletedTask;
         }
 
-        var relative = hostContext.DefaultSpecRelativePath;
-        if (string.IsNullOrWhiteSpace(relative))
+        var specDir = hostContext.DefaultSpecDirectory;
+        if (string.IsNullOrWhiteSpace(specDir) || !Directory.Exists(specDir))
         {
             return Task.CompletedTask;
         }
 
-        var specDir = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(hostContext.Catalog.FullPath)!, ".."));
         var watcher = new FileSystemWatcher(specDir)
         {
             IncludeSubdirectories = true,
@@ -52,21 +51,13 @@ public sealed class DevSpecFileWatcherService(
 
         var ext = Path.GetExtension(fullPath);
         if (!ext.Equals(".as", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".archspec", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".toml", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".dashdiagram", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".dashpresentation", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".dashtransform", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".dashpalette", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".dashlayout", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".dashcatalog", StringComparison.OrdinalIgnoreCase) &&
-            !ext.Equals(".sql", StringComparison.OrdinalIgnoreCase))
+            !ext.Equals(".asproj", StringComparison.OrdinalIgnoreCase) &&
+            !ext.Equals(".toml", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
         logger.LogInformation("Dev file watcher: {File} changed, requesting reload", Path.GetFileName(fullPath));
-        ArchSpec.Execution.Compilation.PrecompiledReportBundle.InvalidateAll();
         reloadNotifier.Notify();
     }
 }

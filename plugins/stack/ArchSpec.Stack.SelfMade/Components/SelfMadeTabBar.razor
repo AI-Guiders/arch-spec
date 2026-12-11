@@ -1,19 +1,17 @@
 @namespace ArchSpec.Stack.SelfMade.Components
 @using ArchSpec.Viz
 
-@* ADR-0112 §5: SelfMade stack's horizontal tab bar — native HTML <nav class="dash-tabs"> implementing StackTabBarContext. *@
-
-@if (Context.Tabs is { Count: > 0 })
+@if (Context.Items is { Count: > 0 })
 {
-    <nav class="dash-tabs @(Context.Sticky ? "dash-tabs-sticky" : null)" aria-label="Вкладки дашборда">
-        @foreach (var tab in Context.Tabs)
+    <nav class="dash-tabs @(Context.Sticky ? "dash-tabs-sticky" : null)" aria-label="Navigation tabs">
+        @foreach (var item in Context.Items)
         {
-            var active = string.Equals(tab.Id, Context.ActiveTabId, StringComparison.OrdinalIgnoreCase);
+            var active = string.Equals(item.Id, Context.ActiveItemId, StringComparison.OrdinalIgnoreCase);
             <button type="button"
                     class="dash-tab @(active ? "dash-tab-active" : null)"
                     aria-selected="@active"
-                    @onclick="() => Context.OnSelect.InvokeAsync(tab.Id)">
-                @(Context.ResolveLabel?.Invoke(tab) ?? tab.Label?.Value ?? tab.Id)
+                    @onclick="() => Context.OnSelect.InvokeAsync(item.Id)">
+                @item.Label
             </button>
         }
     </nav>

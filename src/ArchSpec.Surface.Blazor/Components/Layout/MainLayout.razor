@@ -1,54 +1,15 @@
 @inherits LayoutComponentBase
-@using ArchSpec.Abstractions.Plugins
 @using ArchSpec.Abstractions.Viewer
-@using ArchSpec.Composition.Plugins
-@using ArchSpec.Presentation.Filters
 @using ArchSpec.Surface.Blazor.Services.Presentation
 @inject IViewerPresentationOptions Bootstrap
 @inject IViewerShellChrome HostShell
 @inject HostPresentationSignals PresentationSignals
-@inject NavigationManager Navigation
-@inject ArchSpecContributorRegistry Contributors
 @implements IDisposable
 
-@* Shell ([ADR-0111] §2 experiment): the host renders its own ds shell first. Chrome rows
-   read as cells: chrome slots fit content, a `.` dot is a rubber spacer sharing free
-   space by weight, the content slot is greedy — it takes the row entirely. *@
-
 @code {
-    private Type? CommandBarType =>
-        Contributors.PluginComponents.TryGetValue(ArchSpecPluginComponents.HostCommandBar, out var type)
-            ? type
-            : null;
-
-    private bool HasExplicitCommandBarSlot =>
-        HostShell.ShellSlots.Any(slot => slot.SlotId == ViewerShellSlotIds.CommandBar);
-
-    private bool ShowCommandBar =>
-        !HasExplicitCommandBarSlot &&
-        CommandBarType is not null &&
-        HostShell.ShowsSurface("command_bar") &&
-        IsDashboardRoute();
-
-    private bool IsDashboardRoute()
-    {
-        if (!Uri.TryCreate(Navigation.Uri, UriKind.Absolute, out var uri))
-        {
-            return true;
-        }
-
-        var path = uri.AbsolutePath.TrimEnd('/');
-        return path.Length == 0 || path.Equals("/", StringComparison.Ordinal);
-    }
-
     private string Scheme => Bootstrap.ColorScheme is "light" or "contrast"
         ? "scheme-" + Bootstrap.ColorScheme
         : string.Empty;
-
-    private string LargeFilterLayoutClass =>
-        ArchSpec.Presentation.Filters.FilterLargeListOptions.IsExpand(Bootstrap.LargeFieldFilterLayout)
-            ? "filter-large-expand"
-            : string.Empty;
 
     protected override void OnInitialized() =>
         PresentationSignals.Changed += OnPresentationChanged;
@@ -58,7 +19,7 @@
     public void Dispose() => PresentationSignals.Changed -= OnPresentationChanged;
 }
 
-<div class="page @Scheme @LargeFilterLayoutClass">
+<div class="page @Scheme">
     @{
         var contentSlot = HostShell.ShellSlots.FirstOrDefault(
             slot => slot.SlotId == ViewerShellSlotIds.Content);
@@ -89,10 +50,6 @@
     @if (contentSlot is not null)
     {
         <main class="shell-content" data-testid="scroll-page">
-            @if (ShowCommandBar && CommandBarType is { } commandBarType)
-            {
-                <DynamicComponent Type="commandBarType" />
-            }
             <ErrorBoundary>
                 @Body
             </ErrorBoundary>

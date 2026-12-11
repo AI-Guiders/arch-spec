@@ -56,17 +56,11 @@ public interface IRenderStackControlsSpecification
     /// <summary>Component for horizontal section tab bar (<c>StackTabBarContext</c>).</summary>
     Type TabBarComponent { get; }
 
-    /// <summary>Whether this stack navigates sections via the left sidebar instead of topbar catalog + horizontal tabs.</summary>
+    /// <summary>Whether this stack navigates via the left sidebar.</summary>
     bool UsesSidebarNavigation { get; }
 
-    /// <summary>Component for field selector/multi-select filters (<c>Options</c>, <c>Selected</c>, <c>SelectedChanged</c>, <c>Density</c>, <c>SingleSelect</c>, <c>Label</c>, <c>Disabled</c>).</summary>
-    Type FilterSelectorComponent { get; }
-
-    /// <summary>Component for single-date / grain-aware date inputs (<c>Grain</c>, <c>Value</c>, <c>ValueChanged</c>, <c>Disabled</c>, <c>InputClass</c>, <c>AriaLabel</c>).</summary>
-    Type FilterDateInputComponent { get; }
-
-    /// <summary>Component for date-range inputs (<c>From</c>, <c>To</c>, <c>RangePicked</c>, <c>Disabled</c>, <c>InputClass</c>, <c>AriaLabel</c>).</summary>
-    Type FilterRangeInputComponent { get; }
+    /// <summary>Component for value selector/multi-select controls (<c>Options</c>, <c>Selected</c>, <c>SelectedChanged</c>, <c>Density</c>, <c>SingleSelect</c>, <c>Label</c>, <c>Disabled</c>).</summary>
+    Type SelectorComponent { get; }
 }
 
 /// <summary>A theme the active stack can render (ADR-0112 §2): the token is the

@@ -18,17 +18,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ArchSpec.Analyzers\ArchSpec.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
-    <ProjectReference Include="..\ArchSpec.Execution.Compilation\ArchSpec.Execution.Compilation.csproj" />
-    <ProjectReference Include="..\ArchSpec.Execution.Core\ArchSpec.Execution.Core.csproj" />
-    <ProjectReference Include="..\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
-    <ProjectReference Include="..\ArchSpec.Filters\ArchSpec.Filters.csproj" />
-    <ProjectReference Include="..\ArchSpec.Presentation\ArchSpec.Presentation.csproj" />
     <ProjectReference Include="..\ArchSpec.Viz\ArchSpec.Viz.csproj" />
     <ProjectReference Include="..\ArchSpec.Composition\ArchSpec.Composition.csproj" />
-    <ProjectReference Include="..\..\plugins\filter\ArchSpec.Plugin.Filter.Builtins\ArchSpec.Plugin.Filter.Builtins.csproj" />
-    <ProjectReference Include="..\..\plugins\viz\ArchSpec.Plugin.Viz.Builtins\ArchSpec.Plugin.Viz.Builtins.csproj" />
+    <ProjectReference Include="..\..\plugins\widgets\ArchSpec.Plugin.Widgets.Builtins\ArchSpec.Plugin.Widgets.Builtins.csproj" />
+    <ProjectReference Include="..\..\plugins\viz\ArchSpec.Plugin.Viz.Mermaid\ArchSpec.Plugin.Viz.Mermaid.csproj" />
   </ItemGroup>
 
 </Project>

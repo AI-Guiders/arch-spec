@@ -4,20 +4,41 @@ namespace Guiders.Architecture.Language
 extensions
     unit = [".as"]
     project = [".asproj"]
-    entry = [system, architecture]
+    entry = [system, architecture, host]
 end extensions
 
+literals
+    prefix = [hexcolor, relativeday]
+    ident = [timeshift, ianazone]
+    as_number = [hexcolor, relativeday, timeshift]
+    as_string = [ianazone]
+end literals
+
 keywords
-    control = [allow, deny, default, no_cycles]
+    header_only_modules = [archboard]
+    colon_weighted = [vstack, hstack]
+    control = [allow, deny, default, no_cycles, show, use, title, color, range, when, on, goto, bind, kind, render, align, height, width, ref, scope]
 end keywords
 
 units
-    | unit         | import_as     | role        |
-    | registry     | registries    | declaration |
-    | texts        | texts         | declaration |
-    | palette      | palettes      | declaration |
-    | architecture | architectures | consumer    |
-    | system       | -             | root        |
+    | unit          | import_as      | role        |
+    | registry      | registries     | declaration |
+    | defaults      | defaults       | declaration |
+    | texts         | texts          | declaration |
+    | palette       | palettes       | declaration |
+    | layout        | layouts        | declaration |
+    | presentation  | presentations  | declaration |
+    | tooltip       | tooltips       | declaration |
+    | commands      | commands       | declaration |
+    | interaction   | interactions   | declaration |
+    | template      | templates      | declaration |
+    | architecture  | architectures  | consumer    |
+    | diagram       | diagrams       | consumer    |
+    | archboard     | archboards     | consumer    |
+    | catalog       | catalogs       | consumer    |
+    | documentation | documentations | consumer    |
+    | system        | -              | root        |
+    | host          | -              | root        |
 end units
 
 blocks
@@ -27,34 +48,101 @@ blocks
 
     | keyword |
     | layer   |
+    | card    |
+    | page    |
+    | phase   |
+    | filter  |
+    | entry   |
+    | param   |
+    | section |
+
+    | keyword | suppress_children | allowed_in       |
+    | group   | false             | layout           |
+    | nest    | false             | layout, template |
 
     with
         form = anonymous
     end with
 
-    | keyword    |
-    | layers     |
-    | allow      |
-    | deny       |
-    | invariants |
-    | colors     |
-    | palette    |
-    | with       |
+    | keyword       |
+    | layers        |
+    | allow         |
+    | deny          |
+    | invariants    |
+    | colors        |
+    | palette       |
+    | with          |
+    | aliases       |
+    | extensions    |
+    | defaults      |
+    | filters       |
+    | toolbar       |
+    | layout        |
+    | mermaid       |
+    | table         |
+    | number        |
+    | gantt         |
+    | view          |
+    | variables     |
+    | menu          |
+    | links         |
+    | surfaces      |
+    | cards         |
+    | click         |
+    | presentation  |
+    | tooltip       |
+    | overrides     |
+
+    | keyword  | suppress_children | allowed_in       |
+    | bindings | true              | any              |
+    | phrases  | true              | any              |
+    | commands | true              | any              |
+    | chrome   | false             | template         |
+    | wide     | false             | layout, template |
+    | mid      | false             | layout, template |
+    | narrow   | false             | layout, template |
+    | hstack   | false             | layout, template |
+    | vstack   | false             | layout, template |
+    | grid     | false             | layout           |
 end blocks
 
 operators
-    | id         | syntax | composition     | kind      | scopes               |
-    | dot        | .      | Atom(Dot)       | atom      | *                    |
-    | eq         | =      | Atom(Eq)        | atom      | *                    |
-    | flow_arrow | ->     | Minus + Greater | composite | architecture, system, allow, deny |
-    | brackets   | [ … ]  | Circumfix([, ]) | circumfix | *                    |
+    | id          | syntax | composition         | kind      | scopes                                                 |
+    | dot         | .      | Atom(Dot)           | atom      | *                                                      |
+    | dot_dot     | ..     | Dot + Dot           | composite | defaults, filters, archboard                           |
+    | eq          | =      | Atom(Eq)            | atom      | *                                                      |
+    | colon       | :      | Atom(Colon)         | atom      | layout, toolbar, template                              |
+    | flow_arrow  | ->     | Minus + Greater     | composite | architecture, system, allow, deny, archboard, page, card |
+    | long_arrow  | -->    | Minus + FlowArrow   | composite | architecture, system, allow, deny, archboard, page, card |
+    | empty_cell  | []     | LBracket + RBracket | composite | layout, toolbar, grid, wide, mid, narrow               |
+    | brackets    | [ … ]  | Circumfix([, ])     | circumfix | *                                                      |
+    | parens      | ( … )  | Circumfix((, ))     | circumfix | defaults, presentation                                 |
+    | role_prefix | @      | Atom(At)            | atom      | layout, toolbar, grid, wide, mid, narrow               |
+    | pin_prefix  | !      | Atom(Bang)          | atom      | filters                                                |
+    | alias_as    | as     | Atom(Word(as))      | atom      | *                                                      |
 end operators
 
 subgrammars
-    | id               | kind      | operators         | scopes                    | ast_node            |
-    | flow_grammar     | graph     | ->, .             | architecture, system, allow, deny | FlowLinkDeclaration |
-    | property_grammar | value     | =, ., [ … ]       | *                         | PropertyAssignment  |
-    | table_grammar    | construct | \|                | *                         | TableRowDeclaration |
+    | id               | kind      | operators              | scopes                                                                | ast_node            |
+    | flow_grammar     | graph     | ->, -->, [ … ], .      | architecture, system, allow, deny, archboard, page, card              | FlowLinkDeclaration |
+    | grid_grammar     | matrix    | [ … ], [], :, @, .     | layout, toolbar, grid, wide, mid, narrow, vstack, hstack, group, nest, template | GridRowDeclaration  |
+    | property_grammar | value     | =, ., .., ( … ), [ … ] | *                                                                     | PropertyAssignment  |
+    | table_grammar    | construct | \|                     | *                                                                     | TableRowDeclaration |
 end subgrammars
+
+aliases
+    | phrase                | target        |
+    | layout grid           | block grid    |
+    | on click              | block click   |
+    | cards chrome          | block chrome  |
+    | filters chrome        | block chrome  |
+    | toolbar chrome        | block chrome  |
+    | diagram mermaid       | block mermaid |
+    | diagram table         | block table   |
+    | diagram number        | block number  |
+    | diagram ref _ mermaid | block mermaid |
+    | diagram ref _ table   | block table   |
+    | diagram ref _ number  | block number  |
+end aliases
 
 end language

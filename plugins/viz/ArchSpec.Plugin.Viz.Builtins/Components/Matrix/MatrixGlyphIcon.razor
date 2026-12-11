@@ -1,9 +1,0 @@
-@namespace ArchSpec.Plugin.Viz.Builtins.Components.Matrix
-
-<span class="card-matrix-glyph-char @(Filled ? "is-on" : "is-off")">@Glyph</span>
-
-@code {
-    [Parameter, EditorRequired] public string Glyph { get; set; } = default!;
-
-    [Parameter] public bool Filled { get; set; }
-}

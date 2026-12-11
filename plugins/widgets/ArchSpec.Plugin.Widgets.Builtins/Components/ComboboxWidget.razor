@@ -1,0 +1,17 @@
+@namespace ArchSpec.Plugin.Widgets.Builtins.Components
+@using ArchSpec.Viz
+@using ArchSpec.Plugin.Widgets.Builtins.Components.Shared
+
+<FieldMultiSelect Label="@Context.Label"
+                  Compact="@Context.Compact"
+                  ShowLabel="@Context.ShowLabel"
+                  Disabled="@Context.Disabled"
+                  Combobox="true"
+                  SingleSelect="@Context.SingleSelect"
+                  Options="@Context.Options"
+                  Selected="@Context.Selected"
+                  SelectedChanged="@Context.SelectedChanged" />
+
+@code {
+    [Parameter, EditorRequired] public WidgetRenderContext Context { get; set; } = default!;
+}

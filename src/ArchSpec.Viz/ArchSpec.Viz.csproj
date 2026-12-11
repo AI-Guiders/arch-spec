@@ -10,7 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
+    <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
+    <ProjectReference Include="..\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
   </ItemGroup>
 
   <ItemGroup>

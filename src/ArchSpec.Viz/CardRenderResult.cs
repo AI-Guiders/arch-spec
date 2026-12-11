@@ -1,4 +1,4 @@
-using ArchSpec.Execution.Runtime;
+using ArchSpec.Architecture;
 
 namespace ArchSpec.Viz;
 
@@ -6,74 +6,8 @@ public sealed record CardRenderResult(
     string Id,
     string Title,
     string DiagramKind,
-    DiagramDataFamily DataFamily,
     string RenderPluginId,
-    ChartPayload? Chart = null,
-    ChartPayload? DetailChart = null,
-    TablePayload? Table = null,
-    string? Number = null,
-    string? NumberScale = null,
-    string? NumberDelta = null,
-    string? NumberDeltaTone = null,
-    string? Error = null,
-    bool Loading = false,
-    IReadOnlyList<string>? BoundFilters = null,
-    IReadOnlyList<string>? LocalFilters = null,
-    PlacementDefinition? Placement = null,
-    ChartPresentation? ChartPresentation = null,
-    MatrixPayload? Matrix = null,
-    MatrixPayload? DetailMatrix = null,
-    GanttPayload? Gantt = null,
-    MatrixPresentation? MatrixPresentation = null,
-    TablePresentation? TablePresentation = null,
-    ReportFormatDefaults? FormatDefaults = null,
-    ArchSpec.Modeling.Parse.Card.CardClickBehaviour? ClickBehaviour = null,
-    IReadOnlyList<ExtensionBlockNode> ExtensionBlocks = null!,
-    bool LocalFiltersManualApply = false,
-    int? LocalFiltersApplySplitIndex = null,
-    bool IsVisibilityPlaceholder = false,
-    string? VisibilityMessage = null,
-    MatrixRenderLimitsDefinition? MatrixLimits = null,
-    string? OversizeMessage = null,
-    string? EmptyMessage = null,
-    string? FilterLinkHint = null,
-    string? FilterLinkCssClass = null,
-    string? TopFilterScopeHint = null,
-    bool ShowChromeTitle = true,
-    /// <summary>The card's chrome — the domain definition passed through (fold,
-    /// slot_expand, bound_filters, hide_title), not splatted into loose fields.
-    /// ShowChromeTitle stays separate: it is the resolved title bit (catalog-prod
-    /// suppression, ResolvedCardChrome) — not expressible from the definition alone.</summary>
-    CardChromeDefinition? Chrome = null,
-    IReadOnlyDictionary<string, CardSlotRenderResult>? InteriorSlotRenders = null,
-    IReadOnlyList<ArchSpec.Modeling.Parse.Card.CardClickHandler>? ClickHandlers = null,
-    /// <summary>Граф (G), которым получены данные карточки: клик-значения конвертируются его инверсией.</summary>
-    DataFlowExecutionPath? FlowPath = null,
-    /// <summary>ADR-0119/0120: card-scoped field option domains resolved from the card's own stream/period.</summary>
-    FieldOptionsCatalog? LocalFieldOptions = null)
-{
-    public IReadOnlyList<string> ResolveFieldOptions(
-        string filterName,
-        Func<string, IReadOnlyList<string>> fallbackGlobalOptions)
-    {
-        if (LocalFieldOptions is not null &&
-            LocalFieldOptions.TryGetValue(filterName, out var localValues) &&
-            localValues.Count > 0)
-        {
-            return localValues;
-        }
-
-        return fallbackGlobalOptions(filterName);
-    }
-
-    public bool HasExpandedPayload => DetailChart is not null || DetailMatrix is not null;
-
-    public CardRenderResult ForView(bool detailView) =>
-        !detailView || !HasExpandedPayload
-            ? this
-            : this with
-            {
-                Chart = DetailChart ?? Chart,
-                Matrix = DetailMatrix ?? Matrix,
-            };
-}
+    string MermaidText,
+    string? Palette = null,
+    IReadOnlyList<ArchboardInteractionRule>? Interactions = null,
+    string? Error = null);

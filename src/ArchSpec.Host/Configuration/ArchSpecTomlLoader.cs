@@ -1,13 +1,11 @@
 using System.Text;
 using System.Text.Json;
-using ArchSpec.Abstractions.Hosting;
-using ArchSpec.Compiler.Contract;
 using ArchSpec.Host.Services.Abstractions;
 using Tomlyn;
 
 namespace ArchSpec.Host.Configuration;
 
-public sealed class ArchSpecTomlLoader(IReportCompiler reportCompiler) : IArchSpecTomlLoader
+public sealed class ArchSpecTomlLoader : IArchSpecTomlLoader
 {
     private static readonly TomlSerializerOptions SerializerOptions = new()
     {
@@ -22,326 +20,47 @@ public sealed class ArchSpecTomlLoader(IReportCompiler reportCompiler) : IArchSp
         }
 
         var text = File.ReadAllText(path, Encoding.UTF8);
-        if (path.EndsWith(".as", StringComparison.OrdinalIgnoreCase))
-        {
-            return LoadFromRuntimeModule(text, path);
-        }
-
-        RejectLegacyConnectorTomlKeys(text, path);
         return TomlSerializer.Deserialize<ArchSpecTomlRoot>(text, SerializerOptions)
             ?? new ArchSpecTomlRoot();
     }
 
-    private ArchSpecTomlRoot LoadFromRuntimeModule(string text, string path)
-    {
-        var doc = reportCompiler.ParseRuntime(text);
-        var root = new ArchSpecTomlRoot();
-        root.Plugins.DefaultProviderId = string.IsNullOrWhiteSpace(doc.DefaultProviderId)
-            ? "sqlserver"
-            : doc.DefaultProviderId;
-        root.Plugins.ActiveBundle = string.IsNullOrWhiteSpace(doc.ActiveBundle)
-            ? "standard"
-            : doc.ActiveBundle;
-
-        if (doc.Plugins.Count > 0)
-        {
-            root.Plugins.Bundles.Add(new PluginBundleTomlEntry
-            {
-                Name = root.Plugins.ActiveBundle,
-                Plugins = doc.Plugins.ToList(),
-            });
-        }
-
-        var loadedConnectorIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var p in doc.Providers)
-        {
-            root.Providers[p.Id] = new ProviderTomlSection
-            {
-                ConnectionString = p.ConnectionString,
-                CommandTimeoutSeconds = p.TimeoutSeconds,
-                MaxRows = p.MaxRows,
-            };
-
-            var connectorKind = string.IsNullOrWhiteSpace(p.Connector) ? p.Id : p.Connector;
-            if (!string.Equals(p.Id, connectorKind, StringComparison.OrdinalIgnoreCase) &&
-                !root.Providers.ContainsKey(connectorKind))
-            {
-                root.Providers[connectorKind] = new ProviderTomlSection
-                {
-                    ConnectionString = p.ConnectionString,
-                    CommandTimeoutSeconds = p.TimeoutSeconds,
-                    MaxRows = p.MaxRows,
-                };
-            }
-
-            if (loadedConnectorIds.Add(connectorKind))
-            {
-                var assemblyName = "ArchSpec.Connector.WitDb.dll";
-                root.Plugins.Load.Add(new PluginLoadTomlEntry
-                {
-                    Id = connectorKind,
-                    Assembly = assemblyName,
-                    Tier = "core",
-                    IsProvider = true,
-                });
-            }
-        }
-
-        if (loadedConnectorIds.Count == 0)
-        {
-            root.Plugins.Load.Add(new PluginLoadTomlEntry
-            {
-                Id = "witdb",
-                Assembly = "ArchSpec.Connector.WitDb.dll",
-                Tier = "core",
-                IsProvider = true,
-            });
-        }
-
-        root.Plugins.Load.Add(new PluginLoadTomlEntry
-        {
-            Id = "card_export",
-            Assembly = "ArchSpec.Plugin.Export.dll",
-            Tier = "extended",
-            IsProvider = false,
-        });
-
-        root.Plugins.Load.Add(new PluginLoadTomlEntry
-        {
-            Id = "command_bar",
-            Assembly = "ArchSpec.Plugin.Commands.dll",
-            Tier = "extended",
-            IsProvider = false,
-        });
-
-        root.Plugins.Load.Add(new PluginLoadTomlEntry
-        {
-            Id = "studio",
-            Assembly = "ArchSpec.Plugin.Studio.dll",
-            Tier = "extended",
-            IsProvider = false,
-        });
-
-        var dir = Path.GetDirectoryName(path);
-        var baseName = Path.GetFileNameWithoutExtension(path);
-        var skipLocal = string.Equals(
-            Environment.GetEnvironmentVariable("ARCHSPEC_SKIP_LOCAL_CONFIG"),
-            "1",
-            StringComparison.Ordinal);
-        if (!skipLocal &&
-            !string.IsNullOrWhiteSpace(dir) &&
-            !baseName.EndsWith(".local", StringComparison.OrdinalIgnoreCase))
-        {
-            var localDsPath = Path.Combine(dir, $"{baseName}.local.as");
-            if (File.Exists(localDsPath))
-            {
-                var localRoot = LoadFromRuntimeModule(File.ReadAllText(localDsPath, Encoding.UTF8), localDsPath);
-                root = Merge(root, localRoot);
-            }
-        }
-
-        return root;
-    }
-
-    private static void RejectLegacyConnectorTomlKeys(string text, string path)
-    {
-        if (text.Contains("[connectors.", StringComparison.OrdinalIgnoreCase)
-            || text.Contains("default_connector_id", StringComparison.OrdinalIgnoreCase)
-            || text.Contains("is_connector", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException(
-                $"Runtime manifest '{path}' uses removed keys ([connectors.*], default_connector_id, is_connector). " +
-                "Use [providers.*], default_provider_id, is_provider.");
-        }
-    }
-
     public ArchSpecTomlRoot Merge(ArchSpecTomlRoot root, ArchSpecTomlRoot overlay)
     {
-        if (!string.IsNullOrWhiteSpace(overlay.Host.Dashhost))
-        {
-            root.Host.Dashhost = overlay.Host.Dashhost;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.Host.DatabasePath))
-        {
-            root.Host.DatabasePath = overlay.Host.DatabasePath;
-        }
-
-        MergeCatalogGit(root.CatalogGit, overlay.CatalogGit);
+        if (!string.IsNullOrWhiteSpace(overlay.Host.ServiceName))
+            root.Host.ServiceName = overlay.Host.ServiceName;
+        if (!string.IsNullOrWhiteSpace(overlay.Host.ProductTitle))
+            root.Host.ProductTitle = overlay.Host.ProductTitle;
+        if (!string.IsNullOrWhiteSpace(overlay.Host.SpecDirectory))
+            root.Host.SpecDirectory = overlay.Host.SpecDirectory;
 
         if (!string.IsNullOrWhiteSpace(overlay.Access.ApiKey))
-        {
             root.Access.ApiKey = overlay.Access.ApiKey;
-        }
 
-        foreach (var (providerId, section) in overlay.Providers)
-        {
-            if (!root.Providers.TryGetValue(providerId, out var existing))
-            {
-                root.Providers[providerId] = section;
-                continue;
-            }
-
-            if (!string.IsNullOrWhiteSpace(section.ConnectionString))
-            {
-                existing.ConnectionString = section.ConnectionString;
-            }
-
-            if (section.CommandTimeoutSeconds > 0)
-            {
-                existing.CommandTimeoutSeconds = section.CommandTimeoutSeconds;
-            }
-
-            if (section.MaxRows > 0)
-            {
-                existing.MaxRows = section.MaxRows;
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.Plugins.DefaultProviderId))
-        {
-            root.Plugins.DefaultProviderId = overlay.Plugins.DefaultProviderId;
-        }
-
-        if (overlay.Plugins.Load.Count > 0)
-        {
-            root.Plugins.Load = overlay.Plugins.Load;
-        }
-
-        if (overlay.Plugins.Bundles.Count > 0)
-        {
-            root.Plugins.Bundles = overlay.Plugins.Bundles;
-        }
+        if (!string.IsNullOrWhiteSpace(overlay.Presentation.ColorScheme))
+            root.Presentation.ColorScheme = overlay.Presentation.ColorScheme;
+        if (!string.IsNullOrWhiteSpace(overlay.Presentation.Language))
+            root.Presentation.Language = overlay.Presentation.Language;
+        if (!string.IsNullOrWhiteSpace(overlay.Presentation.RenderStack))
+            root.Presentation.RenderStack = overlay.Presentation.RenderStack;
 
         if (!string.IsNullOrWhiteSpace(overlay.Plugins.ActiveBundle))
-        {
             root.Plugins.ActiveBundle = overlay.Plugins.ActiveBundle;
-        }
+        if (overlay.Plugins.Bundles.Count > 0)
+            root.Plugins.Bundles = overlay.Plugins.Bundles;
+        if (overlay.Plugins.Load.Count > 0)
+            root.Plugins.Load = overlay.Plugins.Load;
+
+        if (overlay.Links.Count > 0)
+            root.Links = overlay.Links;
 
         return root;
     }
 
     public IEnumerable<KeyValuePair<string, string?>> Flatten(ArchSpecTomlRoot root)
     {
-        if (!string.IsNullOrWhiteSpace(root.Dashboard.CatalogPath))
-        {
-            yield return new KeyValuePair<string, string?>("Dashboard:CatalogPath", root.Dashboard.CatalogPath);
-        }
-
-        foreach (var (providerId, section) in root.Providers)
-        {
-            if (!string.IsNullOrWhiteSpace(section.ConnectionString))
-            {
-                yield return new KeyValuePair<string, string?>(
-                    $"Providers:{ToPascalCase(providerId)}:ConnectionString",
-                    section.ConnectionString);
-            }
-
-            if (section.CommandTimeoutSeconds > 0)
-            {
-                yield return new KeyValuePair<string, string?>(
-                    $"Providers:{ToPascalCase(providerId)}:CommandTimeoutSeconds",
-                    section.CommandTimeoutSeconds.ToString());
-            }
-
-            if (section.MaxRows > 0)
-            {
-                yield return new KeyValuePair<string, string?>(
-                    $"Providers:{ToPascalCase(providerId)}:MaxRows",
-                    section.MaxRows.ToString());
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(root.Plugins.DefaultProviderId))
-        {
-            yield return new KeyValuePair<string, string?>(
-                "ArchSpec:DefaultProviderId",
-                root.Plugins.DefaultProviderId);
-        }
-
-        for (var i = 0; i < root.Plugins.Load.Count; i++)
-        {
-            var entry = root.Plugins.Load[i];
-            yield return new KeyValuePair<string, string?>(
-                $"ArchSpec:Plugins:{i}:Id",
-                entry.Id);
-            yield return new KeyValuePair<string, string?>(
-                $"ArchSpec:Plugins:{i}:Assembly",
-                entry.Assembly);
-        }
-    }
-
-    private static void MergeCatalogGit(CatalogGitTomlSection root, CatalogGitTomlSection overlay)
-    {
-        if (overlay.Enabled)
-        {
-            root.Enabled = true;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.Url))
-        {
-            root.Url = overlay.Url;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.Branch))
-        {
-            root.Branch = overlay.Branch;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.Path))
-        {
-            root.Path = overlay.Path;
-        }
-
-        if (overlay.PullIntervalMinutes > 0)
-        {
-            root.PullIntervalMinutes = overlay.PullIntervalMinutes;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.CacheDirectory))
-        {
-            root.CacheDirectory = overlay.CacheDirectory;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.Username))
-        {
-            root.Username = overlay.Username;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.Password))
-        {
-            root.Password = overlay.Password;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.SyncWebhookSecret))
-        {
-            root.SyncWebhookSecret = overlay.SyncWebhookSecret;
-        }
-
-        if (overlay.SyncAllowUnsigned)
-        {
-            root.SyncAllowUnsigned = true;
-        }
-
-        if (!string.IsNullOrWhiteSpace(overlay.SyncRepoSlug))
-        {
-            root.SyncRepoSlug = overlay.SyncRepoSlug;
-        }
-    }
-
-    private static string ToPascalCase(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return value;
-        }
-
-        if (value.Equals("sqlserver", StringComparison.OrdinalIgnoreCase))
-        {
-            return "SqlServer";
-        }
-
-        return char.ToUpperInvariant(value[0]) + value[1..];
+        yield return new KeyValuePair<string, string?>("ArchSpec:Access:ApiKey", root.Access.ApiKey);
+        yield return new KeyValuePair<string, string?>("ArchSpec:Presentation:ColorScheme", root.Presentation.ColorScheme);
+        yield return new KeyValuePair<string, string?>("ArchSpec:Presentation:Language", root.Presentation.Language);
+        yield return new KeyValuePair<string, string?>("ArchSpec:Presentation:RenderStack", root.Presentation.RenderStack);
     }
 }

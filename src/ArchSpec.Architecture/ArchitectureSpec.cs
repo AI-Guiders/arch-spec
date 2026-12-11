@@ -207,7 +207,6 @@ public sealed class ArchitectureSpecCompiler(
                             break;
 
                         case "colors":
-                        case "connect":
                             var cView = UnitGrammar.view(blk.Members);
                             foreach (var prop in cView.Properties)
                             {
@@ -295,8 +294,9 @@ public sealed class ArchitectureSpecCompiler(
             }
         }
 
-        var legendTexts = LoadLegendTexts(result);
-        var paletteColors = LoadPaletteColors(result, paletteId, diagnostics, primaryUnit?.Path ?? fallbackName, _workspace);
+        var embeddedStdlib = LoadEmbeddedPalettesAndTexts();
+        var legendTexts = LoadLegendTexts(result, embeddedStdlib.Texts);
+        var paletteColors = LoadPaletteColors(result, paletteId, diagnostics, primaryUnit?.Path ?? fallbackName, embeddedStdlib.Palettes);
 
         var spec = new ArchitectureSpec(
             name,
@@ -375,59 +375,71 @@ public sealed class ArchitectureSpecCompiler(
         return new Construct.Declaration<LayerDef>("layers", vocab, cellsToRow, constructRow);
     }
 
+    private sealed record EmbeddedStdlibDocs(
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Palettes,
+        IReadOnlyList<(string? Lang, IReadOnlyDictionary<string, string> Entries)> Texts);
+
+    private EmbeddedStdlibDocs LoadEmbeddedPalettesAndTexts()
+    {
+        var asm = typeof(ArchitectureSpecCompiler).Assembly;
+        var resourceFiles = asm.GetManifestResourceNames()
+            .Where(name => name.StartsWith("stdlib/palettes/", StringComparison.OrdinalIgnoreCase)
+                        || name.StartsWith("stdlib/texts/", StringComparison.OrdinalIgnoreCase))
+            .Select(name =>
+            {
+                using var stream = asm.GetManifestResourceStream(name)!;
+                using var reader = new StreamReader(stream);
+                return Tuple.Create(name, reader.ReadToEnd());
+            })
+            .ToArray();
+
+        var palettes = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        var texts = new List<(string? Lang, IReadOnlyDictionary<string, string> Entries)>();
+
+        if (resourceFiles.Length == 0)
+            return new EmbeddedStdlibDocs(palettes, texts);
+
+        var alphabet = LoadLanguage();
+        var defaultOpts = LanguageCompileOptionsModule.defaultFor(alphabet);
+        var opts = new LanguageCompileOptions(false, defaultOpts.ProjectOptions, defaultOpts.Grammars);
+        var compiled = LanguageCompiler.compileInMemory(alphabet, UnitProjectorRegistryModule.core, opts, resourceFiles);
+
+        foreach (var unit in compiled.Units)
+        {
+            var payload = UnwrapOption(unit.Payload);
+            if (payload is PaletteDocument pd)
+            {
+                palettes[pd.Id] = new Dictionary<string, string>(pd.Properties, StringComparer.OrdinalIgnoreCase);
+            }
+            else if (payload is TextsDocument td)
+            {
+                var lang = UnwrapOption(td.Language);
+                var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var b in td.Bindings)
+                {
+                    if (!string.IsNullOrWhiteSpace(b.Label))
+                        dict[b.Target.ToString()] = b.Label.Trim();
+                }
+                texts.Add((lang, dict));
+            }
+        }
+
+        return new EmbeddedStdlibDocs(palettes, texts);
+    }
+
     private static IReadOnlyDictionary<string, string> LoadPaletteColors(
         CompilationResult result,
         string? requestedPaletteId,
         List<CompiledUnitDiagnostic> diagnostics,
         string primaryPath,
-        ILanguageWorkspaceSource workspace)
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> embeddedPalettes)
     {
-        ArchSpec.Execution.Parsing.ArchSpecParser.EnsureModuleParsersRegistered();
-
-        var loadedPalettes = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-
-        void TryRegisterEmbeddedPalette(string rawText)
-        {
-            var (kind, _) = ArchSpec.Modeling.Parse.Document.UnitSource.tryKindAndId(rawText);
-            if (!string.Equals(kind, "palette", StringComparison.OrdinalIgnoreCase))
-                return;
-
-            var (id, props) = ArchSpec.Execution.Parsing.ArchSpecParser.ParsePaletteFile(rawText);
-            loadedPalettes[id] = props;
-        }
-
-        foreach (var path in ArchSpec.Modeling.Parse.Document.UnitSource.embeddedUnitPaths())
-        {
-            var raw = ArchSpec.Modeling.Parse.Document.UnitSource.tryReadRaw(path);
-            if (raw is not null && FSharpOption<string>.get_IsSome(raw))
-                TryRegisterEmbeddedPalette(raw.Value);
-        }
+        var loadedPalettes = new Dictionary<string, IReadOnlyDictionary<string, string>>(embeddedPalettes, StringComparer.OrdinalIgnoreCase);
 
         foreach (var unit in result.Units)
         {
-            var kind = UnwrapOption(unit.Kind);
-            if (!string.Equals(kind, "palette", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            var env = UnwrapOption(unit.Envelope);
-            if (env is null || !workspace.FileExists(unit.Path))
-                continue;
-
-            var textOpt = workspace.TryReadText(unit.Path);
-            if (textOpt is null || !FSharpOption<string>.get_IsSome(textOpt))
-                continue;
-
-            try
-            {
-                var (id, props) = ArchSpec.Execution.Parsing.ArchSpecParser.ParsePaletteFile(textOpt.Value);
-                loadedPalettes[id] = props;
-            }
-            catch (Exception ex)
-            {
-                diagnostics.Add(new CompiledUnitDiagnostic(
-                    unit.Path,
-                    new LanguageDiagnostic(new SourceSpan(0, 0, 0, 0), ex.Message, LanguageDiagnosticSeverity.Error, FSharpOption<string>.Some("ARCH008"))));
-            }
+            if (UnwrapOption(unit.Payload) is PaletteDocument pd)
+                loadedPalettes[pd.Id] = new Dictionary<string, string>(pd.Properties, StringComparer.OrdinalIgnoreCase);
         }
 
         if (!string.IsNullOrWhiteSpace(requestedPaletteId))
@@ -449,38 +461,12 @@ public sealed class ArchitectureSpecCompiler(
             : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static IReadOnlyDictionary<string, string> LoadLegendTexts(CompilationResult result)
+    private static IReadOnlyDictionary<string, string> LoadLegendTexts(
+        CompilationResult result,
+        IReadOnlyList<(string? Lang, IReadOnlyDictionary<string, string> Entries)> embeddedTexts)
     {
-        ArchSpec.Execution.Parsing.ArchSpecParser.EnsureModuleParsersRegistered();
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
         var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
-        var embeddedTexts = new List<(string? Lang, IReadOnlyDictionary<string, string> Entries)>();
-
-        foreach (var path in ArchSpec.Modeling.Parse.Document.UnitSource.embeddedUnitPaths())
-        {
-            var raw = ArchSpec.Modeling.Parse.Document.UnitSource.tryReadRaw(path);
-            if (raw is null || !FSharpOption<string>.get_IsSome(raw))
-                continue;
-
-            var (kind, _) = ArchSpec.Modeling.Parse.Document.UnitSource.tryKindAndId(raw.Value);
-            if (!string.Equals(kind, "texts", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            var doc = ArchSpec.Modeling.Parse.UnitProjector.projectAs<ArchSpec.Modeling.Parse.Texts.TextsDocument>(
-                ArchSpec.Modeling.Parse.Syntax.ArchSpecModuleKind.Texts,
-                raw.Value,
-                FSharpOption<string>.None);
-
-            var lang = UnwrapOption(doc.Language);
-            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var b in doc.Bindings)
-            {
-                if (!string.IsNullOrWhiteSpace(b.Label))
-                    dict[b.Target.ToString()] = b.Label.Trim();
-            }
-            embeddedTexts.Add((lang, dict));
-        }
 
         // Apply non-matching culture texts first, then matching culture texts on top
         foreach (var entry in embeddedTexts.OrderBy(e =>

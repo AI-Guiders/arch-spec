@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="No specs found." xml:space="preserve">
+    <value>No specs found.</value>
+  </data>
+  <data name="Add .as / .asproj files under specs/." xml:space="preserve">
+    <value>Add .as / .asproj files under specs/.</value>
+  </data>
+  <data name="Architecture layers" xml:space="preserve">
+    <value>Architecture layers</value>
+  </data>
+  <data name="Layers" xml:space="preserve">
+    <value>Layers</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="All layers" xml:space="preserve">
+    <value>All layers</value>
+  </data>
+  <data name="Spec" xml:space="preserve">
+    <value>Spec</value>
+  </data>
+  <data name="Color by" xml:space="preserve">
+    <value>Color by</value>
+  </data>
+  <data name="Engine" xml:space="preserve">
+    <value>Engine</value>
+  </data>
+  <data name="Edges" xml:space="preserve">
+    <value>Edges</value>
+  </data>
+  <data name="Path to .slnx / assemblies folder" xml:space="preserve">
+    <value>Path to .slnx / assemblies folder</value>
+  </data>
+  <data name="Checking..." xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="Verify code" xml:space="preserve">
+    <value>Verify code</value>
+  </data>
+  <data name="Spec errors:" xml:space="preserve">
+    <value>Spec errors:</value>
+  </data>
+  <data name="Allow rules" xml:space="preserve">
+    <value>Allow rules</value>
+  </data>
+  <data name="Deny rules" xml:space="preserve">
+    <value>Deny rules</value>
+  </data>
+  <data name="Violations" xml:space="preserve">
+    <value>Violations</value>
+  </data>
+  <data name="Layers and dependencies ({0})" xml:space="preserve">
+    <value>Layers and dependencies ({0})</value>
+  </data>
+  <data name="Click a node to focus the layer and its edges" xml:space="preserve">
+    <value>Click a node to focus the layer and its edges</value>
+  </data>
+  <data name="Focus: {0} (click again or reset)" xml:space="preserve">
+    <value>Focus: {0} (click again or reset)</value>
+  </data>
+  <data name="Reset focus ({0})" xml:space="preserve">
+    <value>Reset focus ({0})</value>
+  </data>
+  <data name="Fit width" xml:space="preserve">
+    <value>Fit width</value>
+  </data>
+  <data name="Fit" xml:space="preserve">
+    <value>Fit</value>
+  </data>
+  <data name="Layers ({0})" xml:space="preserve">
+    <value>Layers ({0})</value>
+  </data>
+  <data name="Layer" xml:space="preserve">
+    <value>Layer</value>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Edges ({0})" xml:space="preserve">
+    <value>Edges ({0})</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="Violations ({0})" xml:space="preserve">
+    <value>Violations ({0})</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Rule</value>
+  </data>
+  <data name="Project" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="Anchor" xml:space="preserve">
+    <value>Anchor</value>
+  </data>
+  <data name="Symbol" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="Diagram" xml:space="preserve">
+    <value>Diagram</value>
+  </data>
+  <data name="Drag to pan, wheel to zoom, click a node to focus" xml:space="preserve">
+    <value>Drag to pan, wheel to zoom, click a node to focus</value>
+  </data>
+  <data name="Zoom controls" xml:space="preserve">
+    <value>Zoom controls</value>
+  </data>
+  <data name="Zoom in" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="Zoom out" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+</root>

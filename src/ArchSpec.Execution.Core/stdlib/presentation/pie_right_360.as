@@ -1,7 +1,0 @@
-/// Круговая диаграмма (`pie`) с легендой справа и высотой `360px`.
-module presentation pie_right_360
-namespace ArchSpec.Std
-
-legend = right
-height = 360
-stretch_mode = fill

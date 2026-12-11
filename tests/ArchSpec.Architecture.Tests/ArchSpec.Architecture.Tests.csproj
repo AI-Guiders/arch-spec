@@ -21,12 +21,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ArchSpec.Host\ArchSpec.Host.csproj" />
-    <ProjectReference Include="..\..\src\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Viz\ArchSpec.Viz.csproj" />
-    <ProjectReference Include="..\..\src\ArchSpec.Filters\ArchSpec.Filters.csproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Surface.Blazor\ArchSpec.Surface.Blazor.csproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Composition\ArchSpec.Composition.csproj" />
-    <ProjectReference Include="..\..\src\ArchSpec.Execution.Compilation\ArchSpec.Execution.Compilation.csproj" />
+    <ProjectReference Include="..\..\src\ArchSpec.Modeling\ArchSpec.Modeling.fsproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Architecture.Composition\ArchSpec.Architecture.Composition.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,4 @@
+module project archspec
+namespace ArchSpec.Self
+
+source_roots = [ "." ]

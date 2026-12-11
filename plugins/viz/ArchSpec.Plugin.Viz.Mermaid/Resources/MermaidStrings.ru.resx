@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="No specs found." xml:space="preserve">
+    <value>Спецификации не найдены.</value>
+  </data>
+  <data name="Add .as / .asproj files under specs/." xml:space="preserve">
+    <value>Добавьте файлы .as / .asproj в каталог specs/.</value>
+  </data>
+  <data name="Architecture layers" xml:space="preserve">
+    <value>Слои архитектуры</value>
+  </data>
+  <data name="Layers" xml:space="preserve">
+    <value>Слои</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="All layers" xml:space="preserve">
+    <value>Все слои</value>
+  </data>
+  <data name="Spec" xml:space="preserve">
+    <value>Спека</value>
+  </data>
+  <data name="Color by" xml:space="preserve">
+    <value>Раскраска</value>
+  </data>
+  <data name="Engine" xml:space="preserve">
+    <value>Движок</value>
+  </data>
+  <data name="Edges" xml:space="preserve">
+    <value>Связи</value>
+  </data>
+  <data name="Path to .slnx / assemblies folder" xml:space="preserve">
+    <value>Путь к .slnx / папке сборок</value>
+  </data>
+  <data name="Checking..." xml:space="preserve">
+    <value>Проверка...</value>
+  </data>
+  <data name="Verify code" xml:space="preserve">
+    <value>Проверить код</value>
+  </data>
+  <data name="Spec errors:" xml:space="preserve">
+    <value>Ошибки спецификации:</value>
+  </data>
+  <data name="Allow rules" xml:space="preserve">
+    <value>Allow-правил</value>
+  </data>
+  <data name="Deny rules" xml:space="preserve">
+    <value>Deny-правил</value>
+  </data>
+  <data name="Violations" xml:space="preserve">
+    <value>Нарушений</value>
+  </data>
+  <data name="Layers and dependencies ({0})" xml:space="preserve">
+    <value>Слои и зависимости ({0})</value>
+  </data>
+  <data name="Click a node to focus the layer and its edges" xml:space="preserve">
+    <value>Клик по узлу фокусирует слой и его связи</value>
+  </data>
+  <data name="Focus: {0} (click again or reset)" xml:space="preserve">
+    <value>Фокус: {0} (кликните снова или сбросьте)</value>
+  </data>
+  <data name="Reset focus ({0})" xml:space="preserve">
+    <value>Сбросить фокус ({0})</value>
+  </data>
+  <data name="Fit width" xml:space="preserve">
+    <value>По ширине</value>
+  </data>
+  <data name="Fit" xml:space="preserve">
+    <value>Вписано</value>
+  </data>
+  <data name="Layers ({0})" xml:space="preserve">
+    <value>Слои ({0})</value>
+  </data>
+  <data name="Layer" xml:space="preserve">
+    <value>Слой</value>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Роль</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="Edges ({0})" xml:space="preserve">
+    <value>Связи ({0})</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>От</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>К</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>Комментарий</value>
+  </data>
+  <data name="Violations ({0})" xml:space="preserve">
+    <value>Нарушения ({0})</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Правило</value>
+  </data>
+  <data name="Project" xml:space="preserve">
+    <value>Проект</value>
+  </data>
+  <data name="Anchor" xml:space="preserve">
+    <value>Якорь</value>
+  </data>
+  <data name="Symbol" xml:space="preserve">
+    <value>Символ</value>
+  </data>
+  <data name="Diagram" xml:space="preserve">
+    <value>Диаграмма</value>
+  </data>
+  <data name="Drag to pan, wheel to zoom, click a node to focus" xml:space="preserve">
+    <value>Тяните мышью для панорамирования, колесо — зум, клик по узлу — фокус</value>
+  </data>
+  <data name="Zoom controls" xml:space="preserve">
+    <value>Управление масштабом</value>
+  </data>
+  <data name="Zoom in" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="Zoom out" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
+</root>

@@ -19,9 +19,9 @@ public interface IArchSpecContributorRegistry
 
     void AddScopeContributor(ScopeContributorDescriptor descriptor);
 
-    void AddFilterWidget(FilterWidgetContributorDescriptor descriptor);
+    void AddWidget(WidgetContributorDescriptor descriptor);
 
-    void RegisterFilterWidgetComponent(string widgetId, Type componentType);
+    void RegisterWidgetComponent(string widgetId, Type componentType);
 
     /// <summary>
     /// Registers the component the host renders for a well-known slot
@@ -65,15 +65,11 @@ public sealed record UnitKindContributorDescriptor(
 
 public sealed record VizCardToolbarDescriptor(string RendererId, Type ComponentType);
 
-/// <summary>Filter widget role contract (ADR-0118): the role + candidate domain
-/// declare WHAT the widget provides (selector over values/dates/numbers); the skin
-/// mode declares who paints it — cascade (stack paints via cascade/variables) or own
-/// (the widget ships structural css only... legacy `own` widgets still carry skin css,
-/// marked for migration).</summary>
-public sealed record FilterWidgetContributorDescriptor(
+/// <summary>UI widget role contract: the role + domain declare WHAT the widget provides;
+/// the skin mode declares who paints it — cascade or own.</summary>
+public sealed record WidgetContributorDescriptor(
     string PluginId,
     string WidgetId,
-    IReadOnlyList<string> FilterKinds,
     string Role = "selector",
     string Domain = "values",
     string Skin = "cascade");

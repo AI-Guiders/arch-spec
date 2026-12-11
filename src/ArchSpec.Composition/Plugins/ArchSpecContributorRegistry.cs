@@ -24,7 +24,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
     private readonly List<(string LogicalPath, string Content)> _embeddedUnits = [];
     private readonly Dictionary<string, ScopeContributorDescriptor> _scopeContributors =
         new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, FilterWidgetContributorDescriptor> _filterWidgets =
+    private readonly Dictionary<string, WidgetContributorDescriptor> _widgets =
         new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CardChromeContributorDescriptor> _cardChrome =
         new(StringComparer.OrdinalIgnoreCase);
@@ -42,7 +42,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
     private readonly Dictionary<string, Type> _vizToolbars = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Type> _cardChromeComponents = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Type> _PluginComponents = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, Type> _filterWidgetComponents = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Type> _widgetComponents = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<Type> _headComponents = [];
     private readonly List<Type> _scriptsComponents = [];
 
@@ -229,18 +229,18 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
         TrackPlugin(descriptor.PluginId);
     }
 
-    public void AddFilterWidget(FilterWidgetContributorDescriptor descriptor)
+    public void AddWidget(WidgetContributorDescriptor descriptor)
     {
-        if (!_filterWidgets.TryAdd(descriptor.WidgetId, descriptor))
+        if (!_widgets.TryAdd(descriptor.WidgetId, descriptor))
         {
             throw new InvalidOperationException(
-                $"Duplicate filter widget '{descriptor.WidgetId}' from plugin '{descriptor.PluginId}'.");
+                $"Duplicate widget '{descriptor.WidgetId}' from plugin '{descriptor.PluginId}'.");
         }
 
-        TrackPlugin(descriptor.PluginId, filterWidget: descriptor.WidgetId);
+        TrackPlugin(descriptor.PluginId, widget: descriptor.WidgetId);
     }
 
-    public void RegisterFilterWidgetComponent(string widgetId, Type componentType)
+    public void RegisterWidgetComponent(string widgetId, Type componentType)
     {
         if (string.IsNullOrWhiteSpace(widgetId))
         {
@@ -248,15 +248,15 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
         }
 
         // IComponent validation lives in the surface registries (ADR-0117): the kernel collects Type maps only.
-        if (!_filterWidgetComponents.TryAdd(widgetId, componentType))
+        if (!_widgetComponents.TryAdd(widgetId, componentType))
         {
-            throw new InvalidOperationException($"Duplicate filter widget component registration for '{widgetId}'.");
+            throw new InvalidOperationException($"Duplicate widget component registration for '{widgetId}'.");
         }
 
         TrackComponentAssembly(componentType);
     }
 
-    public IReadOnlyDictionary<string, Type> FilterWidgetComponents => _filterWidgetComponents;
+    public IReadOnlyDictionary<string, Type> WidgetComponents => _widgetComponents;
 
     public void AddCardChrome(CardChromeContributorDescriptor descriptor)
     {
@@ -430,7 +430,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
 
     public IReadOnlyDictionary<string, Type> PluginComponents => _PluginComponents;
 
-    public IReadOnlyDictionary<string, FilterWidgetContributorDescriptor> FilterWidgets => _filterWidgets;
+    public IReadOnlyDictionary<string, WidgetContributorDescriptor> Widgets => _widgets;
 
     public IReadOnlyList<PhraseTemplateDescriptor> PhraseTemplates =>
         _phraseTemplates.Values.ToList();
@@ -466,7 +466,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
                 .Select(x => $"{x.Scope}: {x.Pattern} -> {x.HandlerId}")
                 .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                 .ToList(),
-            FilterWidgets = _filterWidgets.Keys.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
+            Widgets = _widgets.Keys.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
             CardChromeBlocks = _cardChrome.Keys.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
             Commands = _commands
                 .Select(x => new ArchSpecCommandCapability
@@ -491,7 +491,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
                     InteractionHandlers = entry.InteractionHandlers.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
                     ActionHandlers = entry.ActionHandlers.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
                     PhraseTemplates = entry.PhraseTemplates.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
-                    FilterWidgets = entry.FilterWidgets.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
+                    Widgets = entry.Widgets.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
                     CardChromeBlocks = entry.CardChromeBlocks.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(),
                 })
                 .ToList(),
@@ -504,7 +504,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
         string? interactionHandler = null,
         string? actionHandler = null,
         string? phraseTemplate = null,
-        string? filterWidget = null,
+        string? widget = null,
         string? cardChrome = null,
         string? clickSource = null)
     {
@@ -539,9 +539,9 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
             entry.PhraseTemplates.Add(phraseTemplate);
         }
 
-        if (filterWidget is not null)
+        if (widget is not null)
         {
-            entry.FilterWidgets.Add(filterWidget);
+            entry.Widgets.Add(widget);
         }
 
         if (cardChrome is not null)
@@ -575,7 +575,7 @@ public sealed class ArchSpecContributorRegistry : IArchSpecContributorRegistry
 
         public HashSet<string> PhraseTemplates { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-        public HashSet<string> FilterWidgets { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> Widgets { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         public HashSet<string> CardChromeBlocks { get; } = new(StringComparer.OrdinalIgnoreCase);
     }

@@ -1,0 +1,41 @@
+@namespace ArchSpec.Plugin.Widgets.Builtins.Components.Shared
+@using ArchSpec.Abstractions.Viz
+@inject IRenderStackControlsSpecification StackControls
+
+<div class="filter filter-field @(Compact ? "filter-inline" : null) @(Combobox ? "filter-combobox-wrap" : null) @(NativeSelect ? "filter-select-wrap" : null)">
+    <DynamicComponent Type="StackControls.SelectorComponent"
+                      Parameters="@SelectorParams" />
+</div>
+
+@code {
+    private Dictionary<string, object?> SelectorParams => new()
+    {
+        ["Options"] = Options,
+        ["Selected"] = Selected,
+        ["SelectedChanged"] = SelectedChanged,
+        ["Disabled"] = Disabled,
+        ["SingleSelect"] = SingleSelect,
+        ["Density"] = NativeSelect ? "select" : (Combobox ? "collapsed" : "inline"),
+        ["Label"] = Label,
+    };
+
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter] public bool ShowLabel { get; set; } = true;
+
+    [Parameter] public bool Compact { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public bool Combobox { get; set; }
+
+    [Parameter] public bool NativeSelect { get; set; }
+
+    [Parameter] public bool SingleSelect { get; set; }
+
+    [Parameter] public IReadOnlyList<string> Options { get; set; } = [];
+
+    [Parameter] public HashSet<string> Selected { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    [Parameter] public EventCallback<HashSet<string>> SelectedChanged { get; set; }
+}

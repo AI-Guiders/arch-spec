@@ -1,82 +1,28 @@
 <Solution>
 
-  <Project Path="src\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
-
-  <Project Path="src\ArchSpec.Execution.Core\ArchSpec.Execution.Core.csproj" />
-  <Project Path="src\ArchSpec.Compiler.Contract\ArchSpec.Compiler.Contract.csproj" />
-  <Project Path="src\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
-  <Project Path="src\ArchSpec.Execution.Compilation\ArchSpec.Execution.Compilation.csproj" />
-
-  <Project Path="src\ArchSpec.Presentation\ArchSpec.Presentation.csproj" />
-
-  <Project Path="src\ArchSpec.Viz\ArchSpec.Viz.csproj" />
-
-  <Project Path="src\ArchSpec.Filters\ArchSpec.Filters.csproj" />
-
-  <Project Path="plugins\viz\ArchSpec.Plugin.Viz.Builtins\ArchSpec.Plugin.Viz.Builtins.csproj" />
-  <Project Path="plugins\filter\ArchSpec.Plugin.Filter.Builtins\ArchSpec.Plugin.Filter.Builtins.csproj" />
-
-  <Project Path="src\ArchSpec.Modeling.Core\ArchSpec.Modeling.Core.fsproj" />
-
-  <Project Path="src\ArchSpec.Modeling.Parse\ArchSpec.Modeling.Parse.fsproj" />
-
-  <Project Path="src\ArchSpec.CodeCenter\ArchSpec.CodeCenter.fsproj" />
-
-  <Project Path="src\ArchSpec.Modeling.Language.Adapters.ArchSpec\ArchSpec.Modeling.Language.Adapters.ArchSpec.fsproj" />
-
-  <Project Path="connectors\ArchSpec.Connector.WitDb\ArchSpec.Connector.WitDb.csproj" />
-  <Folder Name="/plugins/" />
-  <Folder Name="/plugins/filter/" />
-  <Folder Name="/plugins/viz/" />
   <Folder Name="/src/">
+    <Project Path="src/ArchSpec.Abstractions/ArchSpec.Abstractions.csproj" />
+    <Project Path="src/ArchSpec.Modeling/ArchSpec.Modeling.fsproj" />
+    <Project Path="src/ArchSpec.Architecture/ArchSpec.Architecture.csproj" />
+    <Project Path="src/ArchSpec.Architecture.Render/ArchSpec.Architecture.Render.csproj" />
+    <Project Path="src/ArchSpec.Architecture.Composition/ArchSpec.Architecture.Composition.csproj" />
+    <Project Path="src/ArchSpec.Viz/ArchSpec.Viz.csproj" />
     <Project Path="src/ArchSpec.Composition/ArchSpec.Composition.csproj" />
+    <Project Path="src/ArchSpec.Surface.Blazor/ArchSpec.Surface.Blazor.csproj" />
+    <Project Path="src/ArchSpec.Host/ArchSpec.Host.csproj" />
+    <Project Path="src/ArchSpec.Cli/ArchSpec.Cli.csproj" />
   </Folder>
 
-  <Project Path="src\ArchSpec.Analyzers\ArchSpec.Analyzers.csproj" />
+  <Folder Name="/plugins/">
+    <Project Path="plugins/engines/ArchSpec.Plugin.Engine.ArchUnitNet/ArchSpec.Plugin.Engine.ArchUnitNet.csproj" />
+    <Project Path="plugins/engines/ArchSpec.Plugin.Engine.Roslyn/ArchSpec.Plugin.Engine.Roslyn.csproj" />
+    <Project Path="plugins/viz/ArchSpec.Plugin.Viz.Mermaid/ArchSpec.Plugin.Viz.Mermaid.csproj" />
+    <Project Path="plugins/widgets/ArchSpec.Plugin.Widgets.Builtins/ArchSpec.Plugin.Widgets.Builtins.csproj" />
+    <Project Path="plugins/stack/ArchSpec.Stack.SelfMade/ArchSpec.Stack.SelfMade.csproj" />
+  </Folder>
 
-  <Project Path="src\ArchSpec.Surface.Blazor\ArchSpec.Surface.Blazor.csproj" />
-
-  <Project Path="src\ArchSpec.Host\ArchSpec.Host.csproj" />
-
-  <Project Path="src\ArchSpec.DocGen\ArchSpec.DocGen.csproj" />
-
-  <Project Path="src\ArchSpec.LanguageServer\ArchSpec.LanguageServer.csproj" />
-
-  <Project Path="src\ArchSpec.Cli\ArchSpec.Cli.csproj" />
-  <Project Path="src\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
-  <Project Path="src\ArchSpec.Architecture.Render\ArchSpec.Architecture.Render.csproj" />
-  <Project Path="src\ArchSpec.Architecture.Composition\ArchSpec.Architecture.Composition.csproj" />
-  <Project Path="plugins\engines\ArchSpec.Plugin.Engine.ArchUnitNet\ArchSpec.Plugin.Engine.ArchUnitNet.csproj" />
-  <Project Path="plugins\engines\ArchSpec.Plugin.Engine.Roslyn\ArchSpec.Plugin.Engine.Roslyn.csproj" />
-
-  <Project Path="plugins\ArchSpec.Plugin.Commands\ArchSpec.Plugin.Commands.csproj" />
-  <Project Path="plugins\ArchSpec.Plugin.Export\ArchSpec.Plugin.Export.csproj" />
-  <Project Path="plugins\ArchSpec.Plugin.Studio\ArchSpec.Plugin.Studio.csproj" />
-  <Project Path="plugins\ArchSpec.Plugin.ViewSwitch\ArchSpec.Plugin.ViewSwitch.csproj" />
-  <Project Path="plugins\stack\ArchSpec.Stack.SelfMade\ArchSpec.Stack.SelfMade.csproj" />
-
-  <Project Path="tests\ArchSpec.Analyzers.Tests\ArchSpec.Analyzers.Tests.csproj" />
-
-  <Project Path="tests\ArchSpec.Architecture.Tests\ArchSpec.Architecture.Tests.csproj" />
-
-  <Project Path="tests\ArchSpec.Core.Tests\ArchSpec.Core.Tests.csproj" />
-
-  <Project Path="tests\ArchSpec.Execution.Core.Tests\ArchSpec.Execution.Core.Tests.csproj" />
-
-  <Project Path="tests\ArchSpec.Modeling.Core.Tests\ArchSpec.Modeling.Core.Tests.fsproj" />
-
-  <Project Path="tests\ArchSpec.Modeling.Parse.Tests\ArchSpec.Modeling.Parse.Tests.fsproj" />
-
-  <Project Path="tests\ArchSpec.Modeling.Language.Adapters.ArchSpec.Tests\ArchSpec.Modeling.Language.Adapters.ArchSpec.Tests.fsproj" />
-
-  <Project Path="tests\ArchSpec.GdlEmit.Tests\ArchSpec.GdlEmit.Tests.csproj" />
-
-  <Project Path="tests\ArchSpec.Execution.Compilation.Tests\ArchSpec.Execution.Compilation.Tests.csproj" />
-
-  <Project Path="tests\ArchSpec.Platform.Session.Tests\ArchSpec.Platform.Session.Tests.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="tests/ArchSpec.Architecture.Tests/ArchSpec.Architecture.Tests.csproj" />
+  </Folder>
 
 </Solution>
-
-
-
-

@@ -1,14 +1,8 @@
-using ArchSpec.Abstractions.Data;
-
 namespace ArchSpec.Abstractions.Plugins;
 
-/// <summary>Display table for action handlers (copy/export). Rows carry the formatted display
-/// strings; TypedRows/ColumnKinds ride parallel for typed exports (xlsx numbers) — ADR-0079 §3.</summary>
 public sealed record ArchSpecTableData(
     IReadOnlyList<string> Columns,
-    IReadOnlyList<IReadOnlyList<string>> Rows,
-    IReadOnlyList<IReadOnlyList<DashValue>>? TypedRows = null,
-    IReadOnlyList<DashPrimitiveKind>? ColumnKinds = null);
+    IReadOnlyList<IReadOnlyList<string>> Rows);
 
 public sealed record ArchSpecActionContext(
     string CardId,

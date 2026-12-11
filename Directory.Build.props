@@ -21,6 +21,7 @@
     <UseLocalGuidersPlatform Condition="'$(UseLocalGuidersPlatform)' == '' and '$(ARCHSPEC_LOCAL_PLATFORM)' == 'true'">true</UseLocalGuidersPlatform>
     <GuidersPlatformRoot Condition="'$(GuidersPlatformRoot)' == ''">$(MSBuildThisFileDirectory)..\guiders-platform</GuidersPlatformRoot>
     <GuidersFSharpRoot Condition="'$(GuidersFSharpRoot)' == ''">$(MSBuildThisFileDirectory)..\guiders-fsharp</GuidersFSharpRoot>
+    <LangSpecRoot Condition="'$(LangSpecRoot)' == ''">$(MSBuildThisFileDirectory)..\lang-spec</LangSpecRoot>
     <GuidersCoreRoot Condition="'$(GuidersCoreRoot)' == ''">$(MSBuildThisFileDirectory)..\guiders-core</GuidersCoreRoot>
 
     <!-- F# 11 (.NET 11): enable parallel graph-based type checking, optimization, and IL codegen -->

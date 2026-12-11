@@ -55,10 +55,8 @@ public sealed class ArchSpecAccessMiddleware(
     private static bool IsAnonymousPath(PathString path)
     {
         if (path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWithSegments("/access", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWithSegments("/v1/admin/catalog/sync", StringComparison.OrdinalIgnoreCase))
+            path.StartsWithSegments("/access", StringComparison.OrdinalIgnoreCase))
         {
-            // catalog/sync has its own HMAC / X-Api-Key gate (ARCHSPEC-ADR-0041).
             return true;
         }
 

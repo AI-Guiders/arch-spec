@@ -1,7 +1,0 @@
-/// Кольцевая диаграмма (`donut`) с легендой справа и высотой `360px`.
-module presentation donut_right_360
-namespace ArchSpec.Std
-
-legend = right
-height = 360
-stretch_mode = fill

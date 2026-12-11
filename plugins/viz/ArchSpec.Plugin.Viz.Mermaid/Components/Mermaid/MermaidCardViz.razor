@@ -1,0 +1,101 @@
+@namespace ArchSpec.Plugin.Viz.Mermaid.Components.Mermaid
+@using ArchSpec.Viz
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@if (string.IsNullOrWhiteSpace(MermaidSource))
+{
+    <div class="empty-state">All clear (0 items).</div>
+}
+else
+{
+    <div class="mermaid-viz-shell" data-testid="mermaid-viz-@Context.Card.Id">
+        <div class="mermaid-viz-toolbar">
+            <button type="button" @onclick="ZoomOutAsync" title="Zoom out">−</button>
+            <span>@($"{Math.Round(_zoom * 100)}%")</span>
+            <button type="button" @onclick="ZoomInAsync" title="Zoom in">+</button>
+            <button type="button" @onclick="ResetZoomAsync" title="Reset zoom">100%</button>
+        </div>
+        <div class="mermaid-viz-viewport">
+            <div id="@DomId"
+                 class="mermaid-viz-canvas @(ClickEnabled ? "mermaid-viz-canvas--clickable" : null)">
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public CardVizRenderContext Context { get; set; } = default!;
+
+    private DotNetObjectReference<MermaidCardViz>? _selfRef;
+    private string? _lastRendered;
+    private double _zoom = 1.0;
+
+    private string DomId => $"mermaid_{Context.Card.Id}_card";
+
+    private bool ClickEnabled => Context.OnCardAction.HasDelegate;
+
+    private string? MermaidSource => Context.Card.MermaidText;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var source = MermaidSource;
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            _lastRendered = null;
+            return;
+        }
+
+        if (!firstRender && string.Equals(_lastRendered, source, StringComparison.Ordinal))
+            return;
+
+        _lastRendered = source;
+        _selfRef ??= DotNetObjectReference.Create(this);
+        try
+        {
+            await Js.InvokeVoidAsync("archspecMermaid.render", DomId, source, _selfRef, ClickEnabled);
+            if (Math.Abs(_zoom - 1.0) > 0.001)
+                await Js.InvokeVoidAsync("archspecMermaid.setZoom", DomId, _zoom);
+        }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    [JSInvokable]
+    public async Task HandleNodeClicked(string layerId, bool accumulate)
+    {
+        if (!ClickEnabled || string.IsNullOrWhiteSpace(layerId))
+            return;
+
+        var args = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["node"] = layerId,
+            ["accumulate"] = accumulate ? "true" : "false",
+        };
+        await Context.OnCardAction.InvokeAsync(new CardActionRequest(
+            Context.Card.Id,
+            accumulate ? "select_add" : "focus",
+            args));
+    }
+
+    private Task ZoomInAsync() => ApplyZoomAsync("archspecMermaid.zoomIn");
+    private Task ZoomOutAsync() => ApplyZoomAsync("archspecMermaid.zoomOut");
+    private Task ResetZoomAsync() => ApplyZoomAsync("archspecMermaid.fit");
+
+    private async Task ApplyZoomAsync(string fn)
+    {
+        try
+        {
+            await Js.InvokeVoidAsync(fn, DomId);
+        }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _selfRef?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

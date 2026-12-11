@@ -10,12 +10,6 @@ public static class ArchSpecPluginComponents
     /// <summary>Diagram component (supplied by a viz plugin) — used for any diagram, primary or from an inner slot.</summary>
     public const string CardDiagram = "card.diagram";
 
-    /// <summary>Filter widget component (supplied by a filter plugin).</summary>
-    public const string FilterWidget = "filter.widget";
-
-    /// <summary>Host command bar + palette component (supplied by the commands plugin).</summary>
-    public const string HostCommandBar = "host.command_bar";
-
-    /// <summary>Topbar link/launcher for ArchSpec Studio (supplied by the studio plugin).</summary>
-    public const string HostStudioLink = "host.studio_link";
+    /// <summary>Generic UI widget component (supplied by a widget plugin).</summary>
+    public const string Widget = "widget";
 }

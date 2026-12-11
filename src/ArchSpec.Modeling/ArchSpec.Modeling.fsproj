@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>ArchSpec.Modeling</RootNamespace>
+    <AssemblyName>ArchSpec.Modeling</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="SliceModel.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(LangSpecRoot)\src\AIGuiders.Platform.Modeling.Language.Parse\AIGuiders.Platform.Modeling.Language.Parse.fsproj" />
+  </ItemGroup>
+
+</Project>

@@ -15,10 +15,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
-    <ProjectReference Include="..\ArchSpec.Compiler.Contract\ArchSpec.Compiler.Contract.csproj" />
-    <ProjectReference Include="..\ArchSpec.Execution.Core\ArchSpec.Execution.Core.csproj" />
-    <ProjectReference Include="..\ArchSpec.Execution.Runtime\ArchSpec.Execution.Runtime.csproj" />
-    <ProjectReference Include="..\ArchSpec.Filters\ArchSpec.Filters.csproj" />
     <ProjectReference Include="..\ArchSpec.Viz\ArchSpec.Viz.csproj" />
   </ItemGroup>
 

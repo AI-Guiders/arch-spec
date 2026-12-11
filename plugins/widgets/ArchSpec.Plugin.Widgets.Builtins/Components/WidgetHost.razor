@@ -1,0 +1,28 @@
+@namespace ArchSpec.Plugin.Widgets.Builtins.Components
+@using ArchSpec.Viz
+@inject IWidgetComponentResolver WidgetResolver
+
+@if (_componentType is not null)
+{
+    <div data-testid="widget-@Context.Id">
+        <DynamicComponent @key="@($"{Context.Id}:{Context.WidgetId}:{Context.Options.Count}")"
+                          Type="_componentType"
+                          Parameters="_parameters" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public WidgetRenderContext Context { get; set; } = default!;
+
+    private Type? _componentType;
+    private Dictionary<string, object?> _parameters = new();
+
+    protected override void OnParametersSet()
+    {
+        _componentType = WidgetResolver.ResolveComponentType(Context.WidgetId);
+        _parameters = new Dictionary<string, object?>
+        {
+            ["Context"] = Context,
+        };
+    }
+}

@@ -23,18 +23,12 @@ public static class ArchSpecHostWebApplicationExtensions
         }
 
         app.UseMiddleware<ArchSpecAccessMiddleware>();
-        app.UseMiddleware<ArchSpecClientIdMiddleware>();
         app.UseArchSpecBlazorViewerFoundation();
 
         app.MapAccessEndpoints();
-        app.MapCatalogSyncEndpoints();
         app.MapPluginEndpoints();
 
         var contributorRegistry = app.Services.GetRequiredService<ArchSpec.Composition.Plugins.ArchSpecContributorRegistry>();
-
-        // One source of truth for routable assemblies: the core viewer surface plus every loaded
-        // plugin's assembly. The client-side <Router> reads the same set (Components/Routes.razor),
-        // so the two routers cannot drift — a plugin-owned @page is routable on both sides.
         var componentAssemblies = new HashSet<System.Reflection.Assembly>
         {
             typeof(SurfaceAssemblyMarker).Assembly,
@@ -42,9 +36,6 @@ public static class ArchSpecHostWebApplicationExtensions
         componentAssemblies.UnionWith(contributorRegistry.ComponentAssemblies);
 
         app.MapArchSpecBlazorViewer<App>(componentAssemblies.ToArray());
-
-        app.MapDevEndpoints();
-
         return app;
     }
 }

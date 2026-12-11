@@ -7,8 +7,6 @@ public sealed class ArchSpecPluginManifest
     public List<ArchSpecBundleDefinition> Bundles { get; set; } = [];
 
     public List<ArchSpecPluginLoadEntry> Plugins { get; set; } = [];
-
-    public string DefaultProviderId { get; set; } = "sqlserver";
 }
 
 public sealed class ArchSpecBundleDefinition
@@ -25,6 +23,4 @@ public sealed class ArchSpecPluginLoadEntry
     public string Assembly { get; set; } = string.Empty;
 
     public PluginTier Tier { get; set; } = PluginTier.Extended;
-
-    public bool IsProvider { get; set; }
 }

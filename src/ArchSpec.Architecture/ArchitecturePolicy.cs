@@ -279,15 +279,23 @@ public sealed class ArchitecturePolicy
             visible);
     }
 
-    public static ArchitectureScene SliceSceneForLayer(ArchitectureScene scene, LayerId focusLayer)
+    public static ArchitectureScene SliceSceneForLayer(ArchitectureScene scene, LayerId focusLayer) =>
+        SliceSceneForLayers(scene, [focusLayer]);
+
+    public static ArchitectureScene SliceSceneForLayers(ArchitectureScene scene, IReadOnlyCollection<LayerId> focusLayers)
     {
         ArgumentNullException.ThrowIfNull(scene);
+        ArgumentNullException.ThrowIfNull(focusLayers);
 
+        if (focusLayers.Count == 0)
+            return scene;
+
+        var focusSet = focusLayers.ToHashSet();
         var edges = scene.Edges
-            .Where(e => e.From.Equals(focusLayer) || e.To.Equals(focusLayer))
+            .Where(e => focusSet.Contains(e.From) || focusSet.Contains(e.To))
             .ToArray();
 
-        var activeIds = new HashSet<LayerId> { focusLayer };
+        var activeIds = new HashSet<LayerId>(focusSet);
         foreach (var e in edges)
         {
             activeIds.Add(e.From);
@@ -299,10 +307,11 @@ public sealed class ArchitecturePolicy
             .ToArray();
 
         if (nodes.Length == 0)
-            throw new ArgumentException($"Unknown layer '{focusLayer}' in scene '{scene.Title}'.", nameof(focusLayer));
+            return scene;
 
+        var suffix = string.Join("_", focusSet.Select(x => x.Value));
         return new ArchitectureScene(
-            $"{scene.Title}_{focusLayer.Value}",
+            $"{scene.Title}_{suffix}",
             scene.IsActual,
             DarkCockpit: false,
             nodes,

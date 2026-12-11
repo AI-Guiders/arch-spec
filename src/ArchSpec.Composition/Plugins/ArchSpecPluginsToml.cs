@@ -35,9 +35,6 @@ public static class ArchSpecPluginsToml
         return new ArchSpecPluginManifest
         {
             ActiveBundle = string.IsNullOrWhiteSpace(section.ActiveBundle) ? "standard" : section.ActiveBundle,
-            DefaultProviderId = string.IsNullOrWhiteSpace(section.DefaultProviderId)
-                ? "sqlserver"
-                : section.DefaultProviderId,
             Bundles = section.Bundles.Select(x => new ArchSpecBundleDefinition
                 {
                     Name = x.Name,
@@ -49,7 +46,6 @@ public static class ArchSpecPluginsToml
                     Id = x.Id,
                     Assembly = x.Assembly ?? string.Empty,
                     Tier = ParseTier(x.Tier),
-                    IsProvider = x.IsProvider,
                 })
                 .ToList(),
         };
@@ -72,8 +68,6 @@ public static class ArchSpecPluginsToml
     {
         public string? ActiveBundle { get; set; }
 
-        public string? DefaultProviderId { get; set; }
-
         public List<PluginsTomlBundle> Bundles { get; set; } = [];
 
         public List<PluginsTomlLoad> Load { get; set; } = [];
@@ -93,7 +87,5 @@ public static class ArchSpecPluginsToml
         public string? Assembly { get; set; }
 
         public string? Tier { get; set; }
-
-        public bool IsProvider { get; set; }
     }
 }

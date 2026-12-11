@@ -20,7 +20,7 @@ public sealed class ArchSpecPluginCapabilities
 
     public List<string> PhraseTemplates { get; set; } = [];
 
-    public List<string> FilterWidgets { get; set; } = [];
+    public List<string> Widgets { get; set; } = [];
 
     public List<string> CardChromeBlocks { get; set; } = [];
 
@@ -62,7 +62,7 @@ public sealed class LoadedPluginCapability
 
     public List<string> PhraseTemplates { get; set; } = [];
 
-    public List<string> FilterWidgets { get; set; } = [];
+    public List<string> Widgets { get; set; } = [];
 
     public List<string> CardChromeBlocks { get; set; } = [];
 }

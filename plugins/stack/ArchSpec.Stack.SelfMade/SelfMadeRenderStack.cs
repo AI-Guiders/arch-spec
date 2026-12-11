@@ -1,12 +1,9 @@
 using ArchSpec.Abstractions.Viz;
-using ArchSpec.Plugin.Filter.Builtins.Components.Shared;
 using ArchSpec.Stack.SelfMade.Components;
 
 namespace ArchSpec.Stack.SelfMade;
 
-/// <summary>
-/// Complete UI controls specification for the SelfMade render stack (ADR-0112 / ADR-0118).
-/// </summary>
+/// <summary>Complete UI controls specification for the SelfMade render stack.</summary>
 public sealed class SelfMadeStackControlsSpecification : IRenderStackControlsSpecification
 {
     public Type ViewSwitchComponent => typeof(SelfMadeCardViewSwitch);
@@ -19,38 +16,24 @@ public sealed class SelfMadeStackControlsSpecification : IRenderStackControlsSpe
 
     public bool UsesSidebarNavigation => false;
 
-    public Type FilterSelectorComponent => typeof(SelfMadeSelectorValues);
-
-    public Type FilterDateInputComponent => typeof(CultureAwareDateInput);
-
-    public Type FilterRangeInputComponent => typeof(RangeDateInput);
+    public Type SelectorComponent => typeof(SelfMadeSelectorValues);
 }
 
-/// <summary>
-/// SelfMade render stack (ADR-0112): the pre-Radzen visual language — every family is
-/// expressed by the builtin renderers (chartjs, table-html, scalar-html, matrix-canvas,
-/// gantt). Exactly how it looked before Radzen.
-/// </summary>
+/// <summary>SelfMade render stack: clean architectural surface without BI chart libraries.</summary>
 public sealed class SelfMadeRenderStack : IRenderStack
 {
     public string Name => "selfmade";
 
     public IReadOnlyDictionary<string, string> FamilyPlugins { get; } =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Chart"] = VizPluginIds.ChartJs,
-            ["Table"] = VizPluginIds.TableHtml,
-            ["Scalar"] = VizPluginIds.ScalarHtml,
-            ["Matrix"] = VizPluginIds.MatrixCanvas,
-            ["Gantt"] = VizPluginIds.GanttHtml,
-        };
-
-    public IReadOnlyDictionary<string, string> KindPlugins { get; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-    public Type? HeadComponent => typeof(SelfMadeStackHead);
+    public IReadOnlyDictionary<string, string> KindPlugins { get; } =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["mermaid"] = VizPluginIds.Mermaid,
+        };
 
-    public Type? ScriptsComponent => typeof(SelfMadeStackScripts);
+    public Type? HeadComponent => typeof(SelfMadeStackHead);
 
     public IRenderStackControlsSpecification Controls { get; } = new SelfMadeStackControlsSpecification();
 }

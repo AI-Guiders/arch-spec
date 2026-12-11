@@ -1,22 +1,38 @@
+@using Microsoft.AspNetCore.Components
 @inject ArchSpec.Composition.Plugins.ArchSpecContributorRegistry Contributors
 
-@* ADR-0086 surfaces-as-plugins: the routable assembly set is the core viewer surface plus every
-   loaded plugin's assembly — the same set the server hands to the Blazor endpoint builder
-   (ArchSpecHostWebApplicationExtensions). A plugin that ships an @page owns a first-class route;
-   the host never names a plugin type. Keep this list sourced from the registry, not from a literal:
-   a hardcoded list is how plugin pages become invisible to the client router. *@
 <Router AppAssembly="@typeof(Program).Assembly" AdditionalAssemblies="@RoutableAssemblies">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(ArchSpec.Surface.Blazor.Components.Layout.MainLayout)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        @{
+            var resolvedRoute = ResolveRoute(routeData);
+        }
+        <RouteView RouteData="@resolvedRoute" DefaultLayout="typeof(ArchSpec.Surface.Blazor.Components.Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="@resolvedRoute" Selector="h1" />
     </Found>
 </Router>
 
 @code {
-    // Interactive render mode is declared on routable pages.
     private System.Reflection.Assembly[] RoutableAssemblies =>
         new[] { typeof(ArchSpec.Surface.Blazor.SurfaceAssemblyMarker).Assembly }
             .Concat(Contributors.ComponentAssemblies)
             .Distinct()
             .ToArray();
+
+    private RouteData ResolveRoute(RouteData routeData)
+    {
+        if (routeData.PageType != typeof(ArchSpec.Surface.Blazor.Components.Pages.Home))
+        {
+            return routeData;
+        }
+
+        var portalPage = Contributors.ComponentAssemblies
+            .SelectMany(a => a.GetExportedTypes())
+            .FirstOrDefault(t => t.GetCustomAttributes(typeof(RouteAttribute), inherit: false)
+                .OfType<RouteAttribute>()
+                .Any(r => string.Equals(r.Template, "/architecture", StringComparison.OrdinalIgnoreCase)));
+
+        return portalPage is not null
+            ? new RouteData(portalPage, routeData.RouteValues)
+            : routeData;
+    }
 }
