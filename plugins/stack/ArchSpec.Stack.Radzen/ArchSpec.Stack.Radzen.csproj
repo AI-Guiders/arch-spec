@@ -14,4 +14,13 @@
     <ProjectReference Include="$(GuidersUiPlatformRoot)\src\AIGuiders.UI.Web.Blazor.Radzen\AIGuiders.UI.Web.Blazor.Radzen.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- CVE-2026-136568 (GHSA-rqwp-67g9-2w53): Radzen.Blazor 12.x pulls
+         Microsoft.AspNetCore.Components.Web 10.0.14 -> Components.Forms -> Microsoft.Extensions.Validation
+         10.0.14 (< 10.0.16, vulnerable). No 12.x release ships patched dependencies; pin the chain entry
+         to the patched December level (nearest-wins). Drop this pin once Radzen.Blazor >= 13.x is adopted
+         in AIGuiders.UI.Web.Blazor.Radzen (13.8.1 references Components.Web >= 10.0.16 / 11.0.1). -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+  </ItemGroup>
+
 </Project>
