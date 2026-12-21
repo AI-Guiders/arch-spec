@@ -97,6 +97,7 @@ public sealed class ArchitecturePolicyTests(ArchitectureOracleFixture fixture)
     private sealed class StubEngine(ObservedArchitecture observed) : IArchitectureEngine
     {
         public string Name => observed.EngineName;
+        public bool RequiresCompiledAssemblies => false;
         public ObservedArchitecture Observe(IReadOnlyList<LayerDef> layers, ArchitectureEngineOptions options) => observed;
     }
 }

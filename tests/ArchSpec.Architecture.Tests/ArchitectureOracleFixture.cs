@@ -47,7 +47,7 @@ public sealed class ArchitectureOracleFixture : IDisposable
         Path.Combine(RepoRoot, "specs", fileName);
 
     public ArchitectureSpec LoadFixtureSpec(string fileName) =>
-        Compiler.CompileFile(FixturePath(fileName));
+        Compiler.Compile(FixturePath(fileName));
 
     public EngineReport VerifyWith(string engineName, ArchitectureSpec spec, ArchitectureEngineOptions options) =>
         new ArchitecturePolicy(spec).Evaluate(GetEngine(engineName).Observe(spec.Layers, options));

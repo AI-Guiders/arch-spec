@@ -1,0 +1,46 @@
+.arch-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 8px;
+  background: var(--surface, #161b22);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.arch-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.arch-legend-swatch {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  border: 1.5px solid;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.arch-legend-arrow {
+  flex: 0 0 22px;
+  display: block;
+}
+
+.arch-legend-sep {
+  height: 1px;
+  margin: 2px 0;
+  background: rgba(128, 128, 128, 0.28);
+}
+
+.arch-legend-label {
+  color: inherit;
+  min-width: 0;
+  overflow-wrap: break-word;
+}

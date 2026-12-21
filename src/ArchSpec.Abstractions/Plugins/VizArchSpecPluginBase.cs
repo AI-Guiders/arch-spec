@@ -1,4 +1,4 @@
-using ArchSpec.Abstractions.Viz;
+using ArchSpec.Abstractions.Visualization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

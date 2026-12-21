@@ -30,6 +30,7 @@ public interface IRoslynProjectSource
 {
     IReadOnlyList<RoslynSourceProject> ResolveProjects(ArchitectureEngineOptions options);
     IReadOnlyList<string> GetTrustedPlatformAssemblyPaths();
+    IReadOnlyList<ObservedProjectInfo> ResolveProjectInfos(ArchitectureEngineOptions options) => [];
 }
 
 internal sealed record CompiledProject(

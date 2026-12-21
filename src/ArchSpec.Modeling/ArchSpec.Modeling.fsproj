@@ -9,10 +9,32 @@
 
   <ItemGroup>
     <Compile Include="SliceModel.fs" />
+    <Compile Include="Architecture\SpecModels.fs" />
+    <Compile Include="Architecture\Contracts.fs" />
+    <Compile Include="Architecture\Matching.fs" />
+    <Compile Include="Architecture\Policy.fs" />
+    <Compile Include="Architecture\ArchitectureSpec.fs" />
+    <Compile Include="Architecture\ArchboardSpec.fs" />
+    <Compile Include="Architecture\AspecScaffold.fs" />
+    <Compile Include="Architecture\AspecReverse.fs" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
+    <ProjectReference Include="$(GuidersUiPlatformRoot)\src\AIGuiders.UI.Layout\AIGuiders.UI.Layout.fsproj" />
     <ProjectReference Include="$(LangSpecRoot)\src\AIGuiders.Platform.Modeling.Language.Parse\AIGuiders.Platform.Modeling.Language.Parse.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.LanguageIntelligence.Relations\AIGuiders.Platform.Modeling.LanguageIntelligence.Relations.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.Notations.Bracket\AIGuiders.Platform.Modeling.Notations.Bracket.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.Paths\AIGuiders.Platform.Modeling.Paths.fsproj" />
+    <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.Core\AIGuiders.Platform.Modeling.Core.fsproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\specs\architecture.lang" Link="specs\architecture.lang" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="stdlib\**\*.as">
+      <LogicalName>stdlib/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)</LogicalName>
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

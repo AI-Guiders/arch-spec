@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
-    <ProjectReference Include="..\ArchSpec.Viz\ArchSpec.Viz.csproj" />
+    <ProjectReference Include="..\ArchSpec.Visualization\ArchSpec.Visualization.csproj" />
   </ItemGroup>
 
 </Project>

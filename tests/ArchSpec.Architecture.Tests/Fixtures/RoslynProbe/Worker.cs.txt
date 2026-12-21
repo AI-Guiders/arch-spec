@@ -1,0 +1,2 @@
+namespace Probe.Execution;
+public sealed class Worker { public int Run() => 42; }

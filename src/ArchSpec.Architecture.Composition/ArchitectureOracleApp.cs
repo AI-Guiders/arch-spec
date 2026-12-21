@@ -173,7 +173,7 @@ public sealed class ArchitectureOracleApp(
     private ArchitectureSpec? CompileSpecOrFail(CliOptions opts)
     {
         var specPath = opts.Require("--spec");
-        var spec = compiler.CompileFile(specPath, opts.LangPath);
+        var spec = compiler.Compile(specPath, opts.LangPath);
 
         foreach (var d in spec.Diagnostics)
         {

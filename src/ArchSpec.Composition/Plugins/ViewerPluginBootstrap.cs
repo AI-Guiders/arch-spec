@@ -1,6 +1,6 @@
 using ArchSpec.Abstractions.Plugins;
 using ArchSpec.Composition.Plugins.Builtins;
-using ArchSpec.Viz;
+using ArchSpec.Visualization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

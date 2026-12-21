@@ -26,10 +26,7 @@ public sealed class RoslynProbeTests(ArchitectureOracleFixture fixture)
             [
                 new RoslynSourceFile(
                     "Worker.cs",
-                    """
-                    namespace Probe.Execution;
-                    public sealed class Worker { public int Run() => 42; }
-                    """)
+                    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "RoslynProbe", "Worker.cs.txt")))
             ],
             MetadataReferencePaths: []);
 
@@ -43,16 +40,7 @@ public sealed class RoslynProbeTests(ArchitectureOracleFixture fixture)
             [
                 new RoslynSourceFile(
                     "ModelProbe.cs",
-                    """
-                    using System.IO;
-                    using Probe.Execution;
-                    namespace Probe.Modeling;
-                    public sealed class ModelProbe
-                    {
-                        public bool Check() => File.Exists("a");
-                        public int Bad() => new Worker().Run();
-                    }
-                    """)
+                    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "RoslynProbe", "ModelProbe.cs.txt")))
             ],
             MetadataReferencePaths: []);
 

@@ -5,6 +5,8 @@ public static class ViewerShellSlotIds
 {
     public const string Brand = "brand";
     public const string Nav = "nav";
+    public const string Toolbar = "toolbar";
+    public const string ToolbarActions = "toolbar_actions";
     public const string ExternalLinks = "external_links";
     public const string Help = "help";
     public const string Settings = "settings";
@@ -13,6 +15,11 @@ public static class ViewerShellSlotIds
 
 /// <summary>One shell grid slot: slot id plus grid placement (row/col/span).</summary>
 public sealed record ViewerShellSlot(string SlotId, int Row, int Col, int Span);
+
+public interface IHostShellSlotProvider
+{
+    IReadOnlyList<ViewerShellSlot> GetShellSlots();
+}
 
 /// <summary>Host shell chrome configuration.</summary>
 public interface IViewerShellChrome

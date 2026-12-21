@@ -21,19 +21,18 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ArchSpec.Host\ArchSpec.Host.csproj" />
-    <ProjectReference Include="..\..\src\ArchSpec.Viz\ArchSpec.Viz.csproj" />
+    <ProjectReference Include="..\..\src\ArchSpec.Visualization\ArchSpec.Visualization.csproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Surface.Blazor\ArchSpec.Surface.Blazor.csproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Composition\ArchSpec.Composition.csproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Modeling\ArchSpec.Modeling.fsproj" />
     <ProjectReference Include="..\..\src\ArchSpec.Architecture.Composition\ArchSpec.Architecture.Composition.csproj" />
+    <ProjectReference Include="..\..\src\ArchSpec.Testing\ArchSpec.Testing.fsproj" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="..\..\specs\architecture.lang" Link="specs\architecture.lang" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\ASpec\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\architecture\host-source-guards.json" Link="host-source-guards.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <None Include="Fixtures\RoslynProbe\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\architecture\host-ui-cyrillic-baseline.json" Link="host-ui-cyrillic-baseline.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

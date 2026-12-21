@@ -1,0 +1,184 @@
+.arch-wb {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: calc(100vh - 4.25rem);
+  padding: 0 0.75rem 0.75rem;
+  box-sizing: border-box;
+}
+
+.arch-wb-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arch-wb-controls {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.arch-wb-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.arch-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+}
+
+.arch-field > span {
+  opacity: 0.65;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.arch-field select {
+  padding: 0.32rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.16));
+  background: var(--input-bg, #0d1117);
+  color: inherit;
+  font-size: 0.82rem;
+}
+
+.arch-btn {
+  padding: 0.34rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  background: rgba(96, 165, 250, 0.16);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.arch-btn:hover:not(:disabled) {
+  background: rgba(96, 165, 250, 0.28);
+}
+
+.arch-btn-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.arch-btn-ghost {
+  border-color: var(--border-color, rgba(255, 255, 255, 0.16));
+  background: transparent;
+}
+
+.arch-btn-warn {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+}
+
+.arch-btn-warn.is-active {
+  background: rgba(248, 113, 113, 0.26);
+}
+
+.arch-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.16));
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.arch-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border: none;
+  border-right: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+
+.arch-zoom-btn:last-child {
+  border-right: none;
+}
+
+.arch-zoom-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.arch-zoom-btn.is-active {
+  background: rgba(96, 165, 250, 0.24);
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+.arch-wb-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.arch-wb-canvas {
+  position: relative;
+  height: calc(100vh - 5rem);
+  min-height: 460px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  background-color: var(--surface, #0d1117);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.arch-wb-canvas .mermaid-viz-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.arch-wb-legend-overlay {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 240px;
+  max-height: calc(100% - 1.5rem);
+  overflow-y: auto;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.arch-wb-dock {
+  max-height: calc(100vh - 5rem);
+  overflow: auto;
+}
+
+.arch-wb-status {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(22, 27, 34, 0.9);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  font-size: 0.76rem;
+  color: #fca5a5;
+}
+
+.arch-status-pill {
+  font-weight: 600;
+}

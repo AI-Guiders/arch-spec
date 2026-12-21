@@ -9,7 +9,7 @@
     <Description>Data acquisition, DI composition, and CLI/Host facade for ArchSpec architecture verification and rendering.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
+    <ProjectReference Include="..\ArchSpec.Modeling\ArchSpec.Modeling.fsproj" />
     <ProjectReference Include="..\ArchSpec.Architecture.Render\ArchSpec.Architecture.Render.csproj" />
     <ProjectReference Include="..\..\plugins\engines\ArchSpec.Plugin.Engine.ArchUnitNet\ArchSpec.Plugin.Engine.ArchUnitNet.csproj" />
     <ProjectReference Include="..\..\plugins\engines\ArchSpec.Plugin.Engine.Roslyn\ArchSpec.Plugin.Engine.Roslyn.csproj" />
@@ -17,7 +17,7 @@
     <ProjectReference Include="$(GuidersFSharpRoot)\src\AIGuiders.Platform.Modeling.Ide.Session\AIGuiders.Platform.Modeling.Ide.Session.fsproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="FSharp.Core" Version="11.0.101" />
+    <PackageReference Include="FSharp.Core" Version="11.0.102" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
   </ItemGroup>
 </Project>

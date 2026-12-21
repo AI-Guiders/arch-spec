@@ -1,5 +1,10 @@
 using System.Numerics;
+using AIGuiders.Platform.Modeling.Language;
+using AIGuiders.Platform.Modeling.LanguageIntelligence.Relations;
+using AIGuiders.Platform.Modeling.Paths;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace ArchSpec.Architecture.Engines.Roslyn;
 
@@ -12,6 +17,7 @@ public sealed class RoslynEngine(IRoslynProjectSource projectSource) : IArchitec
         new(() => RoslynProjectCompiler.BuildBclReferences(projectSource.GetTrustedPlatformAssemblyPaths()));
 
     public string Name => "roslyn";
+    public bool RequiresCompiledAssemblies => false;
 
     public ObservedArchitecture Observe(IReadOnlyList<LayerDef> layers, ArchitectureEngineOptions options) =>
         Observe(layers, options, inlineProjects: null);
@@ -79,6 +85,10 @@ public sealed class RoslynEngine(IRoslynProjectSource projectSource) : IArchitec
             });
 
         var totalTypes = compiled.Sum(c => c.DeclaredTypes.Count);
+        var projectInfos = inlineProjects is { Count: > 0 }
+            ? inlineProjects.Select(p => new ObservedProjectInfo(p.AssemblyName, LanguageIds.Csharp, p.ProjectPath)).ToArray()
+            : _projectSource.ResolveProjectInfos(options);
+
         return BuildObservedArchitecture(
             Name,
             layers,
@@ -86,6 +96,7 @@ public sealed class RoslynEngine(IRoslynProjectSource projectSource) : IArchitec
             assemblyLayerMask,
             refLayerMask,
             compiled,
+            projectInfos,
             totalTypes,
             effectiveRoot,
             options);
@@ -98,6 +109,7 @@ public sealed class RoslynEngine(IRoslynProjectSource projectSource) : IArchitec
         ulong assemblyLayerMask,
         ulong refLayerMask,
         IReadOnlyList<CompiledProject> compiled,
+        IReadOnlyList<ObservedProjectInfo> projectInfos,
         int totalTypes,
         string? repoRoot,
         ArchitectureEngineOptions options)
@@ -259,6 +271,35 @@ public sealed class RoslynEngine(IRoslynProjectSource projectSource) : IArchitec
             }
         }
 
+        var projectsByName = new Dictionary<string, ObservedProjectInfo>(StringComparer.OrdinalIgnoreCase);
+        foreach (var proj in compiled)
+        {
+            var relPath = !string.IsNullOrWhiteSpace(proj.Project.ProjectPath) && !string.IsNullOrWhiteSpace(repoRoot)
+                ? Path.GetRelativePath(repoRoot, proj.Project.ProjectPath).Replace('\\', '/')
+                : proj.Project.ProjectPath;
+            projectsByName[proj.Project.AssemblyName] = new ObservedProjectInfo(proj.Project.AssemblyName, LanguageIds.Csharp, relPath);
+        }
+
+        foreach (var info in projectInfos)
+        {
+            projectsByName[info.ProjectName] = info;
+            if (layersByProject.ContainsKey(info.ProjectName))
+                continue;
+
+            var layerSet = new HashSet<LayerId>();
+            foreach (var fi in EnumerateBits(internalMask))
+            {
+                if (MatchesAssemblyPatterns(info.ProjectName, layers[fi]))
+                {
+                    layerSet.Add(layers[fi].Id);
+                    layerProjectCounts[fi]++;
+                }
+            }
+
+            if (layerSet.Count > 0)
+                layersByProject[info.ProjectName] = layerSet;
+        }
+
         var layerStats = new Dictionary<LayerId, ObservedLayerStats>();
         for (var i = 0; i < n; i++)
         {
@@ -284,6 +325,8 @@ public sealed class RoslynEngine(IRoslynProjectSource projectSource) : IArchitec
             }
         }
 
+        var guardFindings = EvaluateGuards(options.Guards, compiled, layersByProject, repoRoot);
+
         return new ObservedArchitecture(
             engineName,
             compiled.Count,
@@ -291,7 +334,123 @@ public sealed class RoslynEngine(IRoslynProjectSource projectSource) : IArchitec
             layerStats,
             observedEdges,
             new ObservedDependencyGraph(edgesByProject, layersByProject),
-            []);
+            [],
+            projectsByName,
+            guardFindings);
+    }
+
+    private static IReadOnlyList<ObservedGuardFinding> EvaluateGuards(
+        IReadOnlyList<GuardRule>? guards,
+        IReadOnlyList<CompiledProject> compiled,
+        IReadOnlyDictionary<string, IReadOnlySet<LayerId>> layersByProject,
+        string? repoRoot)
+    {
+        if (guards is null || guards.Count == 0)
+            return [];
+
+        var findings = new List<ObservedGuardFinding>();
+        foreach (var guard in guards)
+        {
+            foreach (var proj in compiled)
+            {
+                var projName = proj.Project.AssemblyName;
+                if (!layersByProject.TryGetValue(projName, out var layerIds) || !layerIds.Contains(guard.Scope))
+                    continue;
+
+                if (guard.Target is GuardTarget.SyntaxKinds skTarget)
+                {
+                    var kinds = new HashSet<SyntaxKind>();
+                    foreach (var t in skTarget.kinds)
+                    {
+                        if (Enum.TryParse<SyntaxKind>(t, ignoreCase: true, out var sk))
+                            kinds.Add(sk);
+                    }
+                    if (kinds.Count == 0)
+                        continue;
+
+                    foreach (var tree in proj.Compilation.SyntaxTrees)
+                    {
+                        var filePath = tree.FilePath ?? string.Empty;
+                        if (string.IsNullOrWhiteSpace(filePath)
+                            || filePath.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)
+                            || filePath.Contains("/obj/", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        var relPath = RoslynSymbolHelpers.NormalizeAnchorFilePath(filePath, repoRoot);
+                        var docRef = DocumentRef.NewFile(LogicalPath.Create(relPath));
+
+                        var root = tree.GetRoot();
+                        foreach (var token in root.DescendantTokens())
+                        {
+                            if (!kinds.Contains(token.Kind()))
+                                continue;
+
+                            var lineSpan = token.GetLocation().GetLineSpan();
+                            var lineStart = lineSpan.StartLinePosition.Line + 1;
+                            var lineEnd = lineSpan.EndLinePosition.Line + 1;
+                            var member = ResolveEnclosingMemberName(token.Parent) ?? string.Empty;
+                            var specAnchor = DependencySyntaxWalker.BuildCodeEditSpec(docRef, member, null, lineStart, lineEnd);
+                            findings.Add(new ObservedGuardFinding(
+                                guard.Id,
+                                guard.Scope,
+                                new ViolationWitness(projName, $"{token.Kind()} at {relPath}:{lineStart}", CodeEditAnchor: specAnchor)));
+                        }
+
+                        foreach (var node in root.DescendantNodes())
+                        {
+                            if (!kinds.Contains(node.Kind()))
+                                continue;
+
+                            var lineSpan = node.GetLocation().GetLineSpan();
+                            var lineStart = lineSpan.StartLinePosition.Line + 1;
+                            var lineEnd = lineSpan.EndLinePosition.Line + 1;
+                            var member = ResolveEnclosingMemberName(node) ?? string.Empty;
+                            var specAnchor = DependencySyntaxWalker.BuildCodeEditSpec(docRef, member, null, lineStart, lineEnd);
+                            findings.Add(new ObservedGuardFinding(
+                                guard.Id,
+                                guard.Scope,
+                                new ViolationWitness(projName, $"{node.Kind()} at {relPath}:{lineStart}", CodeEditAnchor: specAnchor)));
+                        }
+                    }
+                }
+                else if (guard.Target is GuardTarget.ApiSymbols apiTarget)
+                {
+                    foreach (var dep in proj.Dependencies)
+                    {
+                        var targetSym = dep.TargetFullName ?? dep.TargetNamespace ?? string.Empty;
+                        if (string.IsNullOrWhiteSpace(targetSym))
+                            continue;
+
+                        if (apiTarget.patterns.Any(pat => LayerMatcher.MatchesNamespaceOrGlob(pat, targetSym)))
+                        {
+                            findings.Add(new ObservedGuardFinding(
+                                guard.Id,
+                                guard.Scope,
+                                new ViolationWitness(projName, targetSym, CodeEditAnchor: dep.CodeEditSpec, FallbackLocation: dep.Detail)));
+                        }
+                    }
+                }
+            }
+        }
+
+        return findings;
+    }
+
+    private static string? ResolveEnclosingMemberName(SyntaxNode? node)
+    {
+        for (var cur = node; cur is not null; cur = cur.Parent)
+        {
+            switch (cur)
+            {
+                case MethodDeclarationSyntax m: return m.Identifier.Text;
+                case ConstructorDeclarationSyntax c: return c.Identifier.Text;
+                case PropertyDeclarationSyntax p: return p.Identifier.Text;
+                case BaseTypeDeclarationSyntax t: return t.Identifier.Text;
+            }
+        }
+        return null;
     }
 
     private static void RecordWitnesses(

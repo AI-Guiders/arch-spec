@@ -10,6 +10,6 @@
     <Description>ELK and architecture-beta scene render pipeline for ArchSpec.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
+    <ProjectReference Include="..\ArchSpec.Modeling\ArchSpec.Modeling.fsproj" />
   </ItemGroup>
 </Project>

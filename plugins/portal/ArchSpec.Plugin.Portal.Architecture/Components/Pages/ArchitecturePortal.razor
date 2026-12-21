@@ -1,0 +1,565 @@
+@page "/architecture"
+@namespace ArchSpec.Plugin.Portal.Architecture.Components.Pages
+@using AIGuiders.UI.Layout
+@using AIGuiders.UI.Web.Blazor.Components.Layout
+@using ArchSpec.Abstractions.Navigation
+@using ArchSpec.Abstractions.Plugins
+@using ArchSpec.Abstractions.Visualization
+@using ArchSpec.Architecture
+@using ArchSpec.Plugin.Portal.Architecture.Resources
+@using ArchSpec.Plugin.Portal.Architecture.Services
+@using global::Radzen
+@using global::Radzen.Blazor
+@using Microsoft.AspNetCore.Components.Sections
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject ArchitecturePortalService Portal
+@inject ICardVizDisplayState VizDisplayState
+@inject IEnumerable<ICodeNavigator> CodeNavigators
+@inject IStringLocalizer<PortalStrings> Loc
+@inject IJSRuntime Js
+
+<PageTitle>@(_snapshot is null ? "ArchSpec" : $"ArchSpec — {_snapshot.SpecName}")</PageTitle>
+
+<div class="arch-wb">
+    @if (_specs.Count == 0 && _snapshot is null)
+    {
+        <div class="alert" role="alert">
+            <strong>@Loc["No specs found."]</strong>
+            <p>@Loc["Add .as / .asproj files under specs/."]</p>
+        </div>
+    }
+    else
+    {
+        <SectionContent SectionName="host-topbar-tools">
+            <div class="arch-wb-toolbar">
+                <div class="arch-wb-controls">
+                    <RadzenDropDown TValue="string"
+                                    Data="@_specs"
+                                    TextProperty="Label"
+                                    ValueProperty="FullPath"
+                                    Value="@_selectedSpecPath"
+                                    Change="@(v => OnSpecValueChanged(Convert.ToString(v)))"
+                                    AllowClear="false"
+                                    Placeholder="@Loc["Spec"]"
+                                    title="@Loc["Spec"]"
+                                    Style="width: 7.5rem; height: 2rem;" />
+
+                    <RadzenDropDown TValue="string"
+                                    Data="@(_snapshot?.Layers ?? [])"
+                                    TextProperty="LayerId"
+                                    ValueProperty="LayerId"
+                                    Value="@SelectedLayerValue"
+                                    Change="@OnLayerDropdownChanged"
+                                    AllowClear="true"
+                                    AllowFiltering="true"
+                                    FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                    Placeholder="@Loc["All layers"]"
+                                    title="@Loc["Layers"]"
+                                    Style="width: 7.5rem; height: 2rem;" />
+
+                    <RadzenDropDown TValue="string"
+                                    Data="@ColorByOptions"
+                                    Value="@_colorBy"
+                                    Change="@(v => OnColorByValueChanged(Convert.ToString(v)))"
+                                    AllowClear="false"
+                                    title="@Loc["Color by"]"
+                                    Style="width: 5rem; height: 2rem;" />
+
+                    <RadzenDropDown TValue="string"
+                                    Data="@(_snapshot?.AvailableEngines ?? ["declared"])"
+                                    Value="@_engine"
+                                    Change="@(v => OnEngineValueChanged(Convert.ToString(v)))"
+                                    AllowClear="false"
+                                    title="@Loc["Engine"]"
+                                    Style="width: 6.2rem; height: 2rem;" />
+
+                    <RadzenDropDown TValue="string"
+                                    Data="@StatusFilterOptions"
+                                    TextProperty="Label"
+                                    ValueProperty="Value"
+                                    Value="@_statusFilter"
+                                    Change="@(v => OnStatusValueChanged(Convert.ToString(v)))"
+                                    AllowClear="false"
+                                    title="@Loc["Edges"]"
+                                    Style="width: 5rem; height: 2rem;" />
+
+                    @if (!string.IsNullOrEmpty(_solutionPath))
+                    {
+                        var hasViolations = _snapshot is not null && _snapshot.Violations.Count > 0;
+                        var verifyGlyph = _verifying ? "…" : (hasViolations ? "!" : "✓");
+                        <button type="button"
+                                class="arch-btn arch-btn-check @(hasViolations ? "arch-btn-warn" : null)"
+                                disabled="@_verifying"
+                                title="@($"{Loc["Verify code"]} ({_solutionPath})")"
+                                aria-label="@Loc["Verify code"]"
+                                @onclick="VerifyCodeAsync">
+                            @verifyGlyph
+                        </button>
+                    }
+                </div>
+            </div>
+        </SectionContent>
+
+        <SectionContent SectionName="host-topbar-actions">
+            <div class="arch-wb-tools">
+                @if (_snapshot is not null && _snapshot.FocusedLayerIds.Count > 0)
+                {
+                    <button type="button" class="arch-btn arch-btn-ghost" @onclick="ClearFocus">
+                        @Loc["Reset focus ({0})", string.Join(", ", _snapshot.FocusedLayerIds)]
+                    </button>
+                }
+
+                @if (_snapshot is not null && _snapshot.Violations.Count > 0)
+                {
+                    <button type="button"
+                            class="arch-btn arch-btn-warn @(_showViolations ? "is-active" : null)"
+                            @onclick="ToggleViolations">
+                        @Loc["Violations ({0})", _snapshot.Violations.Count]
+                    </button>
+                }
+
+                <div class="arch-zoom-group" role="group" aria-label="@Loc["Zoom controls"]">
+                    <button type="button"
+                            class="arch-zoom-btn"
+                            title="@Loc["Fit width"]"
+                            aria-label="@Loc["Fit width"]"
+                            @onclick="FitWidthAsync">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 5V2h3M14 5V2h-3M2 11v3h3M14 11v3h-3" />
+                        </svg>
+                    </button>
+                    <button type="button" class="arch-zoom-btn" title="@Loc["Zoom out"]" aria-label="@Loc["Zoom out"]" @onclick="ZoomOutAsync">−</button>
+                    <button type="button" class="arch-zoom-btn" title="@Loc["Zoom in"]" aria-label="@Loc["Zoom in"]" @onclick="ZoomInAsync">+</button>
+                    <button type="button" class="arch-zoom-btn" @onclick="ResetZoomAsync">100%</button>
+                    <button type="button"
+                            class="arch-zoom-btn @(IsLegendVisible ? "is-active" : null)"
+                            title="Legend (L)"
+                            aria-label="Legend (L)"
+                            aria-pressed="@IsLegendVisible"
+                            @onclick="ToggleLegend">L</button>
+                </div>
+            </div>
+        </SectionContent>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <div class="alert" role="alert">@_error</div>
+        }
+
+        @if (_snapshot is not null)
+        {
+            @if (_snapshot.HasErrors)
+            {
+                <div class="alert" role="alert">
+                    <strong>@Loc["Spec errors:"]</strong>
+                    <ul>
+                        @foreach (var err in _snapshot.Errors)
+                        {
+                            <li>@err</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            var showViolationsDock = _showViolations
+                && (_snapshot.Violations.Count > 0 || !string.Equals(_snapshot.Engine, "declared", StringComparison.OrdinalIgnoreCase));
+
+            <PlacementSlotGrid CssClass="cards arch-wb-grid"
+                               Scope="LayoutSlotScope.HostBoard"
+                               HostLayout="DefaultHostLayout">
+                @foreach (var slot in GetActiveBoardSlots(showViolationsDock))
+                {
+                    <PlacementSlot @key="slot.Id" Placement="slot.Placement">
+                        @if (string.Equals(slot.Id, "violations", StringComparison.OrdinalIgnoreCase))
+                        {
+                            <aside class="arch-wb-dock">
+                                <ArchitectureViolationsPanel Snapshot="_snapshot"
+                                                           Navigator="PrimaryNavigator"
+                                                           OnOpenViolation="OpenViolationAsync" />
+                            </aside>
+                        }
+                        else
+                        {
+                            <div class="arch-wb-canvas">
+                                @if (!string.IsNullOrWhiteSpace(_snapshot.MermaidText))
+                                {
+                                    <div id="@DiagramDomId" class="mermaid-viz-canvas mermaid-viz-canvas--clickable"></div>
+                                }
+
+                                @{
+                                    var edgeViolations = _snapshot.Violations.Count(v => !string.IsNullOrWhiteSpace(v.FromLayer) && !string.IsNullOrWhiteSpace(v.ToLayer));
+                                    var ruleViolations = _snapshot.Violations.Count - edgeViolations;
+                                }
+                                @if (edgeViolations > 0 || ruleViolations > 0)
+                                {
+                                    <div class="arch-wb-status" role="status">
+                                        @if (edgeViolations > 0)
+                                        {
+                                            <span class="arch-status-pill">Edges: @edgeViolations</span>
+                                        }
+                                        @if (ruleViolations > 0)
+                                        {
+                                            <span class="arch-status-pill">Rules: @ruleViolations</span>
+                                        }
+                                    </div>
+                                }
+
+                                @if (IsLegendVisible)
+                                {
+                                    <aside class="arch-wb-legend-overlay">
+                                        <ArchitectureLegend Legend="_snapshot.Legend" />
+                                    </aside>
+                                }
+                            </div>
+                        }
+                    </PlacementSlot>
+                }
+            </PlacementSlotGrid>
+        }
+    }
+</div>
+
+@code {
+    private const string DiagramDomId = "arch_portal_mermaid_canvas";
+    private const string CardId = "arch_graph";
+    private static readonly LayoutDefinition DefaultHostLayout = new(12);
+
+    private IReadOnlyList<Slot> GetActiveBoardSlots(bool showViolationsDock)
+    {
+        if (_board is null)
+        {
+            return [];
+        }
+
+        if (showViolationsDock
+            && _board.SlotPlane?.Boards is { } boards
+            && boards.TryGetValue(_board.Id, out var slots))
+        {
+            return slots;
+        }
+
+        var activeSlots = _board.LayoutSlots
+            .Where(s => showViolationsDock || !string.Equals(s.Id, "violations", StringComparison.OrdinalIgnoreCase))
+            .Select(s => Tuple.Create(s.Id, "slot", s.Weight));
+        var plane = SlotPlaneBuilder.fromWeightedRow(_board.Id, DefaultHostLayout.Columns, activeSlots);
+        return plane.Boards.TryGetValue(_board.Id, out var dynamicSlots) ? dynamicSlots : [];
+    }
+
+    private ICodeNavigator? PrimaryNavigator => CodeNavigators.FirstOrDefault();
+
+    private bool IsLegendVisible => VizDisplayState.GetLegendOverride(CardId) ?? false;
+
+    private string? SelectedLayerValue =>
+        _focusedLayerIds.Count == 1 ? _focusedLayerIds.First() : null;
+
+    private ArchboardSpec? _board;
+    private IReadOnlyList<ArchboardInteractionRule> _interactions = [];
+    private IReadOnlyList<PortalSpecOption> _specs = [];
+    private string _selectedSpecPath = string.Empty;
+    private string _solutionPath = string.Empty;
+    private string _colorBy = "role";
+    private string _engine = "declared";
+    private string _statusFilter = "all";
+    private readonly HashSet<string> _focusedLayerIds = new(StringComparer.OrdinalIgnoreCase);
+    private bool _verifying;
+    private bool _autoVerified;
+    private bool _showViolations = true;
+    private string? _error;
+    private ArchitecturePortalSnapshot? _snapshot;
+
+    private DotNetObjectReference<ArchitecturePortal>? _selfRef;
+    private string? _lastRenderedMermaid;
+
+    protected override void OnInitialized()
+    {
+        _board = Portal.GetPortalBoard();
+        _interactions = _board.Cards.FirstOrDefault()?.Interactions ?? [];
+        _specs = Portal.GetConfiguredSpecs();
+        _solutionPath = Portal.GetConfiguredSolutionPath() ?? string.Empty;
+        if (_specs.Count > 0)
+        {
+            _selectedSpecPath = _specs[0].FullPath;
+            RebuildSnapshot();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var mermaid = _snapshot?.MermaidText;
+        if (string.IsNullOrWhiteSpace(mermaid))
+        {
+            _lastRenderedMermaid = null;
+            return;
+        }
+
+        if (!firstRender && string.Equals(_lastRenderedMermaid, mermaid, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _lastRenderedMermaid = mermaid;
+        _selfRef ??= DotNetObjectReference.Create(this);
+        try
+        {
+            await Js.InvokeVoidAsync("archspecMermaid.render", DiagramDomId, mermaid, _selfRef, true);
+        }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+
+        if (firstRender && !_autoVerified && !string.IsNullOrWhiteSpace(_solutionPath))
+        {
+            _autoVerified = true;
+            _ = VerifyCodeAsync();
+        }
+    }
+
+    private async Task OpenViolationAsync(PortalViolationRow violation)
+    {
+        if (PrimaryNavigator is null || string.IsNullOrWhiteSpace(violation.AbsoluteFilePath))
+        {
+            return;
+        }
+
+        var res = await PrimaryNavigator.OpenAsync(
+            new CodeNavigationRequest(violation.AbsoluteFilePath, violation.Line, SolutionOrRootPath: _solutionPath));
+        if (!res.Succeeded && !string.IsNullOrWhiteSpace(res.Error))
+        {
+            _error = res.Error;
+        }
+    }
+
+    [JSInvokable]
+    public Task HandleNodeClicked(string layerId, bool accumulate)
+    {
+        if (string.IsNullOrWhiteSpace(layerId))
+        {
+            return Task.CompletedTask;
+        }
+
+        var trigger = accumulate ? "<C-LMB>" : "LMB";
+        var action = ResolveInteractionAction(trigger, "node")
+            ?? (accumulate ? "select_add" : "focus");
+        ApplyInteraction(action, layerId);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public Task HandleCanvasClicked()
+    {
+        if (_focusedLayerIds.Count == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        var action = ResolveInteractionAction("LMB", "canvas") ?? "clear_focus";
+        ApplyInteraction(action, null);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public Task HandleEscapePressed()
+    {
+        if (_focusedLayerIds.Count == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        var action = ResolveInteractionAction("<Esc>", "canvas") ?? "clear_focus";
+        ApplyInteraction(action, null);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public Task HandleLegendToggle()
+    {
+        ToggleLegend();
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleLegend()
+    {
+        VizDisplayState.ToggleLegend(CardId, IsLegendVisible);
+    }
+
+    private void ToggleViolations()
+    {
+        _showViolations = !_showViolations;
+        _lastRenderedMermaid = null;
+    }
+
+    private string? ResolveInteractionAction(string trigger, string target) =>
+        _interactions.FirstOrDefault(r =>
+            string.Equals(r.Trigger, trigger, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(r.Target, target, StringComparison.OrdinalIgnoreCase))?.Action;
+
+    private void ApplyInteraction(string action, string? layerId)
+    {
+        switch (action.ToLowerInvariant())
+        {
+            case "clear_focus":
+                _focusedLayerIds.Clear();
+                break;
+            case "select_add":
+                if (!string.IsNullOrWhiteSpace(layerId) && !_focusedLayerIds.Add(layerId))
+                {
+                    _focusedLayerIds.Remove(layerId);
+                }
+                break;
+            case "focus":
+                if (string.IsNullOrWhiteSpace(layerId))
+                {
+                    _focusedLayerIds.Clear();
+                }
+                else if (_focusedLayerIds.Count == 1 && _focusedLayerIds.Contains(layerId))
+                {
+                    _focusedLayerIds.Clear();
+                }
+                else
+                {
+                    _focusedLayerIds.Clear();
+                    _focusedLayerIds.Add(layerId);
+                }
+                break;
+        }
+
+        RebuildSnapshot();
+    }
+
+    private void OnLayerDropdownChanged(object? value)
+    {
+        var layerId = Convert.ToString(value);
+        if (string.IsNullOrWhiteSpace(layerId))
+        {
+            ApplyInteraction("clear_focus", null);
+        }
+        else
+        {
+            _focusedLayerIds.Clear();
+            _focusedLayerIds.Add(layerId);
+            RebuildSnapshot();
+        }
+    }
+
+    private void ClearFocus()
+    {
+        ApplyInteraction("clear_focus", null);
+    }
+
+    private sealed record StatusOption(string Value, string Label);
+
+    private static readonly string[] ColorByOptions = ["role", "kind", "group", "layer"];
+
+    private IReadOnlyList<StatusOption> StatusFilterOptions =>
+    [
+        new("all", Loc["All"]),
+        new("Allowed", "Allowed"),
+        new("Denied", "Denied"),
+        new("Undeclared", "Undeclared"),
+    ];
+
+    private void OnSpecValueChanged(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return;
+        _selectedSpecPath = value;
+        _focusedLayerIds.Clear();
+        _engine = "declared";
+        RebuildSnapshot();
+    }
+
+    private void OnColorByValueChanged(string? value)
+    {
+        _colorBy = string.IsNullOrWhiteSpace(value) ? "role" : value;
+        RebuildSnapshot();
+    }
+
+    private void OnEngineValueChanged(string? value)
+    {
+        _engine = string.IsNullOrWhiteSpace(value) ? "declared" : value;
+        RebuildSnapshot();
+    }
+
+    private void OnStatusValueChanged(string? value)
+    {
+        _statusFilter = string.IsNullOrWhiteSpace(value) ? "all" : value;
+        RebuildSnapshot();
+    }
+
+    private async Task VerifyCodeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_selectedSpecPath) || string.IsNullOrWhiteSpace(_solutionPath))
+        {
+            return;
+        }
+
+        _verifying = true;
+        _error = null;
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            var next = await Task.Run(() =>
+                Portal.VerifyWithEngines(_selectedSpecPath, _solutionPath, _colorBy, _engine, _statusFilter, _focusedLayerIds));
+            _snapshot = next;
+            if (next.AvailableEngines.Count > 1 && string.Equals(_engine, "declared", StringComparison.OrdinalIgnoreCase))
+            {
+                _engine = next.AvailableEngines[1];
+                _snapshot = Portal.BuildSnapshot(_selectedSpecPath, _colorBy, _engine, _statusFilter, _focusedLayerIds);
+            }
+
+            if (_snapshot.Violations.Count > 0)
+            {
+                _showViolations = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _verifying = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void RebuildSnapshot()
+    {
+        if (string.IsNullOrWhiteSpace(_selectedSpecPath))
+        {
+            return;
+        }
+
+        _error = null;
+        try
+        {
+            _snapshot = Portal.BuildSnapshot(_selectedSpecPath, _colorBy, _engine, _statusFilter, _focusedLayerIds);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+
+    private Task FitWidthAsync() => InvokeJs("archspecMermaid.fit");
+    private Task ResetZoomAsync() => InvokeJs("archspecMermaid.resetZoom");
+    private Task ZoomInAsync() => InvokeJs("archspecMermaid.zoomIn");
+    private Task ZoomOutAsync() => InvokeJs("archspecMermaid.zoomOut");
+
+    private async Task InvokeJs(string fn)
+    {
+        try
+        {
+            await Js.InvokeVoidAsync(fn, DiagramDomId);
+        }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _selfRef?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

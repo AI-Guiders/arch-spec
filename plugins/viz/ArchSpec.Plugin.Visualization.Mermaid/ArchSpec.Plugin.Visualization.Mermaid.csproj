@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>15</LangVersion>
+    <RootNamespace>ArchSpec.Plugin.Visualization.Mermaid</RootNamespace>
+    <Version>0.1.0</Version>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\build\ValidateJavaScriptSyntax.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\src\ArchSpec.Visualization\ArchSpec.Visualization.csproj" />
+  </ItemGroup>
+
+</Project>

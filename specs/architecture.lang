@@ -12,6 +12,8 @@ literals
     ident = [timeshift, ianazone]
     as_number = [hexcolor, relativeday, timeshift]
     as_string = [ianazone]
+    bool_true = [true, yes, 1, "+", t, on]
+    bool_false = [false, no, 0, "-", f, off]
 end literals
 
 keywords
@@ -25,6 +27,7 @@ units
     | registry      | registries     | declaration |
     | defaults      | defaults       | declaration |
     | texts         | texts          | declaration |
+    | primitives    | primitives     | declaration |
     | palette       | palettes       | declaration |
     | layout        | layouts        | declaration |
     | presentation  | presentations  | declaration |
@@ -48,6 +51,9 @@ blocks
 
     | keyword |
     | layer   |
+    | boundary |
+    | pipeline |
+    | stage   |
     | card    |
     | page    |
     | phase   |
@@ -66,9 +72,12 @@ blocks
 
     | keyword       |
     | layers        |
+    | externals     |
     | allow         |
     | deny          |
     | invariants    |
+    | guards        |
+    | groups        |
     | colors        |
     | palette       |
     | with          |
@@ -112,8 +121,8 @@ operators
     | dot_dot     | ..     | Dot + Dot           | composite | defaults, filters, archboard                           |
     | eq          | =      | Atom(Eq)            | atom      | *                                                      |
     | colon       | :      | Atom(Colon)         | atom      | layout, toolbar, template                              |
-    | flow_arrow  | ->     | Minus + Greater     | composite | architecture, system, allow, deny, archboard, page, card |
-    | long_arrow  | -->    | Minus + FlowArrow   | composite | architecture, system, allow, deny, archboard, page, card |
+    | flow_arrow  | ->     | Minus + Greater     | composite | architecture, system, allow, deny, pipeline, stage, archboard, page, card |
+    | long_arrow  | -->    | Minus + FlowArrow   | composite | architecture, system, allow, deny, pipeline, stage, archboard, page, card |
     | empty_cell  | []     | LBracket + RBracket | composite | layout, toolbar, grid, wide, mid, narrow               |
     | brackets    | [ … ]  | Circumfix([, ])     | circumfix | *                                                      |
     | parens      | ( … )  | Circumfix((, ))     | circumfix | defaults, presentation                                 |
@@ -124,7 +133,7 @@ end operators
 
 subgrammars
     | id               | kind      | operators              | scopes                                                                | ast_node            |
-    | flow_grammar     | graph     | ->, -->, [ … ], .      | architecture, system, allow, deny, archboard, page, card              | FlowLinkDeclaration |
+    | flow_grammar     | graph     | ->, -->, [ … ], .      | architecture, system, allow, deny, pipeline, stage, archboard, page, card | FlowLinkDeclaration |
     | grid_grammar     | matrix    | [ … ], [], :, @, .     | layout, toolbar, grid, wide, mid, narrow, vstack, hstack, group, nest, template | GridRowDeclaration  |
     | property_grammar | value     | =, ., .., ( … ), [ … ] | *                                                                     | PropertyAssignment  |
     | table_grammar    | construct | \|                     | *                                                                     | TableRowDeclaration |

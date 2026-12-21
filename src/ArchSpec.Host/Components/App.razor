@@ -1,4 +1,4 @@
-@inject ArchSpec.Abstractions.Viz.IRenderStackSettings RenderStackSettings
+@inject ArchSpec.Abstractions.Visualization.IRenderStackSettings RenderStackSettings
 @inject ArchSpec.Abstractions.Viewer.IViewerPresentationOptions Bootstrap
 @inject ArchSpec.Composition.Plugins.ArchSpecContributorRegistry Contributors
 @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
@@ -27,7 +27,7 @@
 </head>
 
 <body>
-    <Routes />
+    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
     @if (RenderStackSettings.ScriptsComponent is { } scriptsType)
     {
         <DynamicComponent Type="scriptsType" />
@@ -51,7 +51,7 @@
     {
         get
         {
-            var cookie = HttpContextAccessor?.HttpContext?.Request.Cookies[ArchSpec.Abstractions.Viz.IRenderStackSettings.ViewerCookieName];
+            var cookie = HttpContextAccessor?.HttpContext?.Request.Cookies[ArchSpec.Abstractions.Visualization.IRenderStackSettings.ViewerCookieName];
             return !string.IsNullOrWhiteSpace(cookie)
                 && RenderStackSettings.Themes.Any(t => string.Equals(t.Token, cookie.Trim(), StringComparison.OrdinalIgnoreCase))
                 ? cookie.Trim()

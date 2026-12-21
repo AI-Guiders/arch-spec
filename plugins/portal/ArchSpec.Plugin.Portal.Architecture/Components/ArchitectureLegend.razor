@@ -1,0 +1,38 @@
+@namespace ArchSpec.Plugin.Portal.Architecture.Components
+@using ArchSpec.Architecture.Render
+
+@if (Legend is { IsEmpty: false })
+{
+    <aside class="arch-legend" aria-label="Legend">
+        @foreach (var node in Legend.Nodes)
+        {
+            <div class="arch-legend-item">
+                <span class="arch-legend-swatch" style="background:@node.Fill;border-color:@node.Stroke;"></span>
+                <span class="arch-legend-label">@node.Label</span>
+            </div>
+        }
+
+        @if (Legend.Nodes.Count > 0 && Legend.Edges.Count > 0)
+        {
+            <div class="arch-legend-sep"></div>
+        }
+
+        @foreach (var edge in Legend.Edges)
+        {
+            <div class="arch-legend-item">
+                <svg class="arch-legend-arrow" width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+                    <line x1="1" y1="6" x2="17" y2="6"
+                          stroke="@edge.Stroke"
+                          stroke-width="2"
+                          stroke-dasharray="@(edge.Dashed ? "3,2" : null)" />
+                    <path d="M14 2.5 L20 6 L14 9.5 Z" fill="@edge.Stroke" />
+                </svg>
+                <span class="arch-legend-label">@edge.Label</span>
+            </div>
+        }
+    </aside>
+}
+
+@code {
+    [Parameter] public SceneLegend? Legend { get; set; }
+}

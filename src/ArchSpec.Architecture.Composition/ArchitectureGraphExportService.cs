@@ -56,7 +56,7 @@ public sealed class ArchitectureGraphExportService(
 
         void RenderOnce()
         {
-            var spec = compiler.CompileFile(fullSpec, langPath);
+            var spec = compiler.Compile(fullSpec, langPath);
             foreach (var d in spec.Diagnostics)
             {
                 var code = d.Diagnostic.Code?.Value ?? "LP000";

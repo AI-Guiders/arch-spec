@@ -27,7 +27,7 @@ public sealed class ArchitectureRenderTests(ArchitectureOracleFixture fixture)
             nodes.Add(new SceneNode(lid, LayerKind.Assembly, SceneGroup.Platform));
             edges.Add(new SceneEdge(lid, hub, ActualEdgeStatus.Denied, [$"N{i}"]));
         }
-        nodes.Add(new SceneNode(hub, LayerKind.Api, SceneGroup.Boundaries));
+        nodes.Add(new SceneNode(hub, LayerKind.Api, SceneGroup.External));
 
         var scene = new ArchitectureScene("bus_test", IsActual: true, DarkCockpit: true, nodes, edges);
         var busGraph = MermaidArchitectureBetaRenderer.BuildBusGraph(scene);
@@ -45,7 +45,7 @@ public sealed class ArchitectureRenderTests(ArchitectureOracleFixture fixture)
     [Fact]
     public void Kernel_slices_declared_scene_to_focus_layer_and_neighbors()
     {
-        var spec = fixture.Compiler.CompileFile(fixture.RepoSpecPath(Path.Combine("aspec-mspec", "aspec_mspec.asproj")));
+        var spec = fixture.Compiler.CompileProject(fixture.RepoSpecPath(Path.Combine("aspec-mspec", "aspec_mspec.asproj")));
         Assert.False(spec.HasErrors);
 
         var full = fixture.Kernel.BuildDeclaredScene(spec);
@@ -63,7 +63,11 @@ public sealed class ArchitectureRenderTests(ArchitectureOracleFixture fixture)
         Assert.Contains("classDef modeling fill:#a3c4f3", elk);
         Assert.Contains("classDef contract fill:#e2d3f3", elk);
         Assert.Contains("classDef plugin fill:#f3c7cc", elk);
-        Assert.Contains("subgraph grp_Legend[\"Legend\"]", elk);
+        Assert.DoesNotContain("grp_Legend", elk);
+
+        var legend = ArchitectureSceneLegend.Build(full);
+        Assert.NotEmpty(legend.Nodes);
+        Assert.NotEmpty(legend.Edges);
         Assert.Contains("[\"MSpec (guiders-fsharp)\"]", elk);
         Assert.Contains("arch_core[\"<b>arch_core</b><br/>Компилятор ASpec", elk);
         Assert.Contains(":::contract", elk);

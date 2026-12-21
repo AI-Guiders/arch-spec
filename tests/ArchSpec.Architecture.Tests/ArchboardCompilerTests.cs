@@ -14,8 +14,8 @@ public sealed class ArchboardCompilerTests(ArchitectureOracleFixture fixture)
         Assert.Equal("ArchSpec", board.Title);
         Assert.Equal(["spec", "color_by", "engine", "status", "verify_code"], board.ToolbarItems);
         Assert.Equal(4, board.Filters.Count);
-        Assert.Equal(["sidebar", "arch_graph"], board.LayoutSlots.Select(s => s.Id).ToArray());
-        Assert.Equal([2, 10], board.LayoutSlots.Select(s => s.Weight).ToArray());
+        Assert.Equal(["violations", "arch_graph"], board.LayoutSlots.Select(s => s.Id).ToArray());
+        Assert.Equal([4, 8], board.LayoutSlots.Select(s => s.Weight).ToArray());
 
         var card = Assert.Single(board.Cards);
         Assert.Equal("arch_graph", card.Id);

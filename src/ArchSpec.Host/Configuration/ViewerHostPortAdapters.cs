@@ -23,22 +23,13 @@ internal sealed class ViewerExternalLinksProviderAdapter(HostExternalLinksProvid
             .ToList();
 }
 
-internal sealed class ViewerShellChromeAdapter(ArchSpecHostContext context) : IViewerShellChrome
+internal sealed class ViewerShellChromeAdapter(
+    ArchSpecHostContext context,
+    IHostShellSlotProvider slotProvider) : IViewerShellChrome
 {
-    private static readonly IReadOnlyList<ViewerShellSlot> DefaultSlots =
-    [
-        new ViewerShellSlot(ViewerShellSlotIds.Brand, 0, 0, 1),
-        new ViewerShellSlot(ViewerShellSlotIds.Nav, 0, 1, 1),
-        new ViewerShellSlot(".", 0, 2, 1),
-        new ViewerShellSlot(ViewerShellSlotIds.ExternalLinks, 0, 3, 1),
-        new ViewerShellSlot(ViewerShellSlotIds.Help, 0, 4, 1),
-        new ViewerShellSlot(ViewerShellSlotIds.Settings, 0, 5, 1),
-        new ViewerShellSlot(ViewerShellSlotIds.Content, 1, 0, 1),
-    ];
-
     public string ProductTitle => context.ProductTitle;
 
-    public IReadOnlyList<ViewerShellSlot> ShellSlots => DefaultSlots;
+    public IReadOnlyList<ViewerShellSlot> ShellSlots => slotProvider.GetShellSlots();
 
     public bool ShowsSurface(string surface) => true;
 }

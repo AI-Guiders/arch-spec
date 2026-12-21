@@ -10,7 +10,7 @@
     <Description>ArchUnitNET compiled-assembly verification engine for ArchSpec.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
+    <ProjectReference Include="..\..\..\src\ArchSpec.Modeling\ArchSpec.Modeling.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="TngTech.ArchUnitNET" Version="0.13.5" />

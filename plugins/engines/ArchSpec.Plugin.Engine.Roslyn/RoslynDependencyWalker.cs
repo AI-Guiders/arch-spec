@@ -106,7 +106,7 @@ internal sealed class DependencySyntaxWalker(
     {
         var memberName = _memberStack.Count > 0 ? _memberStack.Peek() : "";
         var needle = RoslynSymbolHelpers.SanitizeAnchorNeedle(node.ToString());
-        var codeEditSpec = BuildCodeEditSpec(memberName, needle);
+        var codeEditSpec = BuildCodeEditSpec(_docRef, memberName, needle);
 
         if (symbol is ITypeSymbol typeSym)
         {
@@ -157,15 +157,25 @@ internal sealed class DependencySyntaxWalker(
             deps.Add(new SymbolDependency(null, fallbackName, fallbackName, isUsing, codeEditSpec, fallbackName));
     }
 
-    private RelationSpec BuildCodeEditSpec(string memberName, string needle)
+    internal static RelationSpec BuildCodeEditSpec(DocumentRef docRef, string memberName, string? needle, int? lineStart = null, int? lineEnd = null)
     {
         var container = CodeEditWireEncoding.appendEditorHints(
             ListModule.Empty<string>(),
             FSharpOption<string>.None,
             string.IsNullOrWhiteSpace(needle) ? FSharpOption<string>.None : FSharpOption<string>.Some(needle));
 
+        if (lineStart is > 0)
+        {
+            container = CodeEditWireEncoding.appendHints(
+                container,
+                FSharpOption<string>.None,
+                FSharpOption<int>.None,
+                FSharpOption<int>.Some(lineStart.Value),
+                lineEnd is > 0 ? FSharpOption<int>.Some(lineEnd.Value) : FSharpOption<int>.None);
+        }
+
         var symbolRef = new SymbolRef(container, memberName, FSharpOption<int>.None);
-        return RelationSpec.NewCodeEdit(CodeTarget.NewSymbol(_docRef, symbolRef));
+        return RelationSpec.NewCodeEdit(CodeTarget.NewSymbol(docRef, symbolRef));
     }
 }
 

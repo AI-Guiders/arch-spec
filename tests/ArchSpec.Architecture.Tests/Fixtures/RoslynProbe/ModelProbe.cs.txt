@@ -1,0 +1,8 @@
+using System.IO;
+using Probe.Execution;
+namespace Probe.Modeling;
+public sealed class ModelProbe
+{
+    public bool Check() => File.Exists("a");
+    public int Bad() => new Worker().Run();
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ArchSpec — доступ</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0f1419; --surface:#1a2332; --border:#2d3a4d; --text:#e8eef5; --muted:#8fa3b8; --accent:#5b9fd4; --danger:#e57373; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .card { width: min(22rem, 92vw); padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.25rem; }
+    p { margin: 0 0 1rem; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    label { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+    input[type="password"] { width: 100%; padding: 0.55rem 0.65rem; border-radius: 8px; border: 1px solid var(--border); background: #0f1724; color: var(--text); font-size: 0.95rem; }
+    button { margin-top: 1rem; width: 100%; padding: 0.55rem 0.85rem; border: none; border-radius: 8px; background: var(--accent); color: #061018; font-weight: 650; cursor: pointer; }
+    button:hover { filter: brightness(1.05); }
+    .error { color: var(--danger); margin-bottom: 0.75rem !important; }
+    code { font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>ArchSpec</h1>
+    <p>Введите ключ доступа (<code>X-Api-Key</code>). Сохранится в cookie браузера на 30 дней.</p>
+    {{ERROR_BLOCK}}
+    <form method="post" action="/access">
+      <input type="hidden" name="returnUrl" value="{{RETURN_URL}}" />
+      <label for="api_key">Ключ доступа</label>
+      <input id="api_key" name="api_key" type="password" autocomplete="current-password" required autofocus />
+      <button type="submit">Войти</button>
+    </form>
+  </div>
+</body>
+</html>

@@ -18,8 +18,19 @@ public sealed class MermaidElkRenderer : IArchitectureSceneRenderer
         sb.AppendLine("---");
         sb.AppendLine("flowchart LR");
 
+        var connectedIds = new HashSet<LayerId>();
+        foreach (var e in scene.Edges)
+        {
+            connectedIds.Add(e.From);
+            connectedIds.Add(e.To);
+        }
+
+        var visibleNodes = scene.Nodes
+            .Where(n => n.Kind is not (LayerKind.External or LayerKind.Api) || connectedIds.Contains(n.Id))
+            .ToArray();
+
         var usedStyles = new Dictionary<string, NodeStyle>(StringComparer.Ordinal);
-        foreach (var node in scene.Nodes)
+        foreach (var node in visibleNodes)
         {
             if (node.Style is { } st)
                 usedStyles.TryAdd(st.ClassId, st);
@@ -28,7 +39,7 @@ public sealed class MermaidElkRenderer : IArchitectureSceneRenderer
         foreach (var st in usedStyles.Values)
             sb.AppendLine($"  classDef {st.ClassId} fill:{st.Fill},stroke:{st.Stroke},color:{st.Color}");
 
-        var groups = scene.Nodes
+        var groups = visibleNodes
             .GroupBy(n => n.Group)
             .ToArray();
 
@@ -45,16 +56,8 @@ public sealed class MermaidElkRenderer : IArchitectureSceneRenderer
         }
         else
         {
-            foreach (var node in scene.Nodes)
+            foreach (var node in visibleNodes)
                 sb.AppendLine($"  {FormatNodeDeclaration(node)}");
-        }
-
-        if (usedStyles.Count > 1)
-        {
-            sb.AppendLine("  subgraph grp_Legend[\"Legend\"]");
-            foreach (var st in usedStyles.Values)
-                sb.AppendLine($"    leg_{st.ClassId}[\"{st.LegendLabel}\"]:::{st.ClassId}");
-            sb.AppendLine("  end");
         }
 
         AppendEdges(sb, scene);
@@ -79,6 +82,7 @@ public sealed class MermaidElkRenderer : IArchitectureSceneRenderer
             var to = SanitizeId(edge.To.Value);
             var countLabel = edge.ProjectCount > 0 ? $"{edge.ProjectCount} proj" : "";
 
+            var edgeStyle = ArchitectureEdgeStyle.For(edge.Status, scene.IsActual);
             switch (edge.Status)
             {
                 case ActualEdgeStatus.Allowed:
@@ -86,20 +90,20 @@ public sealed class MermaidElkRenderer : IArchitectureSceneRenderer
                         sb.AppendLine($"  {from} --> {to}");
                     else
                         sb.AppendLine($"  {from} -->|\"{countLabel}\"| {to}");
-                    if (scene.IsActual)
-                        sb.AppendLine($"  linkStyle {i} stroke:#2e7d32,stroke-width:2px;");
+                    if (edgeStyle.Stroke is not null)
+                        sb.AppendLine($"  linkStyle {i} stroke:{edgeStyle.Stroke},stroke-width:{edgeStyle.StrokeWidthPx}px;");
                     break;
 
                 case ActualEdgeStatus.Denied:
                     var vLabel = string.IsNullOrEmpty(countLabel) ? "DENIED" : $"DENIED ({countLabel})";
                     sb.AppendLine($"  {from} -. \"{vLabel}\" .-> {to}");
-                    sb.AppendLine($"  linkStyle {i} stroke:#c62828,stroke-width:3px;");
+                    sb.AppendLine($"  linkStyle {i} stroke:{edgeStyle.Stroke},stroke-width:{edgeStyle.StrokeWidthPx}px;");
                     break;
 
                 case ActualEdgeStatus.Undeclared:
                     var uLabel = string.IsNullOrEmpty(countLabel) ? "undeclared" : $"undeclared ({countLabel})";
                     sb.AppendLine($"  {from} -. \"{uLabel}\" .-> {to}");
-                    sb.AppendLine($"  linkStyle {i} stroke:#ef6c00,stroke-width:2px;");
+                    sb.AppendLine($"  linkStyle {i} stroke:{edgeStyle.Stroke},stroke-width:{edgeStyle.StrokeWidthPx}px;");
                     break;
             }
         }

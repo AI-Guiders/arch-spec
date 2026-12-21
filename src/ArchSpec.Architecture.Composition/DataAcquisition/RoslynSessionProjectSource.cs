@@ -4,6 +4,7 @@ using ArchSpec.Architecture.Engines.Roslyn;
 using AIGuiders.Platform.Execution.Ide.Session;
 using AIGuiders.Platform.Modeling.Core.Identity;
 using AIGuiders.Platform.Modeling.Ide.Session;
+using AIGuiders.Platform.Modeling.Language;
 using DotNetWorkspace.Core;
 using Microsoft.FSharp.Collections;
 using GdlDotNet = AIGuiders.Platform.Modeling.Ide.Session.DotNetLanguage;
@@ -26,6 +27,86 @@ public sealed class RoslynSessionProjectSource : IRoslynProjectSource
         options.ProjectPaths is { Count: > 0 }
             ? LoadProjects(options.ProjectPaths, options.Configuration)
             : LoadFromSolutionOrRoot(options.SolutionPath, options.RepoRoot, options.Configuration);
+
+    public IReadOnlyList<ObservedProjectInfo> ResolveProjectInfos(ArchitectureEngineOptions options)
+    {
+        if (options.ProjectPaths is { Count: > 0 })
+        {
+            var list = new List<ObservedProjectInfo>(options.ProjectPaths.Count);
+            foreach (var path in options.ProjectPaths)
+            {
+                if (!File.Exists(path))
+                    continue;
+                var full = Path.GetFullPath(path);
+                var meta = ReadProjectMetadata(full);
+                var lang = full.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase)
+                    ? LanguageIds.Fsharp
+                    : LanguageIds.Csharp;
+                var rel = !string.IsNullOrWhiteSpace(options.RepoRoot)
+                    ? Path.GetRelativePath(Path.GetFullPath(options.RepoRoot), full).Replace('\\', '/')
+                    : full;
+                list.Add(new ObservedProjectInfo(meta.AssemblyName, lang, rel));
+            }
+            return list;
+        }
+
+        var anchor = !string.IsNullOrWhiteSpace(options.SolutionPath)
+            ? Path.GetFullPath(options.SolutionPath)
+            : !string.IsNullOrWhiteSpace(options.RepoRoot)
+                ? ResolveSolutionAnchor(Path.GetFullPath(options.RepoRoot))
+                : null;
+
+        if (anchor is null || !File.Exists(anchor))
+            return [];
+
+        IReadOnlyList<string>? allowedPrefixes = null;
+        if (string.IsNullOrWhiteSpace(options.SolutionPath) && !string.IsNullOrWhiteSpace(options.RepoRoot))
+        {
+            var fullRoot = Path.GetFullPath(options.RepoRoot);
+            var prefixes = new[] { "src", "plugins", "connectors", "publishing" }
+                .Select(d => Path.Combine(fullRoot, d))
+                .Where(Directory.Exists)
+                .Select(d => d + Path.DirectorySeparatorChar)
+                .ToArray();
+            if (prefixes.Length > 0)
+                allowedPrefixes = prefixes;
+        }
+
+        var runtime = DotNetSlnxGraphSources.LoadRuntime(anchor, MapModule.Empty<string, string>());
+        var rootForRel = !string.IsNullOrWhiteSpace(options.RepoRoot)
+            ? Path.GetFullPath(options.RepoRoot)
+            : Path.GetDirectoryName(anchor);
+
+        var infos = new List<ObservedProjectInfo>();
+        foreach (var node in runtime.Session.Graph.Projects)
+        {
+            if (node.Kind is not ProjectKind.DotNet dn)
+                continue;
+
+            var full = Path.GetFullPath(node.AbsolutePath);
+            if (allowedPrefixes is not null
+                && !allowedPrefixes.Any(prefix => full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            var lang = dn.Item.Language.Equals(GdlDotNet.FSharp)
+                ? LanguageIds.Fsharp
+                : dn.Item.Language.Equals(GdlDotNet.CSharp)
+                    ? LanguageIds.Csharp
+                    : null;
+            if (lang is null)
+                continue;
+
+            var meta = ReadProjectMetadata(full);
+            var rel = !string.IsNullOrWhiteSpace(rootForRel)
+                ? Path.GetRelativePath(rootForRel, full).Replace('\\', '/')
+                : full;
+            infos.Add(new ObservedProjectInfo(meta.AssemblyName, lang, rel));
+        }
+
+        return infos;
+    }
 
     public IReadOnlyList<string> GetTrustedPlatformAssemblyPaths()
     {

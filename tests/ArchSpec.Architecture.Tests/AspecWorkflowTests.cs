@@ -39,7 +39,7 @@ public sealed class AspecWorkflowTests(ArchitectureOracleFixture fixture)
             }
 
             var asproj = Path.Combine(tmpDir, "sample_app.asproj");
-            var spec = fixture.Compiler.CompileFile(asproj);
+            var spec = fixture.Compiler.CompileProject(asproj);
             Assert.False(spec.HasErrors, string.Join(Environment.NewLine, spec.Diagnostics.Select(d => d.Diagnostic.Message)));
             Assert.Contains(spec.Layers, l => l.Id == new LayerId("core_identity"));
             Assert.Contains(spec.Layers, l => l.Id == new LayerId("execution_host"));

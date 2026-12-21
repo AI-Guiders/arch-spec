@@ -1,6 +1,6 @@
 using ArchSpec.Abstractions.Plugins;
 using ArchSpec.Composition.Plugins;
-using ArchSpec.Viz;
+using ArchSpec.Visualization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,7 +28,7 @@ public static class SurfaceCompositionServices
             onPluginRegistered(plugin);
         }
 
-        _ = typeof(ArchSpec.Plugin.Viz.Mermaid.Plugins.MermaidVizArchSpecPlugin).Assembly;
+        _ = typeof(ArchSpec.Plugin.Visualization.Mermaid.Plugins.MermaidVizArchSpecPlugin).Assembly;
         _ = typeof(ArchSpec.Plugin.Widgets.Builtins.WidgetsBuiltinsPluginCatalog).Assembly;
 
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())

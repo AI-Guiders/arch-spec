@@ -3,22 +3,24 @@
   <Folder Name="/src/">
     <Project Path="src/ArchSpec.Abstractions/ArchSpec.Abstractions.csproj" />
     <Project Path="src/ArchSpec.Modeling/ArchSpec.Modeling.fsproj" />
-    <Project Path="src/ArchSpec.Architecture/ArchSpec.Architecture.csproj" />
     <Project Path="src/ArchSpec.Architecture.Render/ArchSpec.Architecture.Render.csproj" />
     <Project Path="src/ArchSpec.Architecture.Composition/ArchSpec.Architecture.Composition.csproj" />
-    <Project Path="src/ArchSpec.Viz/ArchSpec.Viz.csproj" />
+    <Project Path="src/ArchSpec.Visualization/ArchSpec.Visualization.csproj" />
     <Project Path="src/ArchSpec.Composition/ArchSpec.Composition.csproj" />
     <Project Path="src/ArchSpec.Surface.Blazor/ArchSpec.Surface.Blazor.csproj" />
     <Project Path="src/ArchSpec.Host/ArchSpec.Host.csproj" />
     <Project Path="src/ArchSpec.Cli/ArchSpec.Cli.csproj" />
+    <Project Path="src/ArchSpec.Testing/ArchSpec.Testing.fsproj" />
   </Folder>
 
   <Folder Name="/plugins/">
     <Project Path="plugins/engines/ArchSpec.Plugin.Engine.ArchUnitNet/ArchSpec.Plugin.Engine.ArchUnitNet.csproj" />
     <Project Path="plugins/engines/ArchSpec.Plugin.Engine.Roslyn/ArchSpec.Plugin.Engine.Roslyn.csproj" />
-    <Project Path="plugins/viz/ArchSpec.Plugin.Viz.Mermaid/ArchSpec.Plugin.Viz.Mermaid.csproj" />
+    <Project Path="plugins/viz/ArchSpec.Plugin.Visualization.Mermaid/ArchSpec.Plugin.Visualization.Mermaid.csproj" />
+    <Project Path="plugins/portal/ArchSpec.Plugin.Portal.Architecture/ArchSpec.Plugin.Portal.Architecture.csproj" />
+    <Project Path="plugins/navigation/ArchSpec.Plugin.Navigation.VsCode/ArchSpec.Plugin.Navigation.VsCode.csproj" />
     <Project Path="plugins/widgets/ArchSpec.Plugin.Widgets.Builtins/ArchSpec.Plugin.Widgets.Builtins.csproj" />
-    <Project Path="plugins/stack/ArchSpec.Stack.SelfMade/ArchSpec.Stack.SelfMade.csproj" />
+    <Project Path="plugins/stack/ArchSpec.Stack.Radzen/ArchSpec.Stack.Radzen.csproj" />
   </Folder>
 
   <Folder Name="/tests/">

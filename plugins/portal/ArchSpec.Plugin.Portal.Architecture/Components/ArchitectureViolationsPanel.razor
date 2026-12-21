@@ -1,0 +1,68 @@
+@namespace ArchSpec.Plugin.Portal.Architecture.Components
+@using ArchSpec.Abstractions.Navigation
+@using ArchSpec.Plugin.Portal.Architecture.Resources
+@using ArchSpec.Plugin.Portal.Architecture.Services
+@using global::Radzen
+@using global::Radzen.Blazor
+@inject IStringLocalizer<PortalStrings> Loc
+
+@if (Snapshot is not null && Snapshot.Violations.Count > 0)
+{
+    <RadzenDataGrid TItem="PortalViolationRow"
+                    Data="@Snapshot.Violations"
+                    Density="Density.Compact"
+                    AllowSorting="true"
+                    AllowFiltering="true"
+                    FilterMode="FilterMode.Simple"
+                    FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                    AllowPaging="true"
+                    PageSize="20"
+                    AllowColumnResize="true"
+                    Style="width:100%;">
+        <Columns>
+            <RadzenDataGridColumn TItem="PortalViolationRow" Property="Engine" Title="@Loc["Engine"]" Width="64px">
+                <Template Context="v">
+                    <span class="arch-violation-engine">@v.Engine</span>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="PortalViolationRow" Property="RuleId" Title="@Loc["Rule"]" Width="110px">
+                <Template Context="v">
+                    <span class="arch-violation-rule" title="@v.RuleId">@v.RuleId</span>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="PortalViolationRow" Property="DisplayLocation" Title="@Loc["Location"]">
+                <Template Context="v">
+                    @{
+                        var shortLoc = !string.IsNullOrWhiteSpace(v.AbsoluteFilePath)
+                            ? Path.GetFileName(v.AbsoluteFilePath) + (v.Line is > 0 ? $":{v.Line}" : string.Empty)
+                            : (v.DisplayLocation ?? v.Anchor);
+                    }
+                    @if (!string.IsNullOrWhiteSpace(v.AbsoluteFilePath) && Navigator is not null)
+                    {
+                        <button type="button"
+                                class="arch-violation-link"
+                                title="@($"{v.DisplayLocation ?? v.Anchor} ({v.Anchor})")"
+                                @onclick="() => OnOpenViolation.InvokeAsync(v)">
+                            @shortLoc
+                        </button>
+                    }
+                    else
+                    {
+                        <code class="arch-violation-detail" title="@v.Anchor">@shortLoc</code>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="PortalViolationRow" Property="TargetSymbol" Title="@Loc["Target"]">
+                <Template Context="v">
+                    <code class="arch-violation-detail" title="@v.TargetSymbol">@v.TargetSymbol</code>
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}
+
+@code {
+    [Parameter] public ArchitecturePortalSnapshot? Snapshot { get; set; }
+    [Parameter] public ICodeNavigator? Navigator { get; set; }
+    [Parameter] public EventCallback<PortalViolationRow> OnOpenViolation { get; set; }
+}

@@ -1,5 +1,6 @@
 @using ArchSpec.Abstractions.Viewer
 @using ArchSpec.Surface.Blazor.Services.Presentation
+@using Microsoft.AspNetCore.Components.Sections
 @inject ArchSpec.Surface.Blazor.Services.Localization.DashboardLocalizer Loc
 @inject HostPresentationSignals PresentationSignals
 @inject IViewerExternalLinksProvider ExternalLinks
@@ -13,6 +14,14 @@
 else if (Slot.SlotId == ViewerShellSlotIds.Nav)
 {
     <a href="/" class="rz-link">@Loc.T("Architecture")</a>
+}
+else if (Slot.SlotId == ViewerShellSlotIds.Toolbar)
+{
+    <SectionOutlet SectionName="host-topbar-tools" />
+}
+else if (Slot.SlotId == ViewerShellSlotIds.ToolbarActions)
+{
+    <SectionOutlet SectionName="host-topbar-actions" />
 }
 else if (Slot.SlotId == ViewerShellSlotIds.ExternalLinks)
 {

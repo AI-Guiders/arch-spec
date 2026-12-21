@@ -1,3 +1,4 @@
+using ArchSpec.Abstractions.Viewer;
 using ArchSpec.Architecture;
 using ArchSpec.Architecture.Engines.ArchUnitNet;
 using ArchSpec.Architecture.Engines.Roslyn;
@@ -18,6 +19,8 @@ public static class ArchitectureOracleServiceCollectionExtensions
         services.TryAddSingleton<ILanguageWorkspaceSource, DiskLanguageWorkspaceSource>();
         services.TryAddSingleton<IArchitectureSpecCompiler>(sp =>
             new ArchitectureSpecCompiler(sp.GetRequiredService<ILanguageWorkspaceSource>()));
+        services.TryAddSingleton<IHostShellSlotProvider>(sp =>
+            new EmbeddedHostShellSlotProvider(sp.GetRequiredService<IArchitectureSpecCompiler>()));
 
         services.TryAddSingleton<IAssemblyDiscovery, AssemblyDiscoveryDal>();
         services.TryAddSingleton<IRoslynProjectSource, RoslynSessionProjectSource>();
@@ -38,4 +41,11 @@ public static class ArchitectureOracleServiceCollectionExtensions
         services.TryAddSingleton<ArchitectureOracleApp>();
         return services;
     }
+}
+
+internal sealed class EmbeddedHostShellSlotProvider(IArchitectureSpecCompiler compiler) : IHostShellSlotProvider
+{
+    private readonly Lazy<HostShellSpec> _shell = new(() => ArchboardCompiler.LoadEmbeddedHost(compiler));
+
+    public IReadOnlyList<ViewerShellSlot> GetShellSlots() => _shell.Value.ShellSlots;
 }

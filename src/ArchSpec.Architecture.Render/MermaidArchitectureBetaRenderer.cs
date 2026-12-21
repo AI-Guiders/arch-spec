@@ -76,7 +76,7 @@ public sealed class MermaidArchitectureBetaRenderer : IArchitectureSceneRenderer
         foreach (var grp in scene.Nodes.GroupBy(n => n.Group))
         {
             var grpId = MermaidElkRenderer.SanitizeId($"grp_{grp.Key}");
-            var grpIcon = grp.Key == SceneGroup.Boundaries ? "internet" : "server";
+            var grpIcon = grp.Key == SceneGroup.External ? "internet" : "server";
             groups.Add(new BusGroup(grpId, grp.Key.ToString(), grpIcon));
 
             foreach (var node in grp)

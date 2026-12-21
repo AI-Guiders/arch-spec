@@ -1,5 +1,5 @@
 using ArchSpec.Abstractions.Plugins;
-using ArchSpec.Viz;
+using ArchSpec.Visualization;
 using Microsoft.JSInterop;
 
 namespace ArchSpec.Surface.Blazor.Composition;

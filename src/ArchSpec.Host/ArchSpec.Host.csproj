@@ -11,6 +11,7 @@
   <Import Project="..\..\build\ValidateJavaScriptSyntax.targets" />
 
   <ItemGroup>
+    <EmbeddedResource Include="Resources\access.html" />
     <InternalsVisibleTo Include="ArchSpec.Host.Tests" />
   </ItemGroup>
 
@@ -21,14 +22,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ArchSpec.Abstractions\ArchSpec.Abstractions.csproj" />
-    <ProjectReference Include="..\ArchSpec.Viz\ArchSpec.Viz.csproj" />
-    <ProjectReference Include="..\..\plugins\viz\ArchSpec.Plugin.Viz.Mermaid\ArchSpec.Plugin.Viz.Mermaid.csproj" />
+    <ProjectReference Include="..\ArchSpec.Visualization\ArchSpec.Visualization.csproj" />
+    <ProjectReference Include="..\..\plugins\viz\ArchSpec.Plugin.Visualization.Mermaid\ArchSpec.Plugin.Visualization.Mermaid.csproj" />
+    <ProjectReference Include="..\..\plugins\portal\ArchSpec.Plugin.Portal.Architecture\ArchSpec.Plugin.Portal.Architecture.csproj" />
+    <ProjectReference Include="..\..\plugins\navigation\ArchSpec.Plugin.Navigation.VsCode\ArchSpec.Plugin.Navigation.VsCode.csproj" />
     <ProjectReference Include="..\..\plugins\widgets\ArchSpec.Plugin.Widgets.Builtins\ArchSpec.Plugin.Widgets.Builtins.csproj" />
-    <ProjectReference Include="..\..\plugins\stack\ArchSpec.Stack.SelfMade\ArchSpec.Stack.SelfMade.csproj" />
+    <ProjectReference Include="..\..\plugins\stack\ArchSpec.Stack.Radzen\ArchSpec.Stack.Radzen.csproj" />
     <ProjectReference Include="..\ArchSpec.Composition\ArchSpec.Composition.csproj" />
     <ProjectReference Include="..\ArchSpec.Surface.Blazor\ArchSpec.Surface.Blazor.csproj" />
-    <ProjectReference Include="..\ArchSpec.Architecture\ArchSpec.Architecture.csproj" />
-    <ProjectReference Include="..\ArchSpec.Architecture.Render\ArchSpec.Architecture.Render.csproj" />
     <ProjectReference Include="..\ArchSpec.Architecture.Composition\ArchSpec.Architecture.Composition.csproj" />
   </ItemGroup>
 

@@ -1,11 +1,12 @@
 using System.Globalization;
 using ArchSpec.Abstractions.Viewer;
-using ArchSpec.Abstractions.Viz;
+using ArchSpec.Abstractions.Visualization;
+using ArchSpec.Architecture.App;
 using ArchSpec.Host.Plugins;
 using ArchSpec.Host.Security;
 using ArchSpec.Host.Services.Abstractions;
 using ArchSpec.Host.Services.Dev;
-using ArchSpec.Stack.SelfMade;
+using ArchSpec.Stack.Radzen;
 using ArchSpec.Surface.Blazor.Configuration;
 using ArchSpec.Surface.Blazor.Services.Presentation;
 using Microsoft.AspNetCore.DataProtection;
@@ -43,10 +44,13 @@ public static class ArchSpecHostApplicationBuilderExtensions
         var accessOptions = new ArchSpecAccessOptions { ApiKey = bootstrap.Access.ApiKey };
         builder.Configuration.AddInMemoryCollection(tomlLoader.Flatten(bootstrap));
 
-        builder.Services.AddSelfMadeRenderStack();
+        builder.Services.AddArchitectureOracle();
+        _ = typeof(ArchSpec.Plugin.Navigation.VsCode.VsCodeNavigationArchSpecPlugin).Assembly;
+        _ = typeof(ArchSpec.Plugin.Portal.Architecture.ArchitecturePortalArchSpecPlugin).Assembly;
+        builder.Services.AddRadzenRenderStack();
 
         var hostStackName = string.IsNullOrWhiteSpace(bootstrap.Presentation.RenderStack)
-            ? "selfmade"
+            ? "radzen"
             : bootstrap.Presentation.RenderStack.Trim();
         var registeredStacks = builder.Services
             .Where(d => d.ServiceType == typeof(IRenderStack))

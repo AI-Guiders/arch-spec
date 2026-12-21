@@ -1,4 +1,4 @@
-using ArchSpec.Abstractions.Viz;
+using ArchSpec.Abstractions.Visualization;
 
 namespace ArchSpec.Composition.Plugins;
 

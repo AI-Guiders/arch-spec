@@ -1,0 +1,26 @@
+@namespace ArchSpec.Plugin.Visualization.Mermaid.Components.Mermaid
+@using ArchSpec.Visualization
+
+<MermaidDiagram DiagramId="@Context.Card.Id"
+                Source="@Context.Card.MermaidText"
+                OnNodeClick="HandleNodeClickAsync" />
+
+@code {
+    [Parameter, EditorRequired] public CardVizRenderContext Context { get; set; } = default!;
+
+    private Task HandleNodeClickAsync((string NodeId, bool Accumulate) click)
+    {
+        if (!Context.OnCardAction.HasDelegate)
+            return Task.CompletedTask;
+
+        var args = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["node"] = click.NodeId,
+            ["accumulate"] = click.Accumulate ? "true" : "false",
+        };
+        return Context.OnCardAction.InvokeAsync(new CardActionRequest(
+            Context.Card.Id,
+            click.Accumulate ? "select_add" : "focus",
+            args));
+    }
+}
